@@ -65,7 +65,7 @@ NAMES = {  # iso3 -> (English, Russian) for the countries section
     "POL": ("Poland", "Польша"), "TWN": ("Taiwan", "Тайвань"), "UKR": ("Ukraine", "Украина"),
     "IRN": ("Iran", "Иран"), "EU": ("European Union", "Евросоюз"), "WEOWORLD": ("World", "Мир"),
     "HKG": ("Hong Kong", "Гонконг"), "ARE": ("UAE", "ОАЭ"), "SGP": ("Singapore", "Сингапур"),
-    "BEL": ("Belgium", "Бельгия"), "VNM": ("Vietnam", "Вьетнам"), "ROU": ("Romania", "Румыния"),
+    "BEL": ("Belgium", "Бельгия"), "IRL": ("Ireland", "Ирландия"), "MYS": ("Malaysia", "Малайзия"), "THA": ("Thailand", "Таиланд"), "VNM": ("Vietnam", "Вьетнам"), "ROU": ("Romania", "Румыния"),
 }
 HOME = ("CHE", "UKR")  # always shown and highlighted
 SHIFT = ["USA", "EU", "CHN", "IND", "JPN", "RUS", "BRA", "CHE", "UKR"]
@@ -216,6 +216,7 @@ def countries_data() -> dict:
 
 LAND = Path(__file__).parent / "assets" / "land_110m.path"  # made once by scripts/make_land.py
 MAP_W, MAP_TOP, MAP_BOTTOM = 1000, 75, -56
+START_TIVA = 2015
 EXTRA_COORDS = {"TWN": (121.56, 25.04)}  # not in the World Bank country list
 MAP_LABELS = {"USA": "up", "CAN": "right", "BRA": "up", "GBR": "left", "FRA": "left", "DEU": "up", "CHE": "down",
               "UKR": "right", "RUS": "up", "CHN": "up", "IND": "down", "JPN": "right", "AUS": "down"}  # label side per dot
@@ -457,6 +458,59 @@ def industry_html(ind: dict) -> tuple[str, str, str]:
     return "\n".join(bars), legend, "\n".join(mk)
 
 
+CHAIN_SOURCES = ["CHN", "USA", "DEU", "JPN", "KOR", "RUS", "SAU", "GBR", "FRA", "ITA"]  # columns of the chain table
+
+
+def chain_data() -> dict:
+    """Whose work is inside each big exporter's exports (OECD TiVA): home share and the share of each big source."""
+    tv = rd("tiva_origin")
+    if tv.empty:
+        return {}
+    year = int(tv.year.max())
+    y = tv[tv.year == year]
+    tot = y[y.source == "WLD"].set_index("exporter").value_usd
+    piv = y.pivot_table(index="exporter", columns="source", values="value_usd")
+    share = piv.div(tot, axis=0) * 100
+    home = pd.Series({e: share.loc[e, e] for e in share.index if e in share.columns})
+    first = tv[tv.year == START_TIVA]
+    t0 = first[first.source == "WLD"].set_index("exporter").value_usd
+    home0 = pd.Series({e: 100 * v / t0[e] for e, v in first[first.source == first.exporter].set_index("exporter").value_usd.items()
+                       if e in t0})
+    pick = list(tot.sort_values(ascending=False).index[:14]) + [h for h in HOME if h in tot.index and h not in tot.index[:14]]
+    rows = []
+    for e in pick:
+        cells = {s_: (None if s_ == e or s_ not in share.columns or pd.isna(share.loc[e, s_]) else round(float(share.loc[e, s_]), 1))
+                 for s_ in CHAIN_SOURCES}
+        rows.append({"iso3": e, "exports": round(float(tot[e]) / 1e9), "home": round(float(home[e]), 1),
+                     "home0": None if e not in home0 else round(float(home0[e]), 1), "cells": cells})
+    return {"year": year, "y0": START_TIVA, "rows": rows}
+
+
+def chain_html(c: dict) -> tuple[str, str]:
+    if not c:
+        return "", ""
+    head = "".join(f"<th>{T(*NAMES.get(s_, (s_, s_)))}</th>" for s_ in CHAIN_SOURCES)
+    vmax = max((v for r in c["rows"] for v in r["cells"].values() if v is not None), default=1)
+    rows = []
+    for r in c["rows"]:
+        en, ru = NAMES.get(r["iso3"], (r["iso3"], r["iso3"]))
+        d = None if r["home0"] is None else r["home"] - r["home0"]
+        tds = []
+        for s_ in CHAIN_SOURCES:
+            v = r["cells"][s_]
+            if v is None:
+                tds.append('<td class="hm self">·</td>')
+                continue
+            a = min(1, v / vmax) ** 0.6  # perceptual lift so small shares still show
+            tds.append(f'<td class="hm" style="background:rgba(57,135,229,{0.08 + 0.8 * a:.2f})" '
+                       f'title="{en} ← {NAMES.get(s_, (s_,))[0]}: {v}%">{v:.1f}</td>')
+        rows.append(f'<tr class="{"home" if r["iso3"] in HOME else ""}"><td>{T(en, ru)}</td><td>{fmt(r["exports"])}</td>'
+                    f'<td><b>{r["home"]:.0f}%</b></td>'
+                    f'<td class="{"neg" if d is not None and d < -1 else "pos" if d is not None and d > 1 else ""}">'
+                    f'{"—" if d is None else "0" if round(d) == 0 else f"{round(d):+d}"}</td>{"".join(tds)}</tr>')
+    return head, "\n".join(rows)
+
+
 def energy_html(en_: dict) -> tuple[str, str, str]:
     if not en_:
         return "", "", ""
@@ -582,13 +636,15 @@ def build() -> str:
     world = next((r for r in ctry.get("top", []) if r["iso3"] == "WEOWORLD"), {})
     indu = industry_data() or snap.get("industry", {})
     sector_table, sector_legend, makers_table = industry_html(indu)
+    chain = chain_data() or snap.get("chain", {})
+    chain_head, chain_table = chain_html(chain)
     enrg = energy_data() or snap.get("energy", {})
     mix_head, mix_table, energy_table = energy_html(enrg)
     trd = trade_data() or snap.get("trade", {})
     wmap = map_data() or snap.get("map", {})
     trade_table, links_table = trade_html(trd)
     SNAP.write_text(json.dumps({**{k: int(s[k]) for k in ["facts", "companies", "filings", "news", "news_tickers"]},
-                                "backtest": bt, "zones": zones, "countries": ctry, "energy": enrg, "trade": trd, "map": wmap, "industry": indu}, ensure_ascii=False, indent=1), encoding="utf-8")
+                                "backtest": bt, "zones": zones, "countries": ctry, "energy": enrg, "trade": trd, "map": wmap, "industry": indu, "chain": chain}, ensure_ascii=False, indent=1), encoding="utf-8")
     zone_table, fwd_table = zones_html(zones)
     ns = zones.get("new_summary", {"market": {"n": 0, "drawdown": 0, "return": 0}, "crypto": {"n": 0, "drawdown": 0, "return": 0}})
     tiles = [
@@ -617,6 +673,7 @@ def build() -> str:
         mix_head=mix_head, mix_table=mix_table, energy_table=energy_table, elast=enrg.get("last", ""),
         eprev=(enrg.get("last") or 10) - 10,
         sector_table=sector_table, sector_legend=sector_legend, makers_table=makers_table,
+        chain_head=chain_head, chain_table=chain_table, cy1=chain.get("year", ""), cy0=chain.get("y0", ""),
         iy0=indu.get("y0", ""), iy1=indu.get("y1", ""), world_map=map_html(wmap), trade_table=trade_table, links_table=links_table, t_exp=trd.get("exporters", 0), t_links=fmt(trd.get("links_n", 0)),
         zone_table=zone_table, fwd_table=fwd_table, ctry_table=ctry_table, shift_table=shift_table,
         cyear=ctry.get("year", ""), world_gdp=f"{(world.get('gdp') or 0) / 1000:.0f}",
@@ -740,6 +797,8 @@ html[data-lang="bridge"] .map-legend .t > .ru {{ display: inline; margin-left: 4
 .sector-legend {{ margin: 0 0 10px; }}
 td.secbar {{ width: 55%; min-width: 260px; }}
 .stack {{ display: flex; gap: 2px; height: 22px; }}
+table.chain td.hm {{ color: #fff; font-size: 13px; border-left: 2px solid var(--bg); }}
+table.chain td.hm.self {{ color: var(--muted); background: transparent; }}
 .stack .seg {{ display: flex; align-items: center; justify-content: center; font-size: 12px; color: #fff; border-radius: 4px; }}
 td.mkbar {{ width: 50%; min-width: 220px; position: relative; }}
 td.mkbar .b1 {{ height: 14px; background: #d95926; border-radius: 0 4px 4px 0; }}
@@ -992,6 +1051,21 @@ footer {{ padding-block: 36px; color: var(--muted); font-size: 14px; }}
       </table>
     </div>
     <p class="updated">[[Value added by manufacturing in current US dollars. {iy1} is the latest year for which all big makers have reported (US data end there).||Добавленная стоимость обрабатывающей промышленности в текущих долларах. {iy1} — последний год, за который отчитались все крупные производители (данные США заканчиваются на нём).]]</p>
+    <h3>[[Whose work is inside the exports||Чей труд внутри экспорта]]</h3>
+    <p class="intro">[[A German car contains Chinese electronics, Russian gas burnt in the steel mill and American software. OECD input–output tables follow every part back to where its value was created.
+      Each row: how much of the country's exports was made at home, and how many % came from each big supplier ({cy1}).||В немецкой машине — китайская электроника, российский газ, сожжённый на сталелитейном заводе, и американский софт. Таблицы «затраты — выпуск» OECD прослеживают каждую деталь до места, где создана её стоимость.
+      Каждая строка: какая часть экспорта страны сделана дома и сколько % пришло от каждого крупного поставщика ({cy1}).]]</p>
+    <div class="table-wrap">
+      <table class="ctry chain">
+        <thead><tr><th>[[Exporter||Экспортёр]]</th><th>[[Exports, $ bn||Экспорт, млрд $]]</th><th>[[Made at home||Сделано дома]]</th>
+          <th>[[vs {cy0}, pp||к {cy0}, п.п.]]</th>{chain_head}</tr></thead>
+        <tbody>
+{chain_table}
+        </tbody>
+      </table>
+    </div>
+    <p class="updated">[[Source: OECD Trade in Value Added (TiVA), 2026 edition. Cells: % of the exporter's gross exports whose value was created in that country. Darker = bigger.||Источник: OECD Trade in Value Added (TiVA), выпуск 2026 года. Клетки: % экспорта страны, стоимость которого создана в этой стране. Темнее — больше.]]</p>
+    <p class="honest">[[<b>The chains:</b> the US and China make almost everything inside their exports themselves (94% and 83%). The most entangled are the hubs — in Singapore and Ireland only about half of the export value is made at home; in Ireland 14% is American (US pharma and tech firms ship from there). Mexico and Canada carry about 10% American value — North America works as one factory. Korea leans on China (7%). Since 2015 most of Europe and Asia make a slightly smaller part at home — the chains got longer. Switzerland went from 79% to 74%; its biggest supplier is Germany.||<b>Цепочки:</b> США и Китай почти всё внутри своего экспорта делают сами (94% и 83%). Сильнее всех переплетены хабы — в Сингапуре и Ирландии дома создана лишь половина стоимости экспорта; в Ирландии 14% — американские (оттуда отгружают американские фарма- и IT-компании). В экспорте Мексики и Канады около 10% американской стоимости — Северная Америка работает как один завод. Корея опирается на Китай (7%). С 2015 года большая часть Европы и Азии делает дома чуть меньше — цепочки стали длиннее. Швейцария: с 79% до 74%, главный поставщик — Германия.]]</p>
     <p class="honest">[[<b>The great move of the factories:</b> in 2005 the US made a fifth of the world's goods and China a tenth; by 2021 China made almost a third — twice as much as the US — while Japan's share halved. Rich countries drift to services: factories are only about a tenth of GDP in the US, UK, France and Canada. The exceptions hold on — Korea, Germany, Japan and Switzerland (medicines, machines, watches) still make goods worth about a fifth of GDP or more. In Ukraine the share of factories fell from 18% to 8% — the war and the loss of the industrial east.||<b>Великое переселение заводов:</b> в 2005 году США делали пятую часть товаров мира, Китай — десятую; к 2021 году Китай делает почти треть — вдвое больше США, а доля Японии упала вдвое. Богатые страны уходят в услуги: в США, Великобритании, Франции и Канаде заводы дают лишь около десятой части ВВП. Исключения держатся — Корея, Германия, Япония и Швейцария (лекарства, станки, часы) по-прежнему делают товаров на пятую часть ВВП и больше. На Украине доля заводов упала с 18% до 8% — война и потеря промышленного востока.]]</p>
   </div>
 </section>

@@ -3827,5 +3827,263 @@
   ],
   "y0": 2005,
   "y1": 2021
+ },
+ "chain": {
+  "year": 2024,
+  "y0": 2015,
+  "rows": [
+   {
+    "iso3": "CHN",
+    "exports": 3478,
+    "home": 83.4,
+    "home0": 83.9,
+    "cells": {
+     "CHN": null,
+     "USA": 1.4,
+     "DEU": 0.7,
+     "JPN": 1.1,
+     "KOR": 1.2,
+     "RUS": 0.7,
+     "SAU": 0.7,
+     "GBR": 0.2,
+     "FRA": 0.3,
+     "ITA": 0.2
+    }
+   },
+   {
+    "iso3": "USA",
+    "exports": 2834,
+    "home": 93.5,
+    "home0": 91.7,
+    "cells": {
+     "CHN": 0.7,
+     "USA": null,
+     "DEU": 0.3,
+     "JPN": 0.3,
+     "KOR": 0.2,
+     "RUS": 0.1,
+     "SAU": 0.1,
+     "GBR": 0.3,
+     "FRA": 0.2,
+     "ITA": 0.1
+    }
+   },
+   {
+    "iso3": "DEU",
+    "exports": 1592,
+    "home": 80.3,
+    "home0": 77.2,
+    "cells": {
+     "CHN": 1.6,
+     "USA": 2.3,
+     "DEU": null,
+     "JPN": 0.5,
+     "KOR": 0.2,
+     "RUS": 0.2,
+     "SAU": 0.1,
+     "GBR": 1.3,
+     "FRA": 1.2,
+     "ITA": 0.7
+    }
+   },
+   {
+    "iso3": "GBR",
+    "exports": 1016,
+    "home": 82.4,
+    "home0": 85.1,
+    "cells": {
+     "CHN": 1.2,
+     "USA": 3.0,
+     "DEU": 1.3,
+     "JPN": 0.5,
+     "KOR": 0.2,
+     "RUS": 0.2,
+     "SAU": 0.1,
+     "GBR": null,
+     "FRA": 1.1,
+     "ITA": 0.5
+    }
+   },
+   {
+    "iso3": "FRA",
+    "exports": 964,
+    "home": 76.6,
+    "home0": 77.5,
+    "cells": {
+     "CHN": 2.1,
+     "USA": 2.4,
+     "DEU": 2.5,
+     "JPN": 0.4,
+     "KOR": 0.5,
+     "RUS": 0.3,
+     "SAU": 0.3,
+     "GBR": 1.6,
+     "FRA": null,
+     "ITA": 1.2
+    }
+   },
+   {
+    "iso3": "JPN",
+    "exports": 896,
+    "home": 81.0,
+    "home0": 84.8,
+    "cells": {
+     "CHN": 3.4,
+     "USA": 2.4,
+     "DEU": 0.6,
+     "JPN": null,
+     "KOR": 0.7,
+     "RUS": 0.2,
+     "SAU": 0.9,
+     "GBR": 0.3,
+     "FRA": 0.2,
+     "ITA": 0.2
+    }
+   },
+   {
+    "iso3": "IRL",
+    "exports": 836,
+    "home": 54.6,
+    "home0": 60.0,
+    "cells": {
+     "CHN": 1.6,
+     "USA": 13.6,
+     "DEU": 3.6,
+     "JPN": 1.9,
+     "KOR": 0.3,
+     "RUS": 0.3,
+     "SAU": 0.1,
+     "GBR": 5.4,
+     "FRA": 2.8,
+     "ITA": 1.4
+    }
+   },
+   {
+    "iso3": "KOR",
+    "exports": 808,
+    "home": 66.5,
+    "home0": 70.0,
+    "cells": {
+     "CHN": 7.0,
+     "USA": 4.0,
+     "DEU": 1.1,
+     "JPN": 2.1,
+     "KOR": null,
+     "RUS": 0.4,
+     "SAU": 2.0,
+     "GBR": 0.5,
+     "FRA": 0.5,
+     "ITA": 0.3
+    }
+   },
+   {
+    "iso3": "IND",
+    "exports": 799,
+    "home": 77.7,
+    "home0": 80.4,
+    "cells": {
+     "CHN": 2.6,
+     "USA": 1.8,
+     "DEU": 0.5,
+     "JPN": 0.5,
+     "KOR": 0.5,
+     "RUS": 2.2,
+     "SAU": 2.0,
+     "GBR": 0.4,
+     "FRA": 0.3,
+     "ITA": 0.1
+    }
+   },
+   {
+    "iso3": "ITA",
+    "exports": 730,
+    "home": 75.9,
+    "home0": 78.3,
+    "cells": {
+     "CHN": 2.0,
+     "USA": 1.6,
+     "DEU": 2.5,
+     "JPN": 0.3,
+     "KOR": 0.2,
+     "RUS": 0.4,
+     "SAU": 0.4,
+     "GBR": 0.8,
+     "FRA": 1.6,
+     "ITA": null
+    }
+   },
+   {
+    "iso3": "SGP",
+    "exports": 713,
+    "home": 53.3,
+    "home0": 52.2,
+    "cells": {
+     "CHN": 6.9,
+     "USA": 6.7,
+     "DEU": 1.8,
+     "JPN": 3.5,
+     "KOR": 1.8,
+     "RUS": 0.4,
+     "SAU": 0.5,
+     "GBR": 1.9,
+     "FRA": 1.1,
+     "ITA": 0.4
+    }
+   },
+   {
+    "iso3": "CAN",
+    "exports": 690,
+    "home": 79.3,
+    "home0": 77.4,
+    "cells": {
+     "CHN": 2.1,
+     "USA": 9.7,
+     "DEU": 0.6,
+     "JPN": 0.6,
+     "KOR": 0.4,
+     "RUS": 0.1,
+     "SAU": 0.2,
+     "GBR": 0.6,
+     "FRA": 0.4,
+     "ITA": 0.3
+    }
+   },
+   {
+    "iso3": "MEX",
+    "exports": 653,
+    "home": 70.8,
+    "home0": 69.1,
+    "cells": {
+     "CHN": 6.3,
+     "USA": 10.2,
+     "DEU": 1.1,
+     "JPN": 1.1,
+     "KOR": 1.0,
+     "RUS": 0.2,
+     "SAU": 0.1,
+     "GBR": 0.3,
+     "FRA": 0.4,
+     "ITA": 0.4
+    }
+   },
+   {
+    "iso3": "NLD",
+    "exports": 592,
+    "home": 70.9,
+    "home0": 67.8,
+    "cells": {
+     "CHN": 1.6,
+     "USA": 3.7,
+     "DEU": 3.1,
+     "JPN": 0.8,
+     "KOR": 0.2,
+     "RUS": 0.3,
+     "SAU": 0.3,
+     "GBR": 2.5,
+     "FRA": 1.4,
+     "ITA": 0.6
+    }
+   }
+  ]
  }
 }

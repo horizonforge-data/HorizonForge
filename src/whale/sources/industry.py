@@ -1,0 +1,54 @@
+"""Branch "industry": how industries and countries are tied together through what they make for each other.
+
+Source: OECD Trade in Value Added (TiVA, 2026 edition), built from the OECD Inter-Country Input-Output tables.
+industry.tiva - for every exporting country: how much of the value inside its exports was created at home and
+                how much in each other country (parts, materials, services bought along the chain). US$, by year.
+
+Served by the OECD "sti-public" SDMX endpoint (not the main one). One request per exporter, all years since 2015.
+"""
+from __future__ import annotations
+
+import io
+
+import pandas as pd
+
+from ..core.registry import Context, branch, source
+
+branch("industry", "Industries: value chains between countries (OECD TiVA / ICIO)")
+
+API = "https://sdmx.oecd.org/sti-public/rest/data/OECD.STI.PIE,DSD_TIVA_EXGRVA@DF_EXGRVA,1.2"
+START = 2015
+OTHER = {"W": "WLD", "ROW": "ROW", "TWN": "TWN"}  # world total, rest of the world, Taiwan (not a WB country)
+
+
+def _csv(f, key: str, start: int = START, end: int | None = None) -> pd.DataFrame:
+    url = f"{API}/{key}?startPeriod={start}" + (f"&endPeriod={end}" if end else "") + "&format=csv"
+    return pd.read_csv(io.BytesIO(f.get(url, ttl_hours=24 * 30)))
+
+
+@source("industry.tiva", "origin of the value inside each country's exports (home vs each other country), US$",
+        "tiva_origin", ["exporter", "source", "year"], note="~80 requests to OECD; 2026 edition")
+def run_tiva(ctx: Context) -> pd.DataFrame:
+    f = ctx.fetcher()
+    countries = set(ctx.lake.read("wb_countries").get("iso3", pd.Series(dtype=str)))
+    keep = lambda code: OTHER.get(code) or (code if code in countries else None)
+    exporters = _csv(f, ".W._T.._T..A", start=2020, end=2020).EXPORTING_AREA.unique()
+    exporters = sorted(e for e in exporters if e in countries or e == "TWN")
+    print(f"  {len(exporters)} exporting countries", flush=True)
+    parts = []
+    for i, e in enumerate(exporters, 1):
+        try:
+            d = _csv(f, f".._T.{e}._T..A")
+        except Exception as err:
+            print(f"  ! {e}: {err}")
+            continue
+        d["source"] = d.VALUE_ADDED_SOURCE_AREA.map(keep)
+        d = d.dropna(subset=["source", "OBS_VALUE"])
+        parts.append(pd.DataFrame({"exporter": e, "source": d.source, "year": d.TIME_PERIOD.astype(int),
+                                   "value_usd": d.OBS_VALUE * 10.0 ** d.UNIT_MULT}))
+        if i % 10 == 0:
+            print(f"  {i}/{len(exporters)} ...", flush=True)
+    out = pd.concat(parts, ignore_index=True) if parts else pd.DataFrame()
+    if len(out):
+        print(f"  {out.exporter.nunique()} exporters x {out.source.nunique()} sources, years {out.year.min()}-{out.year.max()}")
+    return out

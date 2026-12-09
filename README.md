@@ -102,6 +102,7 @@ rate limits, retries and a disk cache) and one local lake (`data/whale/lake/*.pa
 ├── countries World Bank (24 indicators, 217 countries, since 1960) + IMF World Economic Outlook with forecasts
 ├── energy  OWID energy dataset (Energy Institute, Ember, EIA): mix, electricity, production, 220 countries since 1900
 ├── trade   UN Comtrade: exports of each country by partner and by product chapter (HS2), 2023
+├── industry OECD TiVA: origin of the value inside each country's exports (home vs each other country), 2015–2024
 ├── history Shiller monthly US market data since 1871 (price, dividends, earnings, CPI, CAPE)
 └── planned: earnings dates, GDELT, insider trades, European reports
 ```
