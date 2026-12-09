@@ -1196,7 +1196,18 @@
       4.7
      ]
     ],
-    "products": []
+    "products": [
+     [
+      "85",
+      "Electrical machinery and equipment and parts thereof; sound recorders and reproducers; television image and sound recorders and reproducers, parts and accessories of such articles",
+      26.5
+     ],
+     [
+      "84",
+      "Machinery and mechanical appliances, boilers, nuclear reactors; parts thereof",
+      15.1
+     ]
+    ]
    },
    {
     "iso3": "USA",
@@ -1221,7 +1232,18 @@
       7.3
      ]
     ],
-    "products": []
+    "products": [
+     [
+      "27",
+      "Mineral fuels, mineral oils and products of their distillation; bituminous substances; mineral waxes",
+      16.0
+     ],
+     [
+      "84",
+      "Machinery and mechanical appliances, boilers, nuclear reactors; parts thereof",
+      11.5
+     ]
+    ]
    },
    {
     "iso3": "DEU",
@@ -1246,7 +1268,18 @@
       7.0
      ]
     ],
-    "products": []
+    "products": [
+     [
+      "87",
+      "Vehicles; other than railway or tramway rolling stock, and parts and accessories thereof",
+      17.4
+     ],
+     [
+      "84",
+      "Machinery and mechanical appliances, boilers, nuclear reactors; parts thereof",
+      16.2
+     ]
+    ]
    },
    {
     "iso3": "NLD",
@@ -1271,7 +1304,18 @@
       8.0
      ]
     ],
-    "products": []
+    "products": [
+     [
+      "27",
+      "Mineral fuels, mineral oils and products of their distillation; bituminous substances; mineral waxes",
+      18.0
+     ],
+     [
+      "84",
+      "Machinery and mechanical appliances, boilers, nuclear reactors; parts thereof",
+      13.5
+     ]
+    ]
    },
    {
     "iso3": "JPN",
@@ -1296,7 +1340,18 @@
       6.5
      ]
     ],
-    "products": []
+    "products": [
+     [
+      "87",
+      "Vehicles; other than railway or tramway rolling stock, and parts and accessories thereof",
+      21.8
+     ],
+     [
+      "84",
+      "Machinery and mechanical appliances, boilers, nuclear reactors; parts thereof",
+      18.1
+     ]
+    ]
    },
    {
     "iso3": "ITA",
@@ -1321,7 +1376,18 @@
       10.2
      ]
     ],
-    "products": []
+    "products": [
+     [
+      "84",
+      "Machinery and mechanical appliances, boilers, nuclear reactors; parts thereof",
+      17.2
+     ],
+     [
+      "87",
+      "Vehicles; other than railway or tramway rolling stock, and parts and accessories thereof",
+      8.0
+     ]
+    ]
    },
    {
     "iso3": "FRA",
@@ -1346,7 +1412,18 @@
       8.0
      ]
     ],
-    "products": []
+    "products": [
+     [
+      "84",
+      "Machinery and mechanical appliances, boilers, nuclear reactors; parts thereof",
+      11.3
+     ],
+     [
+      "87",
+      "Vehicles; other than railway or tramway rolling stock, and parts and accessories thereof",
+      9.2
+     ]
+    ]
    },
    {
     "iso3": "KOR",
@@ -1371,7 +1448,18 @@
       8.5
      ]
     ],
-    "products": []
+    "products": [
+     [
+      "85",
+      "Electrical machinery and equipment and parts thereof; sound recorders and reproducers; television image and sound recorders and reproducers, parts and accessories of such articles",
+      27.1
+     ],
+     [
+      "87",
+      "Vehicles; other than railway or tramway rolling stock, and parts and accessories thereof",
+      14.5
+     ]
+    ]
    },
    {
     "iso3": "MEX",
@@ -1396,7 +1484,18 @@
       3.0
      ]
     ],
-    "products": []
+    "products": [
+     [
+      "87",
+      "Vehicles; other than railway or tramway rolling stock, and parts and accessories thereof",
+      26.3
+     ],
+     [
+      "85",
+      "Electrical machinery and equipment and parts thereof; sound recorders and reproducers; television image and sound recorders and reproducers, parts and accessories of such articles",
+      17.4
+     ]
+    ]
    },
    {
     "iso3": "HKG",
@@ -1421,7 +1520,18 @@
       3.8
      ]
     ],
-    "products": []
+    "products": [
+     [
+      "85",
+      "Electrical machinery and equipment and parts thereof; sound recorders and reproducers; television image and sound recorders and reproducers, parts and accessories of such articles",
+      58.3
+     ],
+     [
+      "71",
+      "Natural, cultured pearls; precious, semi-precious stones; precious metals, metals clad with precious metal, and articles thereof; imitation jewellery; coin",
+      14.2
+     ]
+    ]
    },
    {
     "iso3": "ARE",
@@ -1446,7 +1556,18 @@
       4.4
      ]
     ],
-    "products": []
+    "products": [
+     [
+      "27",
+      "Mineral fuels, mineral oils and products of their distillation; bituminous substances; mineral waxes",
+      49.5
+     ],
+     [
+      "71",
+      "Natural, cultured pearls; precious, semi-precious stones; precious metals, metals clad with precious metal, and articles thereof; imitation jewellery; coin",
+      15.8
+     ]
+    ]
    },
    {
     "iso3": "CAN",
@@ -1471,7 +1592,18 @@
       2.1
      ]
     ],
-    "products": []
+    "products": [
+     [
+      "27",
+      "Mineral fuels, mineral oils and products of their distillation; bituminous substances; mineral waxes",
+      25.2
+     ],
+     [
+      "87",
+      "Vehicles; other than railway or tramway rolling stock, and parts and accessories thereof",
+      11.2
+     ]
+    ]
    },
    {
     "iso3": "GBR",
@@ -1496,7 +1628,18 @@
       7.1
      ]
     ],
-    "products": []
+    "products": [
+     [
+      "84",
+      "Machinery and mechanical appliances, boilers, nuclear reactors; parts thereof",
+      16.6
+     ],
+     [
+      "71",
+      "Natural, cultured pearls; precious, semi-precious stones; precious metals, metals clad with precious metal, and articles thereof; imitation jewellery; coin",
+      15.5
+     ]
+    ]
    },
    {
     "iso3": "SGP",
@@ -1521,7 +1664,18 @@
       9.5
      ]
     ],
-    "products": []
+    "products": [
+     [
+      "85",
+      "Electrical machinery and equipment and parts thereof; sound recorders and reproducers; television image and sound recorders and reproducers, parts and accessories of such articles",
+      34.0
+     ],
+     [
+      "84",
+      "Machinery and mechanical appliances, boilers, nuclear reactors; parts thereof",
+      15.6
+     ]
+    ]
    },
    {
     "iso3": "IND",
@@ -1546,7 +1700,18 @@
       5.4
      ]
     ],
-    "products": []
+    "products": [
+     [
+      "27",
+      "Mineral fuels, mineral oils and products of their distillation; bituminous substances; mineral waxes",
+      20.7
+     ],
+     [
+      "71",
+      "Natural, cultured pearls; precious, semi-precious stones; precious metals, metals clad with precious metal, and articles thereof; imitation jewellery; coin",
+      7.7
+     ]
+    ]
    },
    {
     "iso3": "CHE",
@@ -1571,7 +1736,18 @@
       10.8
      ]
     ],
-    "products": []
+    "products": [
+     [
+      "71",
+      "Natural, cultured pearls; precious, semi-precious stones; precious metals, metals clad with precious metal, and articles thereof; imitation jewellery; coin",
+      30.2
+     ],
+     [
+      "30",
+      "Pharmaceutical products",
+      23.6
+     ]
+    ]
    },
    {
     "iso3": "UKR",
@@ -1596,7 +1772,18 @@
       6.7
      ]
     ],
-    "products": []
+    "products": [
+     [
+      "10",
+      "Cereals",
+      23.0
+     ],
+     [
+      "15",
+      "Animal, vegetable or microbial fats and oils and their cleavage products; prepared edible fats; animal or vegetable waxes",
+      15.6
+     ]
+    ]
    }
   ],
   "links": [
@@ -3398,5 +3585,247 @@
     92
    ]
   ]
+ },
+ "industry": {
+  "rows": [
+   {
+    "iso3": "USA",
+    "year": 2021,
+    "agr": 0.9,
+    "ind": 17.6,
+    "srv": 76.3,
+    "manf": 10.5,
+    "manf0": 13.0
+   },
+   {
+    "iso3": "CHN",
+    "year": 2025,
+    "agr": 6.7,
+    "ind": 35.6,
+    "srv": 57.7,
+    "manf": 24.7,
+    "manf0": 31.7
+   },
+   {
+    "iso3": "DEU",
+    "year": 2025,
+    "agr": 0.9,
+    "ind": 25.2,
+    "srv": 64.5,
+    "manf": 17.6,
+    "manf0": 19.8
+   },
+   {
+    "iso3": "JPN",
+    "year": 2024,
+    "agr": 1.0,
+    "ind": 26.8,
+    "srv": 71.4,
+    "manf": 18.8,
+    "manf0": 21.1
+   },
+   {
+    "iso3": "GBR",
+    "year": 2025,
+    "agr": 0.6,
+    "ind": 16.5,
+    "srv": 73.1,
+    "manf": 7.7,
+    "manf0": 10.6
+   },
+   {
+    "iso3": "IND",
+    "year": 2025,
+    "agr": 16.2,
+    "ind": 25.2,
+    "srv": 49.3,
+    "manf": 13.5,
+    "manf0": 16.0
+   },
+   {
+    "iso3": "FRA",
+    "year": 2025,
+    "agr": 1.4,
+    "ind": 16.8,
+    "srv": 70.9,
+    "manf": 9.5,
+    "manf0": 12.1
+   },
+   {
+    "iso3": "RUS",
+    "year": 2025,
+    "agr": 3.1,
+    "ind": 29.7,
+    "srv": 58.9,
+    "manf": 13.7,
+    "manf0": 15.7
+   },
+   {
+    "iso3": "ITA",
+    "year": 2025,
+    "agr": 2.1,
+    "ind": 22.6,
+    "srv": 64.5,
+    "manf": 15.0,
+    "manf0": 15.5
+   },
+   {
+    "iso3": "BRA",
+    "year": 2025,
+    "agr": 6.1,
+    "ind": 20.1,
+    "srv": 59.7,
+    "manf": 11.8,
+    "manf0": 14.7
+   },
+   {
+    "iso3": "CAN",
+    "year": 2022,
+    "agr": 1.9,
+    "ind": 27.4,
+    "srv": 64.1,
+    "manf": 9.3,
+    "manf0": 13.7
+   },
+   {
+    "iso3": "KOR",
+    "year": 2025,
+    "agr": 1.5,
+    "ind": 34.3,
+    "srv": 57.2,
+    "manf": 27.4,
+    "manf0": 26.1
+   },
+   {
+    "iso3": "MEX",
+    "year": 2025,
+    "agr": 3.9,
+    "ind": 30.6,
+    "srv": 58.9,
+    "manf": 20.0,
+    "manf0": 18.1
+   },
+   {
+    "iso3": "AUS",
+    "year": 2025,
+    "agr": 2.3,
+    "ind": 23.9,
+    "srv": 67.5,
+    "manf": 5.3,
+    "manf0": 10.2
+   },
+   {
+    "iso3": "ESP",
+    "year": 2025,
+    "agr": 2.7,
+    "ind": 19.6,
+    "srv": 68.4,
+    "manf": 10.6,
+    "manf0": 13.5
+   },
+   {
+    "iso3": "CHE",
+    "year": 2025,
+    "agr": 0.6,
+    "ind": 25.0,
+    "srv": 71.7,
+    "manf": 18.9,
+    "manf0": 19.0
+   },
+   {
+    "iso3": "UKR",
+    "year": 2025,
+    "agr": 7.6,
+    "ind": 17.9,
+    "srv": 61.0,
+    "manf": 8.3,
+    "manf0": 18.5
+   },
+   {
+    "iso3": "WLD",
+    "year": 2024,
+    "agr": 4.1,
+    "ind": 25.4,
+    "srv": 63.3,
+    "manf": 14.9,
+    "manf0": 16.4
+   }
+  ],
+  "makers": [
+   {
+    "iso3": "CHN",
+    "rank": 1,
+    "s0": 9.4,
+    "s1": 30.0
+   },
+   {
+    "iso3": "USA",
+    "rank": 2,
+    "s0": 21.6,
+    "s1": 15.5
+   },
+   {
+    "iso3": "JPN",
+    "rank": 3,
+    "s0": 13.1,
+    "s1": 6.4
+   },
+   {
+    "iso3": "DEU",
+    "rank": 4,
+    "s0": 7.3,
+    "s1": 5.0
+   },
+   {
+    "iso3": "KOR",
+    "rank": 5,
+    "s0": 3.2,
+    "s1": 3.2
+   },
+   {
+    "iso3": "IND",
+    "rank": 6,
+    "s0": 1.7,
+    "s1": 2.8
+   },
+   {
+    "iso3": "ITA",
+    "rank": 7,
+    "s0": 3.7,
+    "s1": 2.1
+   },
+   {
+    "iso3": "GBR",
+    "rank": 8,
+    "s0": 3.4,
+    "s1": 1.7
+   },
+   {
+    "iso3": "MEX",
+    "rank": 9,
+    "s0": 2.1,
+    "s1": 1.7
+   },
+   {
+    "iso3": "FRA",
+    "rank": 10,
+    "s0": 3.4,
+    "s1": 1.7
+   },
+   {
+    "iso3": "CHE",
+    "rank": 17,
+    "s0": 1.0,
+    "s1": 1.1
+   },
+   {
+    "iso3": "UKR",
+    "rank": 54,
+    "s0": 0.2,
+    "s1": 0.1
+   }
+  ],
+  "y0": 2005,
+  "y1": 2021
  }
 }

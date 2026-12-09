@@ -36,6 +36,7 @@ WB_INDICATORS = {
     "NV.AGR.TOTL.ZS": "Agriculture, % of GDP",
     "NV.IND.TOTL.ZS": "Industry incl. construction, % of GDP",
     "NV.IND.MANF.ZS": "Manufacturing, % of GDP",
+    "NV.IND.MANF.CD": "Manufacturing value added, current US$",
     "NV.SRV.TOTL.ZS": "Services, % of GDP",
     "GB.XPD.RSDV.GD.ZS": "Research & development, % of GDP",
     # trade and capital

@@ -384,6 +384,79 @@ FUEL = {"coal": ("coal", "уголь"), "oil": ("oil", "нефть"), "gas": ("g
         "hydro": ("hydro", "гидро"), "wind": ("wind", "ветер"), "solar": ("solar", "солнце")}
 
 
+SECTORS = [("NV.AGR.TOTL.ZS", "agr", "Agriculture", "Сельское хозяйство", "#199e70"),
+           ("NV.IND.TOTL.ZS", "ind", "Industry & construction", "Промышленность и стройка", "#d95926"),
+           ("NV.SRV.TOTL.ZS", "srv", "Services", "Услуги", "#3987e5")]
+
+
+def industry_data() -> dict:
+    """What each big economy lives on (sector shares of GDP) and who makes the world's manufactured goods."""
+    wb, imf = rd("wb_indicators"), rd("imf_weo")
+    if wb.empty or imf.empty:
+        return {}
+    year = pd.Timestamp.now().year
+    gdp = imf[(imf.indicator == "NGDPD") & (imf.year == year)].set_index("iso3")["value"]
+    countries = set(rd("wb_countries").iso3)
+    top = [i for i in gdp.sort_values(ascending=False).index if i in countries][:15]
+    pick = top + [h for h in HOME if h not in top] + ["WLD"]
+    piv = wb[wb.indicator.str.startswith("NV.")].pivot_table(index=["iso3", "year"], columns="indicator", values="value")
+    rows = []
+    for iso in pick:
+        if iso not in piv.index.get_level_values(0):
+            continue
+        d = piv.loc[iso].dropna(subset=[k for k, *_ in SECTORS])
+        if d.empty:
+            continue
+        last = d.index.max()
+        r = d.loc[last]
+        m0 = piv.loc[iso]["NV.IND.MANF.ZS"].get(2005) if "NV.IND.MANF.ZS" in piv else None
+        rows.append({"iso3": iso, "year": int(last), **{key: round(float(r[k]), 1) for k, key, *_ in SECTORS},
+                     "manf": None if pd.isna(r.get("NV.IND.MANF.ZS")) else round(float(r["NV.IND.MANF.ZS"]), 1),
+                     "manf0": None if m0 is None or pd.isna(m0) else round(float(m0), 1)})
+    mv = wb[wb.indicator == "NV.IND.MANF.CD"].pivot_table(index="iso3", columns="year", values="value")
+    makers, y0, y1 = [], 2005, None
+    if "WLD" in mv.index:
+        big = [i for i in mv.index if i in countries]
+        y1 = int(min(mv.loc["WLD"].last_valid_index(),
+                     *(mv.loc[i].last_valid_index() for i in mv.loc[big, mv.columns.max()].fillna(0).index
+                       if mv.loc[i].max() > 0.02 * mv.loc["WLD"].max())))
+        share = (mv[[y0, y1]].loc[big] / mv.loc["WLD", [y0, y1]] * 100).dropna(subset=[y1])
+        best = list(share[y1].sort_values(ascending=False).index[:10])
+        for iso in best + [h for h in HOME if h not in best and h in share.index]:
+            a, b = share.loc[iso, y0], share.loc[iso, y1]
+            makers.append({"iso3": iso, "rank": int(list(share[y1].sort_values(ascending=False).index).index(iso)) + 1,
+                           "s0": None if pd.isna(a) else round(float(a), 1), "s1": round(float(b), 1)})
+    return {"rows": rows, "makers": makers, "y0": y0, "y1": y1}
+
+
+def industry_html(ind: dict) -> tuple[str, str, str]:
+    if not ind:
+        return "", "", ""
+    bars = []
+    for r in ind["rows"]:
+        en, ru = NAMES.get(r["iso3"], (r["iso3"], r["iso3"])) if r["iso3"] != "WLD" else ("World", "Мир")
+        segs = "".join(f'<span class="seg" style="width:{r[key]}%;background:{c}" title="{e}: {r[key]}%">'
+                       f'{f"{r[key]:.0f}" if r[key] >= 7 else ""}</span>' for _, key, e, _r, c in SECTORS)
+        m, m0 = r["manf"], r["manf0"]
+        ch = None if m is None or m0 is None else round(m - m0) + 0  # + 0 turns -0 into 0
+        cls = "world" if r["iso3"] == "WLD" else "home" if r["iso3"] in HOME else ""
+        bars.append(f'<tr class="{cls}"><td>{T(en, ru)}</td><td class="secbar"><div class="stack">{segs}</div></td>'
+                    f'<td>{"—" if m is None else f"{m:.0f}%"}</td>'
+                    f'<td class="{"neg" if ch is not None and ch < -0.5 else "pos" if ch is not None and ch > 0.5 else ""}">'
+                    f'{"—" if ch is None else f"{ch:+.0f}"}</td><td>{r["year"]}</td></tr>')
+    legend = "".join(f'<span><i style="background:{c}"></i>{T(e, r_)}</span>' for _, _, e, r_, c in SECTORS)
+    top = max(m["s1"] for m in ind["makers"]) if ind["makers"] else 1
+    mk = []
+    for m in ind["makers"]:
+        en, ru = NAMES.get(m["iso3"], (m["iso3"], m["iso3"]))
+        w0 = 0 if m["s0"] is None else 100 * m["s0"] / top
+        mk.append(f'<tr class="{"home" if m["iso3"] in HOME else ""}"><td><span class="rank">{m["rank"]}</span>{T(en, ru)}</td>'
+                  f'<td class="mkbar"><div class="b1" style="width:{100 * m["s1"] / top:.1f}%"></div>'
+                  f'<div class="b0" style="width:{w0:.1f}%"></div></td>'
+                  f'<td>{"—" if m["s0"] is None else f"{m["s0"]:.1f}%"}</td><td><b>{m["s1"]:.1f}%</b></td></tr>')
+    return "\n".join(bars), legend, "\n".join(mk)
+
+
 def energy_html(en_: dict) -> tuple[str, str, str]:
     if not en_:
         return "", "", ""
@@ -507,13 +580,15 @@ def build() -> str:
     ctry = countries_data() or snap.get("countries", {})
     ctry_table, shift_table = countries_html(ctry)
     world = next((r for r in ctry.get("top", []) if r["iso3"] == "WEOWORLD"), {})
+    indu = industry_data() or snap.get("industry", {})
+    sector_table, sector_legend, makers_table = industry_html(indu)
     enrg = energy_data() or snap.get("energy", {})
     mix_head, mix_table, energy_table = energy_html(enrg)
     trd = trade_data() or snap.get("trade", {})
     wmap = map_data() or snap.get("map", {})
     trade_table, links_table = trade_html(trd)
     SNAP.write_text(json.dumps({**{k: int(s[k]) for k in ["facts", "companies", "filings", "news", "news_tickers"]},
-                                "backtest": bt, "zones": zones, "countries": ctry, "energy": enrg, "trade": trd, "map": wmap}, ensure_ascii=False, indent=1), encoding="utf-8")
+                                "backtest": bt, "zones": zones, "countries": ctry, "energy": enrg, "trade": trd, "map": wmap, "industry": indu}, ensure_ascii=False, indent=1), encoding="utf-8")
     zone_table, fwd_table = zones_html(zones)
     ns = zones.get("new_summary", {"market": {"n": 0, "drawdown": 0, "return": 0}, "crypto": {"n": 0, "drawdown": 0, "return": 0}})
     tiles = [
@@ -541,7 +616,8 @@ def build() -> str:
         crypto=zone_rows(c, CRYPTO_NAMES, CRYPTO), world=zone_rows(s["world"], WORLD),
         mix_head=mix_head, mix_table=mix_table, energy_table=energy_table, elast=enrg.get("last", ""),
         eprev=(enrg.get("last") or 10) - 10,
-        world_map=map_html(wmap), trade_table=trade_table, links_table=links_table, t_exp=trd.get("exporters", 0), t_links=fmt(trd.get("links_n", 0)),
+        sector_table=sector_table, sector_legend=sector_legend, makers_table=makers_table,
+        iy0=indu.get("y0", ""), iy1=indu.get("y1", ""), world_map=map_html(wmap), trade_table=trade_table, links_table=links_table, t_exp=trd.get("exporters", 0), t_links=fmt(trd.get("links_n", 0)),
         zone_table=zone_table, fwd_table=fwd_table, ctry_table=ctry_table, shift_table=shift_table,
         cyear=ctry.get("year", ""), world_gdp=f"{(world.get('gdp') or 0) / 1000:.0f}",
         world_growth=f"{world.get('growth') or 0:.1f}",
@@ -661,6 +737,14 @@ html[data-lang="ru"] .worldmap .lbl-en, html:not([data-lang="ru"]) .worldmap .lb
 .map-legend i {{ display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }}
 .map-legend i.thread-key {{ width: 18px; height: 3px; border-radius: 2px; background: var(--accent2); opacity: .7; vertical-align: 2px; }}
 html[data-lang="bridge"] .map-legend .t > .ru {{ display: inline; margin-left: 4px; }}
+.sector-legend {{ margin: 0 0 10px; }}
+td.secbar {{ width: 55%; min-width: 260px; }}
+.stack {{ display: flex; gap: 2px; height: 22px; }}
+.stack .seg {{ display: flex; align-items: center; justify-content: center; font-size: 12px; color: #fff; border-radius: 4px; }}
+td.mkbar {{ width: 50%; min-width: 220px; position: relative; }}
+td.mkbar .b1 {{ height: 14px; background: #d95926; border-radius: 0 4px 4px 0; }}
+td.mkbar .b0 {{ position: absolute; top: 50%; height: 0; margin-top: 10px; border-top: 2px solid var(--muted); }}
+table.sectors td:nth-child(2), table.makers td:nth-child(2) {{ text-align: left; }}
 .rank {{ display: inline-block; width: 26px; color: var(--muted); font-size: 13px; }}
 tr.home td {{ background: rgba(245,177,76,.08); }}
 tr.world td {{ background: rgba(56,189,248,.08); font-weight: 700; }}
@@ -715,7 +799,7 @@ footer {{ padding-block: 36px; color: var(--muted); font-size: 14px; }}
   <div class="wrap">
     <a class="brand" href="#">HORIZONFORGE</a>
     <span class="links">
-      <a href="#markets">[[Markets||Рынки]]</a><a href="#test">[[Test||Проверка]]</a><a href="#countries">[[Countries||Страны]]</a><a href="#energy">[[Energy||Энергия]]</a><a href="#trade">[[Trade||Торговля]]</a><a href="#data">[[Data||Данные]]</a><a href="#results">[[Results||Результаты]]</a><a href="#next">[[Roadmap||План]]</a>
+      <a href="#markets">[[Markets||Рынки]]</a><a href="#test">[[Test||Проверка]]</a><a href="#countries">[[Countries||Страны]]</a><a href="#industry">[[Industries||Отрасли]]</a><a href="#energy">[[Energy||Энергия]]</a><a href="#trade">[[Trade||Торговля]]</a><a href="#data">[[Data||Данные]]</a><a href="#results">[[Results||Результаты]]</a><a href="#next">[[Roadmap||План]]</a>
     </span>
     <span class="lang" role="group" aria-label="Language">
       <button data-set="ru">RU</button><button data-set="bridge" title="English with Russian hints">RU→EN</button><button data-set="en">EN</button>
@@ -875,6 +959,40 @@ footer {{ padding-block: 36px; color: var(--muted); font-size: 14px; }}
     <p class="honest">[[<b>The big picture:</b> in one lifetime the centre of the world economy moved from the Atlantic towards Asia.
       Next we connect countries through trade and industries — who feeds whom — to see what grows, what shrinks and what it sets in motion.||<b>Общая картина:</b> за одну человеческую жизнь центр мировой экономики сместился от Атлантики к Азии.
       Дальше свяжем страны торговлей и отраслями — кто кого кормит, — чтобы видеть, что растёт, что убывает и что это запускает.]]</p>
+  </div>
+</section>
+
+<section id="industry">
+  <div class="wrap">
+    <h2>[[Industries — what countries live on||Отрасли — чем живут страны]]</h2>
+    <p class="intro">[[Every economy is a mix of three big parts: farming, industry (factories, mines, energy, construction) and services (trade, finance, health, IT, state).
+      How the mix changes shows where a country is on its path. Data: World Bank national accounts.||Каждая экономика — смесь трёх больших частей: сельское хозяйство, промышленность (заводы, шахты, энергетика, стройка) и услуги (торговля, финансы, медицина, IT, государство).
+      По тому, как меняется смесь, видно, где страна находится на своём пути. Данные: национальные счета Всемирного банка.]]</p>
+
+    <h3>[[What the economy is made of — share of GDP||Из чего состоит экономика — доля в ВВП]]</h3>
+    <div class="map-legend sector-legend">{sector_legend}</div>
+    <div class="table-wrap">
+      <table class="ctry sectors">
+        <thead><tr><th>[[Country||Страна]]</th><th>[[Farming · industry · services, %||Сельское хоз. · промышленность · услуги, %]]</th>
+          <th>[[Factories*||Заводы*]]</th><th>[[vs 2005, pp||к 2005, п.п.]]</th><th>[[Year||Год]]</th></tr></thead>
+        <tbody>
+{sector_table}
+        </tbody>
+      </table>
+    </div>
+    <p class="updated">[[* Manufacturing — the part of industry that makes goods — as % of GDP, and its change since 2005 in percentage points. The three parts add up to a little less than 100%: the rest is taxes on products.||* Обрабатывающая промышленность — часть промышленности, которая делает товары, — в % ВВП и её изменение с 2005 года в процентных пунктах. Три части дают чуть меньше 100%: остаток — налоги на продукты.]]</p>
+
+    <h3>[[Who makes the world's goods — share of world manufacturing||Кто делает товары мира — доля в мировой обрабатывающей промышленности]]</h3>
+    <div class="table-wrap">
+      <table class="ctry makers">
+        <thead><tr><th>[[Country||Страна]]</th><th>[[Share: {iy1} (bar) and {iy0} (line)||Доля: {iy1} (полоса) и {iy0} (линия)]]</th><th>{iy0}</th><th>{iy1}</th></tr></thead>
+        <tbody>
+{makers_table}
+        </tbody>
+      </table>
+    </div>
+    <p class="updated">[[Value added by manufacturing in current US dollars. {iy1} is the latest year for which all big makers have reported (US data end there).||Добавленная стоимость обрабатывающей промышленности в текущих долларах. {iy1} — последний год, за который отчитались все крупные производители (данные США заканчиваются на нём).]]</p>
+    <p class="honest">[[<b>The great move of the factories:</b> in 2005 the US made a fifth of the world's goods and China a tenth; by 2021 China made almost a third — twice as much as the US — while Japan's share halved. Rich countries drift to services: factories are only about a tenth of GDP in the US, UK, France and Canada. The exceptions hold on — Korea, Germany, Japan and Switzerland (medicines, machines, watches) still make goods worth about a fifth of GDP or more. In Ukraine the share of factories fell from 18% to 8% — the war and the loss of the industrial east.||<b>Великое переселение заводов:</b> в 2005 году США делали пятую часть товаров мира, Китай — десятую; к 2021 году Китай делает почти треть — вдвое больше США, а доля Японии упала вдвое. Богатые страны уходят в услуги: в США, Великобритании, Франции и Канаде заводы дают лишь около десятой части ВВП. Исключения держатся — Корея, Германия, Япония и Швейцария (лекарства, станки, часы) по-прежнему делают товаров на пятую часть ВВП и больше. На Украине доля заводов упала с 18% до 8% — война и потеря промышленного востока.]]</p>
   </div>
 </section>
 
