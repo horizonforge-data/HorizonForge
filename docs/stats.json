@@ -1721,5 +1721,1682 @@
     2023
    ]
   ]
+ },
+ "map": {
+  "year": 2026,
+  "dots": [
+   {
+    "iso3": "USA",
+    "name": "United States",
+    "lon": -77.03,
+    "lat": 38.89,
+    "gdp": 32642.4,
+    "growth": 2.3
+   },
+   {
+    "iso3": "CHN",
+    "name": "China",
+    "lon": 116.29,
+    "lat": 40.05,
+    "gdp": 21546.4,
+    "growth": 4.5
+   },
+   {
+    "iso3": "DEU",
+    "name": "Germany",
+    "lon": 13.41,
+    "lat": 52.52,
+    "gdp": 5471.3,
+    "growth": 1.3
+   },
+   {
+    "iso3": "JPN",
+    "name": "Japan",
+    "lon": 139.77,
+    "lat": 35.67,
+    "gdp": 4342.0,
+    "growth": 0.7
+   },
+   {
+    "iso3": "GBR",
+    "name": "United Kingdom",
+    "lon": -0.13,
+    "lat": 51.5,
+    "gdp": 4268.4,
+    "growth": 1.3
+   },
+   {
+    "iso3": "IND",
+    "name": "India",
+    "lon": 77.22,
+    "lat": 28.64,
+    "gdp": 4060.2,
+    "growth": 7.0
+   },
+   {
+    "iso3": "FRA",
+    "name": "France",
+    "lon": 2.35,
+    "lat": 48.86,
+    "gdp": 3554.2,
+    "growth": 0.4
+   },
+   {
+    "iso3": "RUS",
+    "name": "Russian Federation",
+    "lon": 37.62,
+    "lat": 55.76,
+    "gdp": 2861.2,
+    "growth": 0.9
+   },
+   {
+    "iso3": "ITA",
+    "name": "Italy",
+    "lon": 12.48,
+    "lat": 41.9,
+    "gdp": 2701.7,
+    "growth": 0.8
+   },
+   {
+    "iso3": "BRA",
+    "name": "Brazil",
+    "lon": -47.93,
+    "lat": -15.78,
+    "gdp": 2654.8,
+    "growth": 2.2
+   },
+   {
+    "iso3": "CAN",
+    "name": "Canada",
+    "lon": -75.69,
+    "lat": 45.42,
+    "gdp": 2490.3,
+    "growth": 1.1
+   },
+   {
+    "iso3": "KOR",
+    "name": "Korea, Rep.",
+    "lon": 126.96,
+    "lat": 37.53,
+    "gdp": 2245.8,
+    "growth": 3.3
+   },
+   {
+    "iso3": "MEX",
+    "name": "Mexico",
+    "lon": -99.13,
+    "lat": 19.43,
+    "gdp": 2176.2,
+    "growth": 1.5
+   },
+   {
+    "iso3": "AUS",
+    "name": "Australia",
+    "lon": 149.13,
+    "lat": -35.28,
+    "gdp": 2110.7,
+    "growth": 1.9
+   },
+   {
+    "iso3": "ESP",
+    "name": "Spain",
+    "lon": -3.7,
+    "lat": 40.42,
+    "gdp": 2085.3,
+    "growth": 2.5
+   },
+   {
+    "iso3": "TUR",
+    "name": "Turkiye",
+    "lon": 32.36,
+    "lat": 39.72,
+    "gdp": 1818.0,
+    "growth": 2.7
+   },
+   {
+    "iso3": "IDN",
+    "name": "Indonesia",
+    "lon": 106.83,
+    "lat": -6.2,
+    "gdp": 1480.0,
+    "growth": 5.1
+   },
+   {
+    "iso3": "NLD",
+    "name": "Netherlands",
+    "lon": 4.89,
+    "lat": 52.37,
+    "gdp": 1423.9,
+    "growth": 1.5
+   },
+   {
+    "iso3": "SAU",
+    "name": "Saudi Arabia",
+    "lon": 46.7,
+    "lat": 24.67,
+    "gdp": 1343.3,
+    "growth": -3.3
+   },
+   {
+    "iso3": "CHE",
+    "name": "Switzerland",
+    "lon": 7.45,
+    "lat": 46.95,
+    "gdp": 1135.7,
+    "growth": 1.9
+   },
+   {
+    "iso3": "POL",
+    "name": "Poland",
+    "lon": 21.02,
+    "lat": 52.26,
+    "gdp": 1133.1,
+    "growth": 3.4
+   },
+   {
+    "iso3": "TWN",
+    "name": "Taiwan",
+    "lon": 121.56,
+    "lat": 25.04,
+    "gdp": 1019.6,
+    "growth": 10.7
+   },
+   {
+    "iso3": "BEL",
+    "name": "Belgium",
+    "lon": 4.37,
+    "lat": 50.84,
+    "gdp": 772.7,
+    "growth": 0.7
+   },
+   {
+    "iso3": "ARG",
+    "name": "Argentina",
+    "lon": -58.42,
+    "lat": -34.61,
+    "gdp": 768.2,
+    "growth": 2.1
+   },
+   {
+    "iso3": "ISR",
+    "name": "Israel",
+    "lon": 35.2,
+    "lat": 31.77,
+    "gdp": 747.0,
+    "growth": 4.5
+   },
+   {
+    "iso3": "SWE",
+    "name": "Sweden",
+    "lon": 18.06,
+    "lat": 59.33,
+    "gdp": 745.1,
+    "growth": 2.5
+   },
+   {
+    "iso3": "IRL",
+    "name": "Ireland",
+    "lon": -6.27,
+    "lat": 53.34,
+    "gdp": 710.0,
+    "growth": -1.0
+   },
+   {
+    "iso3": "SGP",
+    "name": "Singapore",
+    "lon": 103.85,
+    "lat": 1.29,
+    "gdp": 667.9,
+    "growth": 5.0
+   },
+   {
+    "iso3": "ARE",
+    "name": "United Arab Emirates",
+    "lon": 54.37,
+    "lat": 24.48,
+    "gdp": 661.0,
+    "growth": -3.9
+   },
+   {
+    "iso3": "NOR",
+    "name": "Norway",
+    "lon": 10.74,
+    "lat": 59.91,
+    "gdp": 651.7,
+    "growth": 1.5
+   },
+   {
+    "iso3": "AUT",
+    "name": "Austria",
+    "lon": 16.38,
+    "lat": 48.22,
+    "gdp": 616.9,
+    "growth": 0.6
+   },
+   {
+    "iso3": "THA",
+    "name": "Thailand",
+    "lon": 100.52,
+    "lat": 13.73,
+    "gdp": 599.1,
+    "growth": 2.1
+   },
+   {
+    "iso3": "COL",
+    "name": "Colombia",
+    "lon": -74.08,
+    "lat": 4.61,
+    "gdp": 572.7,
+    "growth": 2.2
+   },
+   {
+    "iso3": "MYS",
+    "name": "Malaysia",
+    "lon": 101.68,
+    "lat": 3.12,
+    "gdp": 547.1,
+    "growth": 5.2
+   },
+   {
+    "iso3": "VNM",
+    "name": "Viet Nam",
+    "lon": 105.83,
+    "lat": 21.01,
+    "gdp": 542.1,
+    "growth": 8.4
+   },
+   {
+    "iso3": "BGD",
+    "name": "Bangladesh",
+    "lon": 90.41,
+    "lat": 23.71,
+    "gdp": 506.4,
+    "growth": 3.6
+   },
+   {
+    "iso3": "PHL",
+    "name": "Philippines",
+    "lon": 121.03,
+    "lat": 14.55,
+    "gdp": 501.7,
+    "growth": 3.4
+   },
+   {
+    "iso3": "DNK",
+    "name": "Denmark",
+    "lon": 12.57,
+    "lat": 55.68,
+    "gdp": 499.4,
+    "growth": 3.7
+   },
+   {
+    "iso3": "ZAF",
+    "name": "South Africa",
+    "lon": 28.19,
+    "lat": -25.75,
+    "gdp": 489.1,
+    "growth": 1.0
+   },
+   {
+    "iso3": "ROU",
+    "name": "Romania",
+    "lon": 26.1,
+    "lat": 44.45,
+    "gdp": 470.1,
+    "growth": -0.5
+   },
+   {
+    "iso3": "HKG",
+    "name": "Hong Kong SAR, China",
+    "lon": 114.11,
+    "lat": 22.4,
+    "gdp": 455.2,
+    "growth": 3.8
+   },
+   {
+    "iso3": "PAK",
+    "name": "Pakistan",
+    "lon": 72.8,
+    "lat": 30.52,
+    "gdp": 450.1,
+    "growth": 3.6
+   },
+   {
+    "iso3": "EGY",
+    "name": "Egypt, Arab Rep.",
+    "lon": 31.25,
+    "lat": 30.1,
+    "gdp": 442.9,
+    "growth": 5.1
+   },
+   {
+    "iso3": "CZE",
+    "name": "Czechia",
+    "lon": 14.42,
+    "lat": 50.09,
+    "gdp": 428.0,
+    "growth": 1.8
+   },
+   {
+    "iso3": "CHL",
+    "name": "Chile",
+    "lon": -70.65,
+    "lat": -33.48,
+    "gdp": 402.2,
+    "growth": 0.6
+   },
+   {
+    "iso3": "PER",
+    "name": "Peru",
+    "lon": -77.05,
+    "lat": -12.09,
+    "gdp": 399.6,
+    "growth": 3.0
+   },
+   {
+    "iso3": "KAZ",
+    "name": "Kazakhstan",
+    "lon": 71.44,
+    "lat": 51.19,
+    "gdp": 397.9,
+    "growth": 4.4
+   },
+   {
+    "iso3": "NGA",
+    "name": "Nigeria",
+    "lon": 7.49,
+    "lat": 9.06,
+    "gdp": 386.7,
+    "growth": 4.2
+   },
+   {
+    "iso3": "PRT",
+    "name": "Portugal",
+    "lon": -9.14,
+    "lat": 38.71,
+    "gdp": 375.2,
+    "growth": 2.1
+   },
+   {
+    "iso3": "FIN",
+    "name": "Finland",
+    "lon": 24.95,
+    "lat": 60.16,
+    "gdp": 338.6,
+    "growth": 1.7
+   },
+   {
+    "iso3": "DZA",
+    "name": "Algeria",
+    "lon": 3.05,
+    "lat": 36.74,
+    "gdp": 331.9,
+    "growth": 3.8
+   },
+   {
+    "iso3": "IRN",
+    "name": "Iran, Islamic Rep.",
+    "lon": 51.44,
+    "lat": 35.69,
+    "gdp": 311.9,
+    "growth": -7.6
+   },
+   {
+    "iso3": "GRC",
+    "name": "Greece",
+    "lon": 23.72,
+    "lat": 37.98,
+    "gdp": 304.6,
+    "growth": 1.8
+   },
+   {
+    "iso3": "NZL",
+    "name": "New Zealand",
+    "lon": 174.78,
+    "lat": -41.29,
+    "gdp": 273.4,
+    "growth": 2.0
+   },
+   {
+    "iso3": "HUN",
+    "name": "Hungary",
+    "lon": 19.04,
+    "lat": 47.5,
+    "gdp": 265.9,
+    "growth": 1.9
+   },
+   {
+    "iso3": "IRQ",
+    "name": "Iraq",
+    "lon": 44.39,
+    "lat": 33.33,
+    "gdp": 245.2,
+    "growth": -16.0
+   },
+   {
+    "iso3": "UKR",
+    "name": "Ukraine",
+    "lon": 30.5,
+    "lat": 50.45,
+    "gdp": 229.4,
+    "growth": 1.0
+   },
+   {
+    "iso3": "QAT",
+    "name": "Qatar",
+    "lon": 51.51,
+    "lat": 25.29,
+    "gdp": 203.0,
+    "growth": -15.6
+   },
+   {
+    "iso3": "MAR",
+    "name": "Morocco",
+    "lon": -6.87,
+    "lat": 33.99,
+    "gdp": 195.6,
+    "growth": 4.5
+   },
+   {
+    "iso3": "UZB",
+    "name": "Uzbekistan",
+    "lon": 69.27,
+    "lat": 41.31,
+    "gdp": 178.2,
+    "growth": 7.8
+   },
+   {
+    "iso3": "SVK",
+    "name": "Slovak Republic",
+    "lon": 17.11,
+    "lat": 48.15,
+    "gdp": 167.1,
+    "growth": 0.8
+   },
+   {
+    "iso3": "AGO",
+    "name": "Angola",
+    "lon": 13.24,
+    "lat": -8.81,
+    "gdp": 157.3,
+    "growth": 4.4
+   },
+   {
+    "iso3": "KEN",
+    "name": "Kenya",
+    "lon": 36.81,
+    "lat": -1.28,
+    "gdp": 151.2,
+    "growth": 4.5
+   },
+   {
+    "iso3": "KWT",
+    "name": "Kuwait",
+    "lon": 47.98,
+    "lat": 29.37,
+    "gdp": 146.9,
+    "growth": -16.7
+   },
+   {
+    "iso3": "BGR",
+    "name": "Bulgaria",
+    "lon": 23.32,
+    "lat": 42.71,
+    "gdp": 146.5,
+    "growth": 2.6
+   },
+   {
+    "iso3": "DOM",
+    "name": "Dominican Republic",
+    "lon": -69.89,
+    "lat": 18.48,
+    "gdp": 145.4,
+    "growth": 4.6
+   },
+   {
+    "iso3": "ECU",
+    "name": "Ecuador",
+    "lon": -78.52,
+    "lat": -0.23,
+    "gdp": 138.2,
+    "growth": 2.7
+   },
+   {
+    "iso3": "PRI",
+    "name": "Puerto Rico (US)",
+    "lon": -66.0,
+    "lat": 18.23,
+    "gdp": 133.2,
+    "growth": -0.1
+   },
+   {
+    "iso3": "GTM",
+    "name": "Guatemala",
+    "lon": -90.53,
+    "lat": 14.62,
+    "gdp": 132.3,
+    "growth": 4.0
+   },
+   {
+    "iso3": "GHA",
+    "name": "Ghana",
+    "lon": -0.21,
+    "lat": 5.57,
+    "gdp": 128.6,
+    "growth": 5.7
+   },
+   {
+    "iso3": "ETH",
+    "name": "Ethiopia",
+    "lon": 38.75,
+    "lat": 9.02,
+    "gdp": 127.1,
+    "growth": 9.2
+   },
+   {
+    "iso3": "VEN",
+    "name": "Venezuela, RB",
+    "lon": -69.84,
+    "lat": 9.08,
+    "gdp": 124.2,
+    "growth": 5.0
+   },
+   {
+    "iso3": "COD",
+    "name": "Congo, Dem. Rep.",
+    "lon": 15.32,
+    "lat": -4.33,
+    "gdp": 122.3,
+    "growth": 5.2
+   },
+   {
+    "iso3": "OMN",
+    "name": "Oman",
+    "lon": 58.59,
+    "lat": 23.61,
+    "gdp": 121.4,
+    "growth": 4.1
+   },
+   {
+    "iso3": "HRV",
+    "name": "Croatia",
+    "lon": 15.96,
+    "lat": 45.81,
+    "gdp": 115.9,
+    "growth": 2.2
+   },
+   {
+    "iso3": "CRI",
+    "name": "Costa Rica",
+    "lon": -84.01,
+    "lat": 9.64,
+    "gdp": 115.3,
+    "growth": 3.3
+   },
+   {
+    "iso3": "SRB",
+    "name": "Serbia",
+    "lon": 20.47,
+    "lat": 44.8,
+    "gdp": 111.2,
+    "growth": 3.3
+   },
+   {
+    "iso3": "LKA",
+    "name": "Sri Lanka",
+    "lon": 79.85,
+    "lat": 6.92,
+    "gdp": 110.7,
+    "growth": 4.0
+   },
+   {
+    "iso3": "CIV",
+    "name": "Cote d'Ivoire",
+    "lon": -4.03,
+    "lat": 5.33,
+    "gdp": 110.4,
+    "growth": 6.0
+   },
+   {
+    "iso3": "LUX",
+    "name": "Luxembourg",
+    "lon": 6.13,
+    "lat": 49.61,
+    "gdp": 108.3,
+    "growth": 1.1
+   },
+   {
+    "iso3": "BLR",
+    "name": "Belarus",
+    "lon": 27.58,
+    "lat": 53.97,
+    "gdp": 108.1,
+    "growth": 1.9
+   },
+   {
+    "iso3": "LTU",
+    "name": "Lithuania",
+    "lon": 25.28,
+    "lat": 54.69,
+    "gdp": 104.7,
+    "growth": 2.7
+   },
+   {
+    "iso3": "PAN",
+    "name": "Panama",
+    "lon": -79.52,
+    "lat": 8.99,
+    "gdp": 96.5,
+    "growth": 5.0
+   },
+   {
+    "iso3": "TZA",
+    "name": "Tanzania",
+    "lon": 35.74,
+    "lat": -6.17,
+    "gdp": 96.2,
+    "growth": 6.0
+   },
+   {
+    "iso3": "URY",
+    "name": "Uruguay",
+    "lon": -56.07,
+    "lat": -34.89,
+    "gdp": 95.2,
+    "growth": 1.3
+   },
+   {
+    "iso3": "AZE",
+    "name": "Azerbaijan",
+    "lon": 49.89,
+    "lat": 40.38,
+    "gdp": 89.2,
+    "growth": 1.7
+   },
+   {
+    "iso3": "SVN",
+    "name": "Slovenia",
+    "lon": 14.5,
+    "lat": 46.05,
+    "gdp": 88.9,
+    "growth": 3.2
+   },
+   {
+    "iso3": "MMR",
+    "name": "Myanmar",
+    "lon": 95.96,
+    "lat": 21.91,
+    "gdp": 83.2,
+    "growth": 2.0
+   },
+   {
+    "iso3": "TKM",
+    "name": "Turkmenistan",
+    "lon": 58.38,
+    "lat": 37.95,
+    "gdp": 83.0,
+    "growth": 2.4
+   },
+   {
+    "iso3": "UGA",
+    "name": "Uganda",
+    "lon": 32.57,
+    "lat": 0.31,
+    "gdp": 72.2,
+    "growth": 6.2
+   },
+   {
+    "iso3": "ZWE",
+    "name": "Zimbabwe",
+    "lon": 31.07,
+    "lat": -17.83,
+    "gdp": 65.9,
+    "growth": 5.0
+   },
+   {
+    "iso3": "JOR",
+    "name": "Jordan",
+    "lon": 35.93,
+    "lat": 31.95,
+    "gdp": 64.9,
+    "growth": 2.7
+   },
+   {
+    "iso3": "CMR",
+    "name": "Cameroon",
+    "lon": 11.52,
+    "lat": 3.87,
+    "gdp": 64.8,
+    "growth": 3.2
+   },
+   {
+    "iso3": "PRY",
+    "name": "Paraguay",
+    "lon": -57.64,
+    "lat": -25.3,
+    "gdp": 64.0,
+    "growth": 4.5
+   },
+   {
+    "iso3": "TUN",
+    "name": "Tunisia",
+    "lon": 10.21,
+    "lat": 36.79,
+    "gdp": 62.7,
+    "growth": 2.4
+   },
+   {
+    "iso3": "LBY",
+    "name": "Libya",
+    "lon": 13.11,
+    "lat": 32.86,
+    "gdp": 56.9,
+    "growth": 3.3
+   },
+   {
+    "iso3": "MAC",
+    "name": "Macao SAR, China",
+    "lon": 113.55,
+    "lat": 22.17,
+    "gdp": 54.7,
+    "growth": 3.3
+   },
+   {
+    "iso3": "KHM",
+    "name": "Cambodia",
+    "lon": 104.87,
+    "lat": 11.56,
+    "gdp": 54.2,
+    "growth": 3.0
+   },
+   {
+    "iso3": "BOL",
+    "name": "Bolivia",
+    "lon": -66.19,
+    "lat": -13.99,
+    "gdp": 53.8,
+    "growth": -3.0
+   },
+   {
+    "iso3": "LVA",
+    "name": "Latvia",
+    "lon": 24.1,
+    "lat": 56.95,
+    "gdp": 53.2,
+    "growth": 2.3
+   },
+   {
+    "iso3": "EST",
+    "name": "Estonia",
+    "lon": 24.76,
+    "lat": 59.44,
+    "gdp": 51.0,
+    "growth": 2.1
+   },
+   {
+    "iso3": "BHR",
+    "name": "Bahrain",
+    "lon": 50.54,
+    "lat": 26.19,
+    "gdp": 46.0,
+    "growth": -11.3
+   },
+   {
+    "iso3": "NPL",
+    "name": "Nepal",
+    "lon": 85.32,
+    "lat": 27.69,
+    "gdp": 45.6,
+    "growth": 3.6
+   },
+   {
+    "iso3": "GIN",
+    "name": "Guinea",
+    "lon": -13.7,
+    "lat": 9.52,
+    "gdp": 45.3,
+    "growth": 7.2
+   },
+   {
+    "iso3": "CYP",
+    "name": "Cyprus",
+    "lon": 33.37,
+    "lat": 35.17,
+    "gdp": 44.3,
+    "growth": 2.9
+   },
+   {
+    "iso3": "GEO",
+    "name": "Georgia",
+    "lon": 44.79,
+    "lat": 41.71,
+    "gdp": 44.1,
+    "growth": 7.2
+   },
+   {
+    "iso3": "ISL",
+    "name": "Iceland",
+    "lon": -21.9,
+    "lat": 64.14,
+    "gdp": 42.8,
+    "growth": 1.4
+   },
+   {
+    "iso3": "ZMB",
+    "name": "Zambia",
+    "lon": 28.29,
+    "lat": -15.4,
+    "gdp": 42.4,
+    "growth": 5.6
+   },
+   {
+    "iso3": "HND",
+    "name": "Honduras",
+    "lon": -87.47,
+    "lat": 15.13,
+    "gdp": 41.0,
+    "growth": 3.3
+   },
+   {
+    "iso3": "GUY",
+    "name": "Guyana",
+    "lon": -58.15,
+    "lat": 6.8,
+    "gdp": 40.3,
+    "growth": 22.3
+   },
+   {
+    "iso3": "HTI",
+    "name": "Haiti",
+    "lon": -72.33,
+    "lat": 18.54,
+    "gdp": 39.4,
+    "growth": -1.7
+   },
+   {
+    "iso3": "SLV",
+    "name": "El Salvador",
+    "lon": -89.21,
+    "lat": 13.7,
+    "gdp": 39.4,
+    "growth": 4.5
+   },
+   {
+    "iso3": "BIH",
+    "name": "Bosnia and Herzegovina",
+    "lon": 18.42,
+    "lat": 43.86,
+    "gdp": 37.3,
+    "growth": 2.3
+   },
+   {
+    "iso3": "PNG",
+    "name": "Papua New Guinea",
+    "lon": 147.19,
+    "lat": -9.47,
+    "gdp": 36.3,
+    "growth": 3.1
+   },
+   {
+    "iso3": "MLI",
+    "name": "Mali",
+    "lon": -7.5,
+    "lat": 13.57,
+    "gdp": 34.9,
+    "growth": 5.5
+   },
+   {
+    "iso3": "ARM",
+    "name": "Armenia",
+    "lon": 44.51,
+    "lat": 40.16,
+    "gdp": 33.0,
+    "growth": 5.5
+   },
+   {
+    "iso3": "ALB",
+    "name": "Albania",
+    "lon": 19.82,
+    "lat": 41.33,
+    "gdp": 32.8,
+    "growth": 3.5
+   },
+   {
+    "iso3": "BFA",
+    "name": "Burkina Faso",
+    "lon": -1.53,
+    "lat": 12.36,
+    "gdp": 32.4,
+    "growth": 4.4
+   },
+   {
+    "iso3": "MNG",
+    "name": "Mongolia",
+    "lon": 106.94,
+    "lat": 47.91,
+    "gdp": 31.1,
+    "growth": 6.2
+   },
+   {
+    "iso3": "SDN",
+    "name": "Sudan",
+    "lon": 32.54,
+    "lat": 15.59,
+    "gdp": 30.9,
+    "growth": 7.0
+   },
+   {
+    "iso3": "MLT",
+    "name": "Malta",
+    "lon": 14.52,
+    "lat": 35.9,
+    "gdp": 30.5,
+    "growth": 4.2
+   },
+   {
+    "iso3": "BEN",
+    "name": "Benin",
+    "lon": 2.63,
+    "lat": 6.48,
+    "gdp": 27.4,
+    "growth": 7.0
+   },
+   {
+    "iso3": "TTO",
+    "name": "Trinidad and Tobago",
+    "lon": -61.48,
+    "lat": 10.66,
+    "gdp": 26.8,
+    "growth": 0.2
+   },
+   {
+    "iso3": "KGZ",
+    "name": "Kyrgyz Republic",
+    "lon": 74.61,
+    "lat": 42.89,
+    "gdp": 26.7,
+    "growth": 9.0
+   },
+   {
+    "iso3": "GAB",
+    "name": "Gabon",
+    "lon": 9.45,
+    "lat": 0.39,
+    "gdp": 26.0,
+    "growth": 3.0
+   },
+   {
+    "iso3": "NIC",
+    "name": "Nicaragua",
+    "lon": -86.27,
+    "lat": 12.15,
+    "gdp": 25.4,
+    "growth": 3.8
+   },
+   {
+    "iso3": "TCD",
+    "name": "Chad",
+    "lon": 15.04,
+    "lat": 12.1,
+    "gdp": 25.2,
+    "growth": 4.5
+   },
+   {
+    "iso3": "MOZ",
+    "name": "Mozambique",
+    "lon": 32.57,
+    "lat": -25.97,
+    "gdp": 24.8,
+    "growth": 1.0
+   },
+   {
+    "iso3": "JAM",
+    "name": "Jamaica",
+    "lon": -76.79,
+    "lat": 17.99,
+    "gdp": 23.9,
+    "growth": 0.0
+   },
+   {
+    "iso3": "NER",
+    "name": "Niger",
+    "lon": 2.11,
+    "lat": 13.51,
+    "gdp": 23.4,
+    "growth": 7.0
+   },
+   {
+    "iso3": "MDA",
+    "name": "Moldova",
+    "lon": 28.85,
+    "lat": 47.02,
+    "gdp": 22.2,
+    "growth": 1.5
+   },
+   {
+    "iso3": "BWA",
+    "name": "Botswana",
+    "lon": 25.92,
+    "lat": -24.65,
+    "gdp": 22.1,
+    "growth": 4.4
+   },
+   {
+    "iso3": "MKD",
+    "name": "North Macedonia",
+    "lon": 21.44,
+    "lat": 42.0,
+    "gdp": 21.2,
+    "growth": 3.5
+   },
+   {
+    "iso3": "TJK",
+    "name": "Tajikistan",
+    "lon": 68.79,
+    "lat": 38.59,
+    "gdp": 21.1,
+    "growth": 7.3
+   },
+   {
+    "iso3": "MDG",
+    "name": "Madagascar",
+    "lon": 45.72,
+    "lat": -20.47,
+    "gdp": 21.0,
+    "growth": 3.8
+   },
+   {
+    "iso3": "COG",
+    "name": "Congo, Rep.",
+    "lon": 15.27,
+    "lat": -4.28,
+    "gdp": 19.1,
+    "growth": 3.5
+   },
+   {
+    "iso3": "BRN",
+    "name": "Brunei Darussalam",
+    "lon": 114.95,
+    "lat": 4.94,
+    "gdp": 18.9,
+    "growth": 1.9
+   },
+   {
+    "iso3": "RWA",
+    "name": "Rwanda",
+    "lon": 30.06,
+    "lat": -1.95,
+    "gdp": 18.7,
+    "growth": 7.4
+   },
+   {
+    "iso3": "LAO",
+    "name": "Lao PDR",
+    "lon": 102.18,
+    "lat": 18.58,
+    "gdp": 18.4,
+    "growth": 4.5
+   },
+   {
+    "iso3": "BHS",
+    "name": "Bahamas, The",
+    "lon": -77.34,
+    "lat": 25.07,
+    "gdp": 18.3,
+    "growth": 2.5
+   },
+   {
+    "iso3": "MWI",
+    "name": "Malawi",
+    "lon": 33.77,
+    "lat": -13.99,
+    "gdp": 18.3,
+    "growth": 2.6
+   },
+   {
+    "iso3": "NAM",
+    "name": "Namibia",
+    "lon": 17.09,
+    "lat": -22.56,
+    "gdp": 17.9,
+    "growth": 2.0
+   },
+   {
+    "iso3": "MUS",
+    "name": "Mauritius",
+    "lon": 57.5,
+    "lat": -20.16,
+    "gdp": 16.9,
+    "growth": 2.7
+   },
+   {
+    "iso3": "SOM",
+    "name": "Somalia, Fed. Rep.",
+    "lon": 45.33,
+    "lat": 2.08,
+    "gdp": 14.8,
+    "growth": 2.3
+   },
+   {
+    "iso3": "GNQ",
+    "name": "Equatorial Guinea",
+    "lon": 8.77,
+    "lat": 3.75,
+    "gdp": 14.3,
+    "growth": -1.7
+   },
+   {
+    "iso3": "MRT",
+    "name": "Mauritania",
+    "lon": -15.98,
+    "lat": 18.24,
+    "gdp": 14.3,
+    "growth": 4.4
+   },
+   {
+    "iso3": "TGO",
+    "name": "Togo",
+    "lon": 1.23,
+    "lat": 6.12,
+    "gdp": 13.1,
+    "growth": 5.0
+   },
+   {
+    "iso3": "YEM",
+    "name": "Yemen, Rep.",
+    "lon": 44.21,
+    "lat": 15.35,
+    "gdp": 11.0,
+    "growth": -1.5
+   },
+   {
+    "iso3": "MNE",
+    "name": "Montenegro",
+    "lon": 19.26,
+    "lat": 42.46,
+    "gdp": 10.1,
+    "growth": 3.0
+   },
+   {
+    "iso3": "LIE",
+    "name": "Liechtenstein",
+    "lon": 9.52,
+    "lat": 47.14,
+    "gdp": 9.6,
+    "growth": 1.0
+   },
+   {
+    "iso3": "SLE",
+    "name": "Sierra Leone",
+    "lon": -13.21,
+    "lat": 8.48,
+    "gdp": 8.5,
+    "growth": 4.0
+   },
+   {
+    "iso3": "BRB",
+    "name": "Barbados",
+    "lon": -59.61,
+    "lat": 13.09,
+    "gdp": 8.3,
+    "growth": 1.8
+   },
+   {
+    "iso3": "MDV",
+    "name": "Maldives",
+    "lon": 73.51,
+    "lat": 4.17,
+    "gdp": 8.1,
+    "growth": 1.0
+   },
+   {
+    "iso3": "SSD",
+    "name": "South Sudan",
+    "lon": 31.6,
+    "lat": 4.85,
+    "gdp": 8.0,
+    "growth": 10.5
+   },
+   {
+    "iso3": "BDI",
+    "name": "Burundi",
+    "lon": 29.36,
+    "lat": -3.38,
+    "gdp": 7.6,
+    "growth": 3.6
+   },
+   {
+    "iso3": "FJI",
+    "name": "Fiji",
+    "lon": 178.4,
+    "lat": -18.11,
+    "gdp": 6.6,
+    "growth": 1.9
+   },
+   {
+    "iso3": "SWZ",
+    "name": "Eswatini",
+    "lon": 31.47,
+    "lat": -26.52,
+    "gdp": 6.1,
+    "growth": 3.7
+   },
+   {
+    "iso3": "SUR",
+    "name": "Suriname",
+    "lon": -55.17,
+    "lat": 5.82,
+    "gdp": 6.0,
+    "growth": 4.0
+   },
+   {
+    "iso3": "LBR",
+    "name": "Liberia",
+    "lon": -10.8,
+    "lat": 6.3,
+    "gdp": 5.7,
+    "growth": 5.5
+   },
+   {
+    "iso3": "CAF",
+    "name": "Central African Republic",
+    "lon": 21.64,
+    "lat": 5.63,
+    "gdp": 5.1,
+    "growth": 2.7
+   },
+   {
+    "iso3": "AND",
+    "name": "Andorra",
+    "lon": 1.52,
+    "lat": 42.51,
+    "gdp": 4.9,
+    "growth": 1.9
+   },
+   {
+    "iso3": "DJI",
+    "name": "Djibouti",
+    "lon": 43.14,
+    "lat": 11.58,
+    "gdp": 4.9,
+    "growth": 5.6
+   },
+   {
+    "iso3": "ABW",
+    "name": "Aruba",
+    "lon": -70.02,
+    "lat": 12.52,
+    "gdp": 4.7,
+    "growth": 3.7
+   },
+   {
+    "iso3": "BTN",
+    "name": "Bhutan",
+    "lon": 89.62,
+    "lat": 27.58,
+    "gdp": 3.9,
+    "growth": 7.0
+   },
+   {
+    "iso3": "BLZ",
+    "name": "Belize",
+    "lon": -88.77,
+    "lat": 17.25,
+    "gdp": 3.4,
+    "growth": 1.9
+   },
+   {
+    "iso3": "CPV",
+    "name": "Cabo Verde",
+    "lon": -23.51,
+    "lat": 14.92,
+    "gdp": 3.4,
+    "growth": 5.0
+   },
+   {
+    "iso3": "LSO",
+    "name": "Lesotho",
+    "lon": 27.72,
+    "lat": -29.52,
+    "gdp": 3.1,
+    "growth": 1.1
+   },
+   {
+    "iso3": "GMB",
+    "name": "Gambia, The",
+    "lon": -16.59,
+    "lat": 13.45,
+    "gdp": 3.0,
+    "growth": 5.1
+   },
+   {
+    "iso3": "GNB",
+    "name": "Guinea-Bissau",
+    "lon": -15.18,
+    "lat": 11.8,
+    "gdp": 2.9,
+    "growth": 4.7
+   },
+   {
+    "iso3": "LCA",
+    "name": "St. Lucia",
+    "lon": -60.98,
+    "lat": 14.0,
+    "gdp": 2.8,
+    "growth": 1.2
+   },
+   {
+    "iso3": "ATG",
+    "name": "Antigua and Barbuda",
+    "lon": -61.85,
+    "lat": 17.12,
+    "gdp": 2.4,
+    "growth": 2.4
+   },
+   {
+    "iso3": "SMR",
+    "name": "San Marino",
+    "lon": 12.45,
+    "lat": 43.93,
+    "gdp": 2.4,
+    "growth": 1.3
+   },
+   {
+    "iso3": "SYC",
+    "name": "Seychelles",
+    "lon": 55.45,
+    "lat": -4.63,
+    "gdp": 2.4,
+    "growth": 1.0
+   },
+   {
+    "iso3": "TLS",
+    "name": "Timor-Leste",
+    "lon": 125.57,
+    "lat": -8.57,
+    "gdp": 2.2,
+    "growth": 4.0
+   },
+   {
+    "iso3": "SLB",
+    "name": "Solomon Islands",
+    "lon": 159.95,
+    "lat": -9.43,
+    "gdp": 1.9,
+    "growth": 2.7
+   },
+   {
+    "iso3": "COM",
+    "name": "Comoros",
+    "lon": 43.24,
+    "lat": -11.7,
+    "gdp": 1.7,
+    "growth": 2.9
+   },
+   {
+    "iso3": "GRD",
+    "name": "Grenada",
+    "lon": -61.74,
+    "lat": 12.07,
+    "gdp": 1.6,
+    "growth": 3.9
+   },
+   {
+    "iso3": "VUT",
+    "name": "Vanuatu",
+    "lon": 168.32,
+    "lat": -17.74,
+    "gdp": 1.4,
+    "growth": 3.5
+   },
+   {
+    "iso3": "VCT",
+    "name": "St. Vincent and the Grenadines",
+    "lon": -61.27,
+    "lat": 13.2,
+    "gdp": 1.3,
+    "growth": 2.3
+   },
+   {
+    "iso3": "WSM",
+    "name": "Samoa",
+    "lon": -171.75,
+    "lat": -13.83,
+    "gdp": 1.3,
+    "growth": 0.4
+   },
+   {
+    "iso3": "KNA",
+    "name": "St. Kitts and Nevis",
+    "lon": -62.73,
+    "lat": 17.3,
+    "gdp": 1.1,
+    "growth": 1.8
+   },
+   {
+    "iso3": "STP",
+    "name": "Sao Tome and Principe",
+    "lon": 6.61,
+    "lat": 0.21,
+    "gdp": 1.1,
+    "growth": 0.4
+   },
+   {
+    "iso3": "DMA",
+    "name": "Dominica",
+    "lon": -61.39,
+    "lat": 15.3,
+    "gdp": 0.8,
+    "growth": 3.1
+   },
+   {
+    "iso3": "TON",
+    "name": "Tonga",
+    "lon": -175.22,
+    "lat": -21.14,
+    "gdp": 0.7,
+    "growth": 1.8
+   },
+   {
+    "iso3": "FSM",
+    "name": "Micronesia, Fed. Sts.",
+    "lon": 158.19,
+    "lat": 6.92,
+    "gdp": 0.5,
+    "growth": 1.4
+   },
+   {
+    "iso3": "KIR",
+    "name": "Kiribati",
+    "lon": 172.98,
+    "lat": 1.33,
+    "gdp": 0.4,
+    "growth": 3.0
+   },
+   {
+    "iso3": "PLW",
+    "name": "Palau",
+    "lon": 134.48,
+    "lat": 7.34,
+    "gdp": 0.4,
+    "growth": 4.3
+   },
+   {
+    "iso3": "MHL",
+    "name": "Marshall Islands",
+    "lon": 171.13,
+    "lat": 7.11,
+    "gdp": 0.3,
+    "growth": 3.0
+   },
+   {
+    "iso3": "NRU",
+    "name": "Naoero",
+    "lon": 166.92,
+    "lat": -0.55,
+    "gdp": 0.2,
+    "growth": 2.1
+   },
+   {
+    "iso3": "TUV",
+    "name": "Tuvalu",
+    "lon": 179.09,
+    "lat": -8.63,
+    "gdp": 0.1,
+    "growth": 3.4
+   }
+  ],
+  "links": [
+   [
+    "CHN",
+    "USA",
+    501
+   ],
+   [
+    "MEX",
+    "USA",
+    475
+   ],
+   [
+    "CAN",
+    "USA",
+    439
+   ],
+   [
+    "USA",
+    "CAN",
+    353
+   ],
+   [
+    "HKG",
+    "CHN",
+    330
+   ],
+   [
+    "USA",
+    "MEX",
+    323
+   ],
+   [
+    "CHN",
+    "HKG",
+    275
+   ],
+   [
+    "DEU",
+    "USA",
+    172
+   ],
+   [
+    "NLD",
+    "DEU",
+    164
+   ],
+   [
+    "CHN",
+    "JPN",
+    157
+   ],
+   [
+    "CHN",
+    "KOR",
+    149
+   ],
+   [
+    "USA",
+    "CHN",
+    148
+   ],
+   [
+    "JPN",
+    "USA",
+    145
+   ],
+   [
+    "CHN",
+    "VNM",
+    138
+   ],
+   [
+    "DEU",
+    "FRA",
+    130
+   ],
+   [
+    "JPN",
+    "CHN",
+    126
+   ],
+   [
+    "KOR",
+    "CHN",
+    125
+   ],
+   [
+    "AUS",
+    "CHN",
+    120
+   ],
+   [
+    "DEU",
+    "NLD",
+    120
+   ],
+   [
+    "CHN",
+    "IND",
+    118
+   ],
+   [
+    "KOR",
+    "USA",
+    116
+   ],
+   [
+    "CHN",
+    "RUS",
+    111
+   ],
+   [
+    "POL",
+    "DEU",
+    107
+   ],
+   [
+    "DEU",
+    "CHN",
+    106
+   ],
+   [
+    "BRA",
+    "CHN",
+    104
+   ],
+   [
+    "CHN",
+    "DEU",
+    101
+   ],
+   [
+    "CHN",
+    "NLD",
+    100
+   ],
+   [
+    "DEU",
+    "POL",
+    97
+   ],
+   [
+    "VNM",
+    "USA",
+    97
+   ],
+   [
+    "DEU",
+    "ITA",
+    92
+   ]
+  ]
  }
 }

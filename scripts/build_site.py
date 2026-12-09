@@ -214,6 +214,104 @@ def countries_data() -> dict:
             "shift": [{k: (clean(v) if k != "iso3" else v) for k, v in r.items()} for r in shift]}
 
 
+LAND = Path(__file__).parent / "assets" / "land_110m.path"  # made once by scripts/make_land.py
+MAP_W, MAP_TOP, MAP_BOTTOM = 1000, 75, -56
+EXTRA_COORDS = {"TWN": (121.56, 25.04)}  # not in the World Bank country list
+MAP_LABELS = {"USA": "up", "CAN": "right", "BRA": "up", "GBR": "left", "FRA": "left", "DEU": "up", "CHE": "down",
+              "UKR": "right", "RUS": "up", "CHN": "up", "IND": "down", "JPN": "right", "AUS": "down"}  # label side per dot
+GROWTH_BINS = [  # (upper bound %, colour, English, Russian) - diverging: red = shrinking, grey = flat, blue = growing
+    (0, "#e66767", "shrinking", "падает"), (2, "#8a8780", "0–2%", "0–2%"),
+    (4, "#3987e5", "2–4%", "2–4%"), (99, "#8fc1ff", "over 4%", "больше 4%")]
+
+
+def map_data() -> dict:
+    """Every economy as a dot at its capital (size = GDP, colour = growth) and the strongest trade threads."""
+    imf, wb, tp = rd("imf_weo"), rd("wb_countries"), rd("trade_partners")
+    if imf.empty or wb.empty:
+        return {}
+    year = pd.Timestamp.now().year
+    now = imf[imf.year == year].pivot_table(index="iso3", columns="indicator", values="value")
+    coords = {r.iso3: (r.lon, r.lat) for r in wb.itertuples() if pd.notna(r.lon)} | EXTRA_COORDS
+    names = dict(zip(wb.iso3, wb.name)) | {"TWN": "Taiwan"}
+    dots = [{"iso3": iso, "name": names.get(iso, iso), "lon": round(coords[iso][0], 2), "lat": round(coords[iso][1], 2),
+             "gdp": round(float(r.NGDPD), 1), "growth": None if pd.isna(r.NGDP_RPCH) else round(float(r.NGDP_RPCH), 1)}
+            for iso, r in now.iterrows() if iso in coords and pd.notna(r.get("NGDPD"))]
+    links = []
+    if not tp.empty:
+        t = tp[tp.reporter.isin(coords) & tp.partner.isin(coords)].nlargest(30, "value_usd")
+        links = [[a, b, round(v / 1e9)] for a, b, v in zip(t.reporter, t.partner, t.value_usd)]
+    return {"year": year, "dots": sorted(dots, key=lambda d: -d["gdp"]), "links": links}
+
+
+def map_html(m: dict) -> str:
+    if not m or not LAND.exists():
+        return ""
+    k = MAP_W / 360
+    h = round((MAP_TOP - MAP_BOTTOM) * k)
+    pos = {d["iso3"]: ((d["lon"] + 180) * k, (MAP_TOP - d["lat"]) * k) for d in m["dots"]}
+    gmax = m["dots"][0]["gdp"]
+    radius = lambda g: max(1.6, 26 * (g / gmax) ** 0.5)
+    vmax = max((v for *_, v in m["links"]), default=1)
+    lines = []
+    for a, b, v in m["links"]:
+        (x1, y1), (x2, y2) = pos[a], pos[b]
+        mx, my = (x1 + x2) / 2, (y1 + y2) / 2 - abs(x2 - x1) * 0.18 - 8  # arc bends north
+        lines.append(f'<path class="thread" d="M{x1:.1f},{y1:.1f} Q{mx:.1f},{my:.1f} {x2:.1f},{y2:.1f}" '
+                     f'stroke-width="{0.6 + 3.4 * v / vmax:.1f}"><title>{a} → {b}: ${v} bn</title></path>')
+    colour = lambda g: "#55544f" if g is None else next(c for up, c, *_ in GROWTH_BINS if g < up)
+    dots, labels = [], []
+    for d in m["dots"]:
+        x, y = pos[d["iso3"]]
+        en, ru = NAMES.get(d["iso3"], (d["name"], d["name"]))
+        g = "—" if d["growth"] is None else f'{d["growth"]:+.1f}%'
+        dots.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{radius(d["gdp"]):.1f}" fill="{colour(d["growth"])}" '
+                    f'data-en="{html.escape(en)}" data-ru="{html.escape(ru)}" data-gdp="{fmt(round(d["gdp"]))}" data-g="{g}"/>')
+        if d["iso3"] in MAP_LABELS:
+            r_ = radius(d["gdp"])
+            side = MAP_LABELS[d["iso3"]]
+            lx, ly, anchor = {"up": (x, y - r_ - 4, "middle"), "down": (x, y + r_ + 11, "middle"),
+                              "left": (x - r_ - 4, y + 4, "end"), "right": (x + r_ + 4, y + 4, "start")}[side]
+            labels += [f'<text class="lbl-{c}" x="{lx:.1f}" y="{ly:.1f}" text-anchor="{anchor}">{html.escape(n)}</text>'
+                       for c, n in (("en", en), ("ru", ru))]
+    legend = "".join(f'<span><i style="background:{c}"></i>{T(e, r)}</span>' for _, c, e, r in GROWTH_BINS)
+    return f"""
+<figure class="worldmap">
+  <div class="map-wrap">
+    <svg viewBox="0 0 {MAP_W} {h}" role="img" aria-label="World map: economies by size and growth, with the strongest trade links">
+      <path class="land" d="{LAND.read_text(encoding="utf-8")}"/>
+      <g class="threads">{"".join(lines)}</g>
+      <g class="dots">{"".join(dots)}</g>
+      <g class="labels">{"".join(labels)}</g>
+    </svg>
+    <div class="map-tip" hidden></div>
+  </div>
+  <figcaption>
+    <div class="map-legend">{T("Growth in " + str(m["year"]) + ":", f"Рост в {m['year']} году:")} {legend}
+      <span class="lg-note">{T("dot size = size of the economy (GDP, US$)", "размер точки = размер экономики (ВВП, $)")}</span>
+      <span class="lg-note"><i class="thread-key"></i>{T(f"the {len(m['links'])} strongest trade threads (exports, 2023)", f"{len(m['links'])} самых сильных торговых нитей (экспорт, 2023)")}</span>
+    </div>
+  </figcaption>
+  <script>
+  (function () {{
+    var wrap = document.currentScript.parentNode.querySelector('.map-wrap'), tip = wrap.querySelector('.map-tip');
+    wrap.addEventListener('mousemove', function (e) {{
+      var c = e.target.closest('circle');
+      if (!c) {{ tip.hidden = true; return; }}
+      var lang = document.documentElement.dataset.lang, ru = lang === 'ru';
+      var name = ru ? c.dataset.ru : lang === 'bridge' && c.dataset.ru !== c.dataset.en ? c.dataset.en + ' · ' + c.dataset.ru : c.dataset.en;
+      tip.innerHTML = '<b>' + name + '</b><br>' + (ru ? 'ВВП ' : 'GDP ') + '$' + c.dataset.gdp
+        + (ru ? ' млрд' : ' bn') + '<br>' + (ru ? 'рост ' : 'growth ') + c.dataset.g;
+      var r = wrap.getBoundingClientRect();
+      tip.style.left = Math.min(e.clientX - r.left + 14, r.width - 150) + 'px';
+      tip.style.top = (e.clientY - r.top + 14) + 'px';
+      tip.hidden = false;
+    }});
+    wrap.addEventListener('mouseleave', function () {{ tip.hidden = true; }});
+  }})();
+  </script>
+</figure>"""
+
+
 def countries_html(c: dict) -> tuple[str, str]:
     if not c:
         return "", ""
@@ -412,9 +510,10 @@ def build() -> str:
     enrg = energy_data() or snap.get("energy", {})
     mix_head, mix_table, energy_table = energy_html(enrg)
     trd = trade_data() or snap.get("trade", {})
+    wmap = map_data() or snap.get("map", {})
     trade_table, links_table = trade_html(trd)
     SNAP.write_text(json.dumps({**{k: int(s[k]) for k in ["facts", "companies", "filings", "news", "news_tickers"]},
-                                "backtest": bt, "zones": zones, "countries": ctry, "energy": enrg, "trade": trd}, ensure_ascii=False, indent=1), encoding="utf-8")
+                                "backtest": bt, "zones": zones, "countries": ctry, "energy": enrg, "trade": trd, "map": wmap}, ensure_ascii=False, indent=1), encoding="utf-8")
     zone_table, fwd_table = zones_html(zones)
     ns = zones.get("new_summary", {"market": {"n": 0, "drawdown": 0, "return": 0}, "crypto": {"n": 0, "drawdown": 0, "return": 0}})
     tiles = [
@@ -442,7 +541,7 @@ def build() -> str:
         crypto=zone_rows(c, CRYPTO_NAMES, CRYPTO), world=zone_rows(s["world"], WORLD),
         mix_head=mix_head, mix_table=mix_table, energy_table=energy_table, elast=enrg.get("last", ""),
         eprev=(enrg.get("last") or 10) - 10,
-        trade_table=trade_table, links_table=links_table, t_exp=trd.get("exporters", 0), t_links=fmt(trd.get("links_n", 0)),
+        world_map=map_html(wmap), trade_table=trade_table, links_table=links_table, t_exp=trd.get("exporters", 0), t_links=fmt(trd.get("links_n", 0)),
         zone_table=zone_table, fwd_table=fwd_table, ctry_table=ctry_table, shift_table=shift_table,
         cyear=ctry.get("year", ""), world_gdp=f"{(world.get('gdp') or 0) / 1000:.0f}",
         world_growth=f"{world.get('growth') or 0:.1f}",
@@ -546,6 +645,22 @@ table.ctry td:first-child {{ white-space: nowrap; }}
 table.trade td.list {{ text-align: left; font-size: 14px; color: #c3d4e2; min-width: 220px; }}
 table.trade th:nth-child(4), table.trade th:nth-child(5) {{ text-align: left; }}
 html[data-lang="bridge"] td.list .t > .ru {{ display: inline; margin-left: 4px; }}
+.worldmap {{ margin: 8px 0 28px; }}
+.map-wrap {{ position: relative; overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; background: var(--bg2); }}
+.map-wrap svg {{ display: block; width: 100%; min-width: 640px; height: auto; }}
+.worldmap .land {{ fill: #10263b; stroke: #1b3954; stroke-width: .5; }}
+.worldmap .thread {{ fill: none; stroke: var(--accent2); stroke-opacity: .45; stroke-linecap: round; }}
+.worldmap .thread:hover {{ stroke-opacity: .95; }}
+.worldmap circle {{ stroke: var(--bg2); stroke-width: 1; fill-opacity: .9; cursor: default; }}
+.worldmap circle:hover {{ stroke: var(--text); stroke-width: 1.5; }}
+.worldmap text {{ fill: var(--text); font-size: 10.5px; paint-order: stroke; stroke: var(--bg2); stroke-width: 3px; pointer-events: none; }}
+html[data-lang="ru"] .worldmap .lbl-en, html:not([data-lang="ru"]) .worldmap .lbl-ru {{ display: none; }}
+.map-tip {{ position: absolute; pointer-events: none; background: #0b2236; border: 1px solid var(--line); border-radius: 8px;
+  padding: 6px 10px; font-size: 13px; line-height: 1.4; color: var(--text); white-space: nowrap; }}
+.map-legend {{ display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; margin-top: 10px; font-size: 13px; color: var(--muted); }}
+.map-legend i {{ display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }}
+.map-legend i.thread-key {{ width: 18px; height: 3px; border-radius: 2px; background: var(--accent2); opacity: .7; vertical-align: 2px; }}
+html[data-lang="bridge"] .map-legend .t > .ru {{ display: inline; margin-left: 4px; }}
 .rank {{ display: inline-block; width: 26px; color: var(--muted); font-size: 13px; }}
 tr.home td {{ background: rgba(245,177,76,.08); }}
 tr.world td {{ background: rgba(56,189,248,.08); font-weight: 700; }}
@@ -733,6 +848,7 @@ footer {{ padding-block: 36px; color: var(--muted); font-size: 14px; }}
     <p class="intro">[[In {cyear} the world produces about ${world_gdp} trillion a year and grows by about {world_growth}% (IMF estimate).
       Data: IMF World Economic Outlook and the World Bank, 217 countries, back to 1960.||В {cyear} году мир производит примерно на ${world_gdp} трлн в год и растёт примерно на {world_growth}% (оценка МВФ).
       Данные: МВФ World Economic Outlook и Всемирный банк, 217 стран, с 1960 года.]]</p>
+{world_map}
 
     <h3>[[The 20 largest economies — plus Switzerland and Ukraine||20 крупнейших экономик — и Швейцария с Украиной]]</h3>
     <div class="table-wrap">
