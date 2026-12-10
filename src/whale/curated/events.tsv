@@ -1,0 +1,72 @@
+# Chronicle of 10,000 years - hand-curated turning points. Tab-separated. Negative year = BCE.
+# approx=1: date is an estimate (archaeology, climate proxies). layer: nature | people | economy | power | ideas | science | finance
+# led_to: ids of later events this one is commonly linked to (a widely drawn link, not a proof). Edit freely; keep sources checkable.
+id	year	approx	layer	place	en	ru	led_to
+holocene	-9700	1	nature	World	The Ice Age ends; a warm, stable climate (Holocene) begins	Конец ледникового периода; начинается тёплый устойчивый климат (голоцен)	farming
+gobekli	-9500	1	ideas	Anatolia	Göbekli Tepe: monumental temple built by hunter-gatherers	Гёбекли-Тепе: храм, построенный охотниками-собирателями
+farming	-9500	1	economy	Fertile Crescent	Farming begins: wheat, barley, then goats and sheep	Начало земледелия: пшеница, ячмень, затем козы и овцы	cities,writing
+event82	-6200	1	nature	World	The 8.2-kiloyear cold snap: two centuries of cooler, drier climate	«Событие 8,2 тыс. лет»: два века похолодания и засухи
+cities	-4000	1	people	Mesopotamia	First cities: Uruk grows to tens of thousands of people	Первые города: Урук вырастает до десятков тысяч жителей	writing
+wheel	-3500	1	economy	Mesopotamia / Europe	The wheel and the plough	Колесо и плуг
+writing	-3200	1	science	Sumer	Writing appears, first for keeping accounts of grain and debts	Появляется письмо — сначала для учёта зерна и долгов	hammurabi
+egypt	-3100	1	power	Egypt	Egypt is unified under the first pharaohs	Объединение Египта под властью первых фараонов
+bronze	-3300	1	economy	Near East	Bronze Age: copper and tin alloys for tools and weapons	Бронзовый век: сплавы меди и олова для орудий и оружия
+akkad	-2334	1	power	Mesopotamia	Sargon of Akkad builds the first empire	Саргон Аккадский создаёт первую империю
+event42	-2200	1	nature	World	The 4.2-kiloyear drought; the Akkadian Empire and Egypt's Old Kingdom fall	Засуха 4,2 тыс. лет; падают Аккадская империя и Древнее царство Египта
+hammurabi	-1754	1	finance	Babylon	Code of Hammurabi: written laws, including loans and interest	Кодекс Хаммурапи: писаные законы, в том числе о займах и процентах
+collapse1177	-1177	1	power	Eastern Mediterranean	Late Bronze Age collapse: trade networks and kingdoms fall	Крах бронзового века: рушатся торговые сети и царства	iron
+iron	-1200	1	economy	Near East	Iron Age: cheaper, common metal spreads	Железный век: распространяется дешёвый массовый металл
+coins	-630	1	finance	Lydia	First coins	Первые монеты
+axial	-500	1	ideas	China, India, Greece	The Axial Age: Buddha, Confucius, Greek philosophy	«Осевое время»: Будда, Конфуций, греческая философия
+euclid	-300	1	science	Alexandria	Euclid's Elements: geometry built from proofs	«Начала» Евклида: геометрия на доказательствах
+qin	-221	0	power	China	Qin unifies China	Империя Цинь объединяет Китай
+rome	-27	0	power	Rome	The Roman Empire begins under Augustus	Начало Римской империи при Августе
+christ	30	1	ideas	Judea	Christianity begins	Зарождение христианства
+fallrome	476	0	power	Rome	The Western Roman Empire falls	Падение Западной Римской империи
+winter536	536	0	nature	World	Volcanic winter of 536: crop failures across the northern hemisphere	Вулканическая зима 536 года: неурожаи по всему северному полушарию
+islam	610	0	ideas	Arabia	Islam begins	Зарождение ислама
+papermoney	1024	0	finance	Song China	The state issues paper money (jiaozi)	Государство выпускает бумажные деньги (цзяоцзы)
+mongols	1206	0	power	Mongolia	Genghis Khan founds the Mongol Empire	Чингисхан основывает Монгольскую империю	plague
+plague	1347	0	people	Europe, Asia	The Black Death kills a third or more of Europe	Чёрная смерть уносит треть и больше населения Европы
+printing	1440	1	science	Mainz	Gutenberg's printing press	Печатный станок Гутенберга	reformation,principia
+constantinople	1453	0	power	Constantinople	The Ottomans take Constantinople	Османы берут Константинополь
+columbus	1492	0	power	Atlantic	Columbus reaches the Americas	Колумб достигает Америки
+reformation	1517	0	ideas	Europe	The Reformation begins	Начало Реформации
+copernicus	1543	0	science	Europe	Copernicus: the Earth moves around the Sun	Коперник: Земля движется вокруг Солнца	principia
+voc	1602	0	finance	Amsterdam	Dutch East India Company: the first traded shares	Голландская Ост-Индская компания: первые торгуемые акции	southsea
+westphalia	1648	0	power	Europe	Peace of Westphalia: the system of sovereign states	Вестфальский мир: система суверенных государств
+principia	1687	0	science	England	Newton's Principia: laws of motion and gravity	«Начала» Ньютона: законы движения и тяготения
+boe	1694	0	finance	London	Bank of England founded	Основан Банк Англии
+southsea	1720	0	finance	London	South Sea Bubble bursts	Лопается пузырь Компании Южных морей
+industrial	1760	1	economy	Britain	The Industrial Revolution begins	Начало промышленной революции	steam,billion
+steam	1769	0	economy	Britain	Watt's improved steam engine	Улучшенная паровая машина Уатта
+smith	1776	0	ideas	Scotland	Adam Smith's Wealth of Nations	«Богатство народов» Адама Смита
+frenchrev	1789	0	power	France	The French Revolution	Французская революция
+vaccine	1796	0	science	England	Jenner's smallpox vaccine	Вакцина Дженнера от оспы
+billion	1804	1	people	World	One billion people	Население мира — 1 миллиард
+tambora	1815	0	nature	Indonesia	Tambora erupts; 1816 is "the year without a summer"	Извержение Тамборы; 1816-й — «год без лета»
+darwin	1859	0	science	England	Darwin's On the Origin of Species	«Происхождение видов» Дарвина
+power1882	1882	0	economy	New York, London	First public power stations	Первые общественные электростанции
+haber	1909	0	science	Germany	Haber-Bosch: fertiliser from the air	Процесс Габера–Боша: удобрения из воздуха
+ww1	1914	0	power	World	World War I	Первая мировая война
+flu1918	1918	0	people	World	Spanish flu pandemic	Пандемия «испанки»
+crash1929	1929	0	finance	New York	The Great Crash and the Great Depression	Великий крах и Великая депрессия	ww2
+penicillin	1928	0	science	London	Fleming discovers penicillin	Флеминг открывает пенициллин
+ww2	1939	0	power	World	World War II	Вторая мировая война	un,brettonwoods
+brettonwoods	1944	0	finance	USA	Bretton Woods: the dollar-gold system, IMF and World Bank	Бреттон-Вудс: система доллар–золото, МВФ и Всемирный банк	nixon
+un	1945	0	power	World	United Nations founded	Основана ООН	udhr
+transistor	1947	0	science	USA	The transistor	Транзистор	arpanet
+udhr	1948	0	ideas	World	Universal Declaration of Human Rights	Всеобщая декларация прав человека
+dna	1953	0	science	England	Structure of DNA	Структура ДНК
+green	1965	1	economy	India, Mexico	Green Revolution: high-yield crops	Зелёная революция: высокоурожайные сорта
+moon	1969	0	science	Moon	People walk on the Moon	Люди на Луне
+arpanet	1969	0	economy	USA	ARPANET, the seed of the internet	ARPANET — зерно интернета	web
+nixon	1971	0	finance	USA	The dollar leaves gold: fully fiat money	Доллар отвязан от золота: полностью фиатные деньги
+ussr	1991	0	power	USSR	The Soviet Union dissolves	Распад СССР
+web	1991	0	economy	CERN	The World Wide Web	Всемирная паутина	smartphone
+urban2007	2007	1	people	World	More people live in cities than in the countryside	В городах живёт больше людей, чем в деревнях
+smartphone	2007	0	economy	World	The smartphone era begins (iPhone)	Начало эпохи смартфонов (iPhone)
+gfc	2008	0	finance	World	Global financial crisis	Мировой финансовый кризис	bitcoin
+bitcoin	2009	0	finance	Internet	Bitcoin: money without a central bank	Биткоин: деньги без центрального банка
+covid	2020	0	people	World	COVID-19 pandemic	Пандемия COVID-19
+ai	2022	0	science	World	Large AI language models reach the public	Большие языковые модели ИИ становятся доступны всем

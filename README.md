@@ -104,7 +104,8 @@ rate limits, retries and a disk cache) and one local lake (`data/whale/lake/*.pa
 ├── trade   UN Comtrade: exports of each country by partner and by product chapter (HS2), 2023
 ├── industry OECD TiVA: origin of the value inside each country's exports (home vs each other country), 2015–2024
 ├── people  OWID: trust (WVS), life satisfaction (Gallup), health, schooling, fertility, democracy, corruption, religion (Pew)
-├── history Shiller monthly US market data since 1871 (price, dividends, earnings, CPI, CAPE)
+├── history Chronicle: population and cities since 10,000 BCE, GDP since year 1 (OWID: HYDE, Maddison), 68 curated
+│           turning points (src/whale/curated/events.tsv); Shiller monthly US market data since 1871
 └── planned: earnings dates, GDELT, insider trades, European reports
 ```
 

@@ -10,10 +10,12 @@ from __future__ import annotations
 
 import html
 import json
+import math
 import re
 from datetime import datetime, timezone
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -667,6 +669,207 @@ def dynamics_html(d: dict) -> str:
     return "\n".join(rows)
 
 
+# --- Chronicle: 10,000 years --------------------------------------------------------------------------------------
+LAYERS = [  # fixed order = fixed categorical slot (dark palette)
+    ("nature", "#3987e5", "Climate & nature", "Климат и природа"),
+    ("people", "#d95926", "People", "Люди"),
+    ("economy", "#199e70", "Economy & tools", "Хозяйство и техника"),
+    ("power", "#c98500", "Power & war", "Власть и войны"),
+    ("ideas", "#d55181", "Faith & ideas", "Вера и идеи"),
+    ("science", "#0ca30c", "Science", "Наука"),
+    ("finance", "#9085e9", "Money & markets", "Деньги и рынки"),
+]
+CHRON_SERIES = [("pop", "World population", "Население мира"), ("gdp_pc", "Income per person, $", "Доход на человека, $"),
+                ("urban", "Living in cities, %", "Живут в городах, %")]
+THEN_NOW = [-10000, -3000, 1, 1000, 1500, 1820, 1900, 1950, 2000, 2023]
+CHRON_KEY = {"farming", "writing", "coins", "fallrome", "printing", "industrial", "plague", "ww2", "web", "akkad", "axial",
+             "boe", "haber", "holocene", "event42", "islam", "nixon", "covid"}
+CX0, CX1, CY_END, CY_START = 160, 985, 2025, -10000
+_f = lambda y: math.log10(2050 - y)
+cx = lambda y: CX0 + (_f(CY_START) - _f(y)) / (_f(CY_START) - _f(CY_END)) * (CX1 - CX0)
+
+
+def year_txt(y: int, approx: int = 0) -> tuple[str, str]:
+    en = f"{-y} BCE" if y < 0 else (f"{y} CE" if y < 1000 else str(y))
+    ru = f"{-y} до н. э." if y < 0 else (f"{y} н. э." if y < 1000 else str(y))
+    return (f"c. {en}", f"ок. {ru}") if approx else (en, ru)
+
+
+def short_label(t: str, n: int = 32) -> str:
+    t = re.split(r"[:;(,—]", t)[0].strip()
+    if len(t) <= n:
+        return t
+    return t[:n].rsplit(" ", 1)[0] + "…"
+
+
+def chronicle_data() -> dict:
+    lr, ev = rd("longrun_yearly"), rd("events")
+    if lr.empty or ev.empty:
+        return {}
+    w = lr[lr.iso3 == "WLD"].pivot_table(index="year", columns="indicator", values="value")
+    pop = w.population.dropna()  # population years differ (e.g. 0 vs 1): interpolate in logs onto every year
+    w["pop_i"] = np.exp(np.interp(w.index, pop.index, np.log(pop))) if not pop.empty else np.nan
+    w["gdp_pc"] = (w.gdp / w.pop_i).where(w.index <= (pop.index.max() if not pop.empty else 0))
+    w["energy_pp"] = w.energy_twh * 1e9 / w.population  # kWh per person
+    series = {"pop": w.population.dropna(), "gdp_pc": w.gdp_pc.dropna(), "urban": w.urban_share[w.urban_share > 0].dropna()}
+    series = {k: [[int(y), round(float(v), 4 if k == "urban" else 0)] for y, v in s.items() if y <= CY_END] for k, s in series.items()}
+
+    def near(col, y):
+        s = w[col].dropna()
+        if s.empty:
+            return None
+        tol = (10 if col == "poverty_share" else 5) if y >= 1800 else 120
+        i = (s.index.to_series() - y).abs().idxmin()
+        return None if abs(i - y) > tol else float(s[i])
+    cols = ["population", "urban_share", "gdp_pc", "life_expectancy", "literacy", "poverty_share", "energy_pp"]
+    table = {c: [near(c, y) for y in THEN_NOW] for c in cols}
+    events = ev.sort_values("year").to_dict("records")
+    return {"series": series, "table": table, "years": THEN_NOW, "events": events}
+
+
+def chronicle_html(c: dict) -> tuple[str, str, str]:
+    if not c:
+        return "", "", ""
+    top, strip, gap = 18, 58, 16
+    lane_y0 = top + len(CHRON_SERIES) * (strip + gap) + 6
+    lane_h = 30
+    axis_y = lane_y0 + len(LAYERS) * lane_h + 8
+    H = axis_y + 30
+    parts = []
+    for i, (k, en, ru) in enumerate(CHRON_SERIES):
+        pts = [(y, v) for y, v in c["series"][k] if y >= CY_START and v > 0]
+        y0 = top + i * (strip + gap)
+        lo, hi = math.log10(min(v for _, v in pts)), math.log10(max(v for _, v in pts))
+        sy = lambda v: y0 + strip - (math.log10(v) - lo) / ((hi - lo) or 1) * strip
+        d = "M" + " L".join(f"{cx(y):.1f},{sy(v):.1f}" for y, v in pts)
+        fmtv = (lambda v: (f"{v / 1e9:.1f} bn" if v >= 1e9 else f"{v / 1e6:.0f} m") if k == "pop" else
+                (fmt(round(v)) if k == "gdp_pc" else f"{v:.1f}%" if v < 10 else f"{v:.0f}%"))
+        fmtr = (lambda v: (f"{v / 1e9:.1f} млрд" if v >= 1e9 else f"{v / 1e6:.0f} млн") if k == "pop" else fmtv(v))
+        (ya, va), (yb, vb) = pts[0], pts[-1]
+        parts.append(f'<line class="grid" x1="{CX0}" x2="{CX1}" y1="{y0 + strip}" y2="{y0 + strip}"/>'
+                     f'<text class="lane lbl-en" x="{CX0 - 10}" y="{y0 + strip / 2 + 4}" text-anchor="end">{en}</text>'
+                     f'<text class="lane lbl-ru" x="{CX0 - 10}" y="{y0 + strip / 2 + 4}" text-anchor="end">{ru}</text>'
+                     f'<path class="sline" d="{d}"/>'
+                     f'<text class="val lbl-en" x="{cx(ya) + 4:.1f}" y="{sy(va) - 6:.1f}">{fmtv(va)}</text>'
+                     f'<text class="val lbl-ru" x="{cx(ya) + 4:.1f}" y="{sy(va) - 6:.1f}">{fmtr(va)}</text>'
+                     f'<text class="val lbl-en" x="{cx(yb) - 4:.1f}" y="{sy(vb) + 14:.1f}" text-anchor="end">{fmtv(vb)}</text>'
+                     f'<text class="val lbl-ru" x="{cx(yb) - 4:.1f}" y="{sy(vb) + 14:.1f}" text-anchor="end">{fmtr(vb)}</text>')
+    colour = {k: col for k, col, *_ in LAYERS}
+    names = {e["id"]: e for e in c["events"]}
+    dots, labels = [], []
+    for j, (k, col, en, ru) in enumerate(LAYERS):
+        ly = lane_y0 + j * lane_h + lane_h / 2
+        parts.append(f'<line class="lane-line" x1="{CX0}" x2="{CX1}" y1="{ly}" y2="{ly}"/>'
+                     f'<text class="lane lbl-en" x="{CX0 - 10}" y="{ly + 4}" text-anchor="end">{en}</text>'
+                     f'<text class="lane lbl-ru" x="{CX0 - 10}" y="{ly + 4}" text-anchor="end">{ru}</text>')
+        last_end = -1e9
+        for e in [e for e in c["events"] if e["layer"] == k]:
+            x = cx(e["year"])
+            ye, yr = year_txt(int(e["year"]), int(e["approx"]))
+            led = [names[i] for i in str(e.get("led_to") or "").split(",") if i in names]
+            dots.append(f'<circle id="ev-{e["id"]}" cx="{x:.1f}" cy="{ly}" r="5.5" fill="{col}" data-en="{html.escape(e["en"])}" '
+                        f'data-ru="{html.escape(e["ru"])}" data-ye="{ye}" data-yr="{yr}" data-place="{html.escape(e["place"])}" '
+                        f'data-led="{" ".join("ev-" + l["id"] for l in led)}" '
+                        f'data-led-en="{html.escape("; ".join(l["en"] for l in led))}" data-led-ru="{html.escape("; ".join(l["ru"] for l in led))}"/>')
+            if e["id"] in CHRON_KEY:
+                short = [short_label(e[l]) for l in ("en", "ru")]
+                w_ = 5.4 * max(len(t) for t in short)
+                if x - 4 > last_end and x - 4 + w_ < CX1 + 12:
+                    labels += [f'<text class="ev {cls}" x="{x - 4:.1f}" y="{ly - 8}">{html.escape(t)}</text>' for cls, t in
+                               zip(("lbl-en", "lbl-ru"), short)]
+                    last_end = x - 4 + w_ + 6
+    ticks = [-10000, -5000, -3000, -1000, 1, 1000, 1500, 1800, 1900, 1950, 2000, 2025]
+    for t in ticks:
+        x = cx(t)
+        te, tr = (f"{-t // 1000}k BCE", f"{-t // 1000} тыс. до н. э.") if t <= -1000 else (str(t), str(t))
+        parts.append(f'<line class="tick" x1="{x:.1f}" x2="{x:.1f}" y1="{top}" y2="{axis_y}"/>'
+                     f'<text class="axis lbl-en" x="{x:.1f}" y="{axis_y + 16}" text-anchor="middle">{te}</text>'
+                     f'<text class="axis lbl-ru" x="{x:.1f}" y="{axis_y + 16}" text-anchor="middle">{tr if t > -1000 else str(-t // 1000) + "т. до н.э."}</text>')
+    data = json.dumps({k: c["series"][k] for k, *_ in CHRON_SERIES}).replace("[[", "[ [").replace("]]", "] ]")  # not [[..||..]] markup
+    svg = f"""
+<figure class="chron">
+  <div class="chron-wrap">
+    <svg viewBox="0 0 1000 {H}" role="img" aria-label="Chronicle: world population, income and cities over 12,000 years, with turning points by layer">
+      {"".join(parts)}<line class="xhair" x1="0" x2="0" y1="{top}" y2="{axis_y}" visibility="hidden"/>
+      <g class="labels">{"".join(labels)}</g><g class="dots">{"".join(dots)}</g>
+    </svg>
+    <div class="map-tip" hidden></div>
+  </div>
+  <script>
+  (function () {{
+    var D = {data}, X0 = {CX0}, X1 = {CX1}, F0 = {_f(CY_START)}, F1 = {_f(CY_END)};
+    var wrap = document.currentScript.parentNode.querySelector('.chron-wrap'), svg = wrap.querySelector('svg'),
+        tip = wrap.querySelector('.map-tip'), xh = svg.querySelector('.xhair');
+    function val(s, y) {{
+      if (y < s[0][0] || y > s[s.length - 1][0]) return null;
+      for (var i = 1; i < s.length; i++) if (s[i][0] >= y) {{
+        var a = s[i - 1], b = s[i], t = (y - a[0]) / ((b[0] - a[0]) || 1);
+        return Math.exp(Math.log(a[1]) + t * (Math.log(b[1]) - Math.log(a[1])));
+      }}
+      return s[s.length - 1][1];
+    }}
+    function yr(y, ru) {{ y = Math.round(y); return y < 0 ? -y + (ru ? ' до н. э.' : ' BCE') : y < 1000 ? y + (ru ? ' н. э.' : ' CE') : '' + y; }}
+    function clear() {{ tip.hidden = true; xh.setAttribute('visibility', 'hidden');
+      svg.querySelectorAll('.lit').forEach(function (n) {{ n.classList.remove('lit'); }}); }}
+    wrap.addEventListener('mousemove', function (e) {{
+      var lang = document.documentElement.dataset.lang, ru = lang === 'ru', both = lang === 'bridge';
+      var c = e.target.closest('circle'), r = wrap.getBoundingClientRect(), html;
+      svg.querySelectorAll('.lit').forEach(function (n) {{ n.classList.remove('lit'); }});
+      if (c) {{
+        xh.setAttribute('visibility', 'hidden');
+        (c.dataset.led || '').split(' ').forEach(function (id) {{ var n = id && svg.getElementById(id); if (n) n.classList.add('lit'); }});
+        html = '<b>' + (ru ? c.dataset.yr : c.dataset.ye) + '</b> · ' + c.dataset.place + '<br>' + (ru ? c.dataset.ru : c.dataset.en)
+          + (both ? '<br><span class="tip-ru">' + c.dataset.ru + '</span>' : '')
+          + (c.dataset.ledEn ? '<br><i>' + (ru ? 'Часто связывают с: ' + c.dataset.ledRu : 'Often linked to: ' + c.dataset.ledEn) + '</i>' : '');
+      }} else {{
+        var p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY;
+        var q = p.matrixTransform(svg.getScreenCTM().inverse());
+        if (q.x < X0 || q.x > X1) {{ clear(); return; }}
+        var y = 2050 - Math.pow(10, F0 - (q.x - X0) / (X1 - X0) * (F0 - F1));
+        xh.setAttribute('x1', q.x); xh.setAttribute('x2', q.x); xh.setAttribute('visibility', 'visible');
+        var pop = val(D.pop, y), inc = val(D.gdp_pc, y), urb = val(D.urban, y);
+        html = '<b>' + yr(y, ru) + '</b>'
+          + (pop ? '<br>' + (ru ? 'Население ' : 'Population ') + (pop >= 1e9 ? (pop / 1e9).toFixed(2) + (ru ? ' млрд' : ' bn') : Math.round(pop / 1e6) + (ru ? ' млн' : ' m')) : '')
+          + (inc ? '<br>' + (ru ? 'Доход на человека $' : 'Income per person $') + Math.round(inc).toLocaleString('en').replace(/,/g, ' ') : '')
+          + (urb ? '<br>' + (ru ? 'В городах ' : 'In cities ') + urb.toFixed(urb < 10 ? 1 : 0) + '%' : '');
+      }}
+      tip.innerHTML = html;
+      tip.style.left = Math.min(e.clientX - r.left + 14, r.width - 240) + 'px';
+      tip.style.top = (e.clientY - r.top + 14) + 'px';
+      tip.hidden = false;
+    }});
+    wrap.addEventListener('mouseleave', clear);
+  }})();
+  </script>
+</figure>"""
+    # Then & Now table
+    rows_def = [("population", "People", "Людей", lambda v: f"{v / 1e9:.2f} bn" if v >= 1e9 else f"{v / 1e6:.0f} m",
+                 lambda v: f"{v / 1e9:.2f} млрд" if v >= 1e9 else f"{v / 1e6:.0f} млн"),
+                ("urban_share", "Living in cities", "Живут в городах", lambda v: f"{v:.1f}%" if v < 10 else f"{v:.0f}%", None),
+                ("gdp_pc", "Income per person*", "Доход на человека*", lambda v: "$" + fmt(int(round(v, -1))), None),
+                ("life_expectancy", "Life expectancy", "Продолжительность жизни", lambda v: f"{v:.0f}", None),
+                ("literacy", "Can read and write", "Умеют читать и писать", lambda v: f"{v:.0f}%", None),
+                ("poverty_share", "In extreme poverty", "В крайней бедности", lambda v: f"{v:.0f}%", None),
+                ("energy_pp", "Energy per person, kWh", "Энергия на человека, кВт·ч", lambda v: fmt(int(round(v, -2))), None)]
+    head = "".join(f"<th>{T(*year_txt(y))}</th>" for y in c["years"])
+    body = []
+    for k, en, ru, fe, fr in rows_def:
+        vals = c["table"].get(k) or []
+        cell = lambda v: "—" if v is None else (T(fe(v), fr(v)) if fr else fe(v))
+        body.append(f"<tr><td>{T(en, ru)}</td>" + "".join(f"<td>{cell(v)}</td>" for v in vals) + "</tr>")
+    then_now = f'<thead><tr><th></th>{head}</tr></thead><tbody>{"".join(body)}</tbody>'
+    # full list (table view of the chart)
+    lst = []
+    for e in c["events"]:
+        col = colour[e["layer"]]
+        lname = next((T(en, ru) for k, _, en, ru in LAYERS if k == e["layer"]), e["layer"])
+        led = [names[i] for i in str(e.get("led_to") or "").split(",") if i in names]
+        lst.append(f'<tr><td>{T(*year_txt(int(e["year"]), int(e["approx"])))}</td><td class="list"><i class="sw" style="background:{col}"></i>{lname}</td>'
+                   f'<td class="list">{T(html.escape(e["en"]), html.escape(e["ru"]))}</td><td class="list">{html.escape(e["place"])}</td>'
+                   f'<td class="list">{T("; ".join(html.escape(l["en"].split(":")[0]) for l in led), "; ".join(html.escape(l["ru"].split(":")[0]) for l in led))}</td></tr>')
+    return svg, then_now, "\n".join(lst)
+
+
 def energy_html(en_: dict) -> tuple[str, str, str]:
     if not en_:
         return "", "", ""
@@ -799,13 +1002,15 @@ def build() -> str:
     ppl = people_data() or snap.get("people", {})
     corr_bars, people_table = people_html(ppl)
     dyn = json.loads(DYN.read_text(encoding="utf-8")) if DYN.exists() else snap.get("dynamics", {})
+    chron = chronicle_data() or snap.get("chronicle", {})
+    chron_svg, then_now, chron_list = chronicle_html(chron)
     enrg = energy_data() or snap.get("energy", {})
     mix_head, mix_table, energy_table = energy_html(enrg)
     trd = trade_data() or snap.get("trade", {})
     wmap = map_data() or snap.get("map", {})
     trade_table, links_table = trade_html(trd)
     SNAP.write_text(json.dumps({**{k: int(s[k]) for k in ["facts", "companies", "filings", "news", "news_tickers"]},
-                                "backtest": bt, "zones": zones, "countries": ctry, "energy": enrg, "trade": trd, "map": wmap, "industry": indu, "chain": chain, "inside": inside, "people": ppl, "dynamics": dyn}, ensure_ascii=False, indent=1), encoding="utf-8")
+                                "backtest": bt, "zones": zones, "countries": ctry, "energy": enrg, "trade": trd, "map": wmap, "industry": indu, "chain": chain, "inside": inside, "people": ppl, "dynamics": dyn, "chronicle": chron}, ensure_ascii=False, indent=1), encoding="utf-8")
     zone_table, fwd_table = zones_html(zones)
     ns = zones.get("new_summary", {"market": {"n": 0, "drawdown": 0, "return": 0}, "crypto": {"n": 0, "drawdown": 0, "return": 0}})
     tiles = [
@@ -834,7 +1039,7 @@ def build() -> str:
         mix_head=mix_head, mix_table=mix_table, energy_table=energy_table, elast=enrg.get("last", ""),
         eprev=(enrg.get("last") or 10) - 10,
         sector_table=sector_table, sector_legend=sector_legend, makers_table=makers_table,
-        dyn_table=dynamics_html(dyn), corr_bars=corr_bars, people_table=people_table, ppy=ppl.get("pc_year", ""), ppn=ppl.get("n", 0),
+        dyn_table=dynamics_html(dyn), chron_svg=chron_svg, then_now=then_now, chron_list=chron_list, chron_n=len(chron.get("events", [])), corr_bars=corr_bars, people_table=people_table, ppy=ppl.get("pc_year", ""), ppn=ppl.get("n", 0),
         inside_table=inside_table, inside_legend=inside_legend, sy1=inside.get("year", ""), sy0=inside.get("y0", ""),
         chain_head=chain_head, chain_table=chain_table, cy1=chain.get("year", ""), cy0=chain.get("y0", ""),
         iy0=indu.get("y0", ""), iy1=indu.get("y1", ""), world_map=map_html(wmap), trade_table=trade_table, links_table=links_table, t_exp=trd.get("exporters", 0), t_links=fmt(trd.get("links_n", 0)),
@@ -989,6 +1194,27 @@ tr.home td {{ background: rgba(245,177,76,.08); }}
 tr.world td {{ background: rgba(56,189,248,.08); font-weight: 700; }}
 .arrow.up {{ color: var(--pos); }}
 .arrow.down {{ color: var(--neg); }}
+.chron {{ margin: 8px 0 28px; }}
+.chron-wrap {{ position: relative; overflow-x: auto; }}
+.chron svg {{ display: block; width: 100%; min-width: 720px; height: auto; }}
+.chron .grid {{ stroke: var(--line); }}
+.chron .lane-line {{ stroke: var(--line); stroke-dasharray: 2 4; }}
+.chron .tick {{ stroke: var(--line); stroke-opacity: .5; }}
+.chron .xhair {{ stroke: var(--muted); stroke-width: 1; pointer-events: none; }}
+.chron .sline {{ fill: none; stroke: #3987e5; stroke-width: 2; stroke-linejoin: round; }}
+.chron text {{ fill: var(--muted); font-size: 12px; }}
+.chron text.val {{ fill: var(--text); font-size: 11px; font-variant-numeric: tabular-nums; }}
+.chron text.ev {{ fill: #c3d4e2; font-size: 10px; pointer-events: none; }}
+.chron text.axis {{ font-size: 11px; }}
+.chron circle {{ stroke: var(--bg); stroke-width: 2; cursor: default; }}
+.chron circle:hover, .chron circle.lit {{ stroke: var(--text); stroke-width: 2; r: 7; }}
+html[data-lang="ru"] .chron .lbl-en, html:not([data-lang="ru"]) .chron .lbl-ru {{ display: none; }}
+.tip-ru {{ color: var(--muted); }}
+table.thennow td, table.thennow th {{ white-space: nowrap; }}
+table.chrontab td.list {{ text-align: left; }}
+i.sw {{ display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }}
+details.chron-list {{ margin-top: 16px; }}
+details.chron-list summary {{ cursor: pointer; color: var(--accent); }}
 .honest {{ border-left: 3px solid var(--accent2); padding: 4px 0 4px 16px; color: #c3d4e2; margin: 24px 0 0; max-width: 820px; }}
 
 .tree {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }}
@@ -1038,7 +1264,7 @@ footer {{ padding-block: 36px; color: var(--muted); font-size: 14px; }}
   <div class="wrap">
     <a class="brand" href="#">HORIZONFORGE</a>
     <span class="links">
-      <a href="#markets">[[Markets||Рынки]]</a><a href="#test">[[Test||Проверка]]</a><a href="#countries">[[Countries||Страны]]</a><a href="#industry">[[Industries||Отрасли]]</a><a href="#people">[[People||Люди]]</a><a href="#dynamics">[[Dynamics||Динамика]]</a><a href="#energy">[[Energy||Энергия]]</a><a href="#trade">[[Trade||Торговля]]</a><a href="#data">[[Data||Данные]]</a><a href="#results">[[Results||Результаты]]</a><a href="#next">[[Roadmap||План]]</a>
+      <a href="#markets">[[Markets||Рынки]]</a><a href="#test">[[Test||Проверка]]</a><a href="#countries">[[Countries||Страны]]</a><a href="#industry">[[Industries||Отрасли]]</a><a href="#people">[[People||Люди]]</a><a href="#dynamics">[[Dynamics||Динамика]]</a><a href="#chronicle">[[Chronicle||Летопись]]</a><a href="#energy">[[Energy||Энергия]]</a><a href="#trade">[[Trade||Торговля]]</a><a href="#data">[[Data||Данные]]</a><a href="#results">[[Results||Результаты]]</a><a href="#next">[[Roadmap||План]]</a>
     </span>
     <span class="lang" role="group" aria-label="Language">
       <button data-set="ru">RU</button><button data-set="bridge" title="English with Russian hints">RU→EN</button><button data-set="en">EN</button>
@@ -1323,6 +1549,39 @@ footer {{ padding-block: 36px; color: var(--muted); font-size: 14px; }}
   </div>
 </section>
 
+<section id="chronicle">
+  <div class="wrap">
+    <h2>[[Chronicle — 10,000 years||Летопись — 10 000 лет]]</h2>
+    <p class="intro">[[The long view behind everything above: how many people there were, how rich they were and how many lived in cities, from the end of the Ice Age to today — and {chron_n} turning points in seven layers of history.
+      The time scale squeezes the deep past: each step to the left covers more years. Hover a dot for the event, or anywhere for that year's numbers.||Длинный взгляд за всем, что выше: сколько было людей, насколько богато они жили и сколько жили в городах — от конца ледникового периода до сегодня, и {chron_n} поворотных точек в семи слоях истории.
+      Шкала времени сжимает далёкое прошлое: каждый шаг влево — больше лет. Наведите на точку — событие, на любое место — цифры того года.]]</p>
+{chron_svg}
+    <h3>[[Then &amp; now||Тогда и сейчас]]</h3>
+    <div class="table-wrap">
+      <table class="ctry thennow">
+{then_now}
+      </table>
+    </div>
+    <p class="updated">[[* GDP per person in 2021 international dollars (inflation and price levels removed). Before about 1800 every number is a scholarly reconstruction with wide error bands. Sources: HYDE 3.3 (population, cities), Maddison Project 2023, Riley and UN (life expectancy), van Zanden et al. and UNESCO (literacy), Bourguignon–Morrisson and World Bank (poverty, $1.90 a day, last year 2015 — shown under 2023), Smil and Energy Institute (energy, incl. wood) — via Our World in Data.||* ВВП на человека в международных долларах 2021 года (без инфляции и разницы цен). Примерно до 1800 года все цифры — научные реконструкции с большой погрешностью. Источники: HYDE 3.3 (население, города), Maddison Project 2023, Riley и ООН (продолжительность жизни), van Zanden и др. и ЮНЕСКО (грамотность), Bourguignon–Morrisson и Всемирный банк (бедность, $1,90 в день, последний год 2015 — показан под 2023), Smil и Energy Institute (энергия, включая дрова) — через Our World in Data.]]</p>
+    <details class="chron-list">
+      <summary>[[All turning points as a list||Все поворотные точки списком]]</summary>
+      <div class="table-wrap">
+        <table class="ctry chrontab">
+          <thead><tr><th>[[When||Когда]]</th><th>[[Layer||Слой]]</th><th>[[Event||Событие]]</th><th>[[Where||Где]]</th><th>[[Often linked to||Часто связывают с]]</th></tr></thead>
+          <tbody>
+{chron_list}
+          </tbody>
+        </table>
+      </div>
+    </details>
+    <p class="honest">[[<b>Two worlds.</b> For almost ten thousand years people became more numerous, but hardly richer: from year 1 to 1700 income per person rose only by about a third, close to subsistence. Every gain — farming, iron, ships — turned into more people, not better lives (the "Malthusian trap"); climate shocks, plagues and wars cut the numbers back.
+      Around 1800 the trap broke: in two centuries there are seven times more people, each about fourteen times richer, living two and a half times longer; most can read, and extreme poverty fell from about nine in ten to one in ten. What broke it — coal and steam, science, printing and trade, institutions — is still argued over; the dynamics test above suggests that energy follows growth rather than starts it.
+      The list is hand-picked and short on purpose: it is the frame for "Then &amp; Now" — matching a pattern from the past to what our data shows today.||<b>Два мира.</b> Почти десять тысяч лет людей становилось больше, но почти не богаче: с 1 года по 1700-й доход на человека вырос лишь примерно на треть, около прожиточного минимума. Любой выигрыш — земледелие, железо, корабли — превращался в число людей, а не в лучшую жизнь («мальтузианская ловушка»); климатические удары, эпидемии и войны снова сокращали население.
+      Около 1800 года ловушка сломалась: за два века людей стало в семь раз больше, каждый примерно в четырнадцать раз богаче и живёт в два с половиной раза дольше; большинство умеет читать, а крайняя бедность упала примерно с девяти из десяти до одного из десяти. Что именно её сломало — уголь и пар, наука, книгопечатание и торговля, институты — спорят до сих пор; тест динамики выше подсказывает, что энергия скорее идёт за ростом, чем запускает его.
+      Список отобран вручную и нарочно короткий: это рамка для «Тогда и сейчас» — сопоставлять узор из прошлого с тем, что наши данные показывают сегодня.]]</p>
+  </div>
+</section>
+
 <section id="energy">
   <div class="wrap">
     <h2>[[Energy — the blood of the economy||Энергия — кровь экономики]]</h2>
@@ -1477,7 +1736,7 @@ footer {{ padding-block: 36px; color: var(--muted); font-size: 14px; }}
 
 <footer>
   <div class="wrap">
-    <p>[[Built with Python, pandas, DuckDB, LightGBM and parquet. Data: Binance, Yahoo Finance, SEC EDGAR, FRED, Google News, CoinGecko (live), IMF, World Bank, OECD, UN Comtrade, Our World in Data, Maddison Project, Natural Earth.||Сделано на Python, pandas, DuckDB, LightGBM и parquet. Данные: Binance, Yahoo Finance, SEC EDGAR, FRED, Google News, CoinGecko (вживую), МВФ, Всемирный банк, OECD, UN Comtrade, Our World in Data, Maddison Project, Natural Earth.]]</p>
+    <p>[[Built with Python, pandas, DuckDB, LightGBM and parquet. Data: Binance, Yahoo Finance, SEC EDGAR, FRED, Google News, CoinGecko (live), IMF, World Bank, OECD, UN Comtrade, Our World in Data, Maddison Project, HYDE, Natural Earth.||Сделано на Python, pandas, DuckDB, LightGBM и parquet. Данные: Binance, Yahoo Finance, SEC EDGAR, FRED, Google News, CoinGecko (вживую), МВФ, Всемирный банк, OECD, UN Comtrade, Our World in Data, Maddison Project, HYDE, Natural Earth.]]</p>
     <p>[[Research project, not investment advice.||Исследовательский проект, не инвестиционный совет.]] · <a href="{repo}">GitHub</a> · [[Page built||Страница собрана]] {built}</p>
   </div>
 </footer>
