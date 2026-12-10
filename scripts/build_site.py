@@ -633,6 +633,40 @@ def people_html(pd_: dict) -> tuple[str, str]:
     return "\n".join(bars), "\n".join(rows)
 
 
+DYN = ROOT / "results" / "dynamics" / "summary.json"
+DYN_NAMES = {"fertility": ("Children per woman", "Детей на женщину"), "schooling": ("Years of schooling", "Годы образования"),
+             "life_expectancy": ("Life expectancy", "Продолжительность жизни"), "democracy": ("Democracy", "Демократия"),
+             "investment": ("Investment, % of GDP", "Инвестиции, % ВВП"), "manufacturing": ("Factories, % of GDP", "Заводы, % ВВП"),
+             "energy": ("Energy per person", "Энергия на человека")}
+
+
+def dynamics_html(d: dict) -> str:
+    if not d:
+        return ""
+    lim = 0.4
+    pos = lambda v: 50 + 50 * max(-lim, min(lim, v)) / lim
+    def bar(t, colour):
+        lo, hi, b = pos(t["lo"]), pos(t["hi"]), pos(t["beta"])
+        left, width = min(50, b), abs(b - 50)
+        return (f'<span class="dyn-track"><i class="dyn-bar{"" if t["sig"] else " weak"}" style="left:{left:.1f}%;width:{width:.1f}%;background:{colour}"></i>'
+                f'<i class="dyn-ci" style="left:{lo:.1f}%;width:{hi - lo:.1f}%"></i></span>'
+                f'<span class="dyn-val">{t["beta"]:+.2f}{"*" if t["sig"] else ""}</span>')
+    rows = []
+    for t in d["tests"]:
+        a, b = t["x_leads"], t["money_leads"]
+        if a["sig"] and b["sig"]:
+            verdict = (T("mostly money first", "в основном сначала деньги") if abs(b["beta"]) > abs(a["beta"])
+                       else T("mostly it first", "в основном сначала он"))
+        elif a["sig"]:
+            verdict = (T("its rise comes before growth", "его рост идёт перед ростом") if a["beta"] > 0
+                       else T("its fall comes before growth", "его падение идёт перед ростом"))
+        else:
+            verdict = T("money comes first", "первыми идут деньги") if b["sig"] else T("no clear order", "порядок не виден")
+        rows.append(f'<tr><td>{T(*DYN_NAMES.get(t["x"], (t["x"], t["x"])))}</td><td class="dyn">{bar(a, "#d95926")}</td>'
+                    f'<td class="dyn">{bar(b, "#3987e5")}</td><td class="list">{verdict}</td><td>{t["countries"]}</td></tr>')
+    return "\n".join(rows)
+
+
 def energy_html(en_: dict) -> tuple[str, str, str]:
     if not en_:
         return "", "", ""
@@ -764,13 +798,14 @@ def build() -> str:
     inside_table, inside_legend = inside_html(inside)
     ppl = people_data() or snap.get("people", {})
     corr_bars, people_table = people_html(ppl)
+    dyn = json.loads(DYN.read_text(encoding="utf-8")) if DYN.exists() else snap.get("dynamics", {})
     enrg = energy_data() or snap.get("energy", {})
     mix_head, mix_table, energy_table = energy_html(enrg)
     trd = trade_data() or snap.get("trade", {})
     wmap = map_data() or snap.get("map", {})
     trade_table, links_table = trade_html(trd)
     SNAP.write_text(json.dumps({**{k: int(s[k]) for k in ["facts", "companies", "filings", "news", "news_tickers"]},
-                                "backtest": bt, "zones": zones, "countries": ctry, "energy": enrg, "trade": trd, "map": wmap, "industry": indu, "chain": chain, "inside": inside, "people": ppl}, ensure_ascii=False, indent=1), encoding="utf-8")
+                                "backtest": bt, "zones": zones, "countries": ctry, "energy": enrg, "trade": trd, "map": wmap, "industry": indu, "chain": chain, "inside": inside, "people": ppl, "dynamics": dyn}, ensure_ascii=False, indent=1), encoding="utf-8")
     zone_table, fwd_table = zones_html(zones)
     ns = zones.get("new_summary", {"market": {"n": 0, "drawdown": 0, "return": 0}, "crypto": {"n": 0, "drawdown": 0, "return": 0}})
     tiles = [
@@ -799,7 +834,7 @@ def build() -> str:
         mix_head=mix_head, mix_table=mix_table, energy_table=energy_table, elast=enrg.get("last", ""),
         eprev=(enrg.get("last") or 10) - 10,
         sector_table=sector_table, sector_legend=sector_legend, makers_table=makers_table,
-        corr_bars=corr_bars, people_table=people_table, ppy=ppl.get("pc_year", ""), ppn=ppl.get("n", 0),
+        dyn_table=dynamics_html(dyn), corr_bars=corr_bars, people_table=people_table, ppy=ppl.get("pc_year", ""), ppn=ppl.get("n", 0),
         inside_table=inside_table, inside_legend=inside_legend, sy1=inside.get("year", ""), sy0=inside.get("y0", ""),
         chain_head=chain_head, chain_table=chain_table, cy1=chain.get("year", ""), cy0=chain.get("y0", ""),
         iy0=indu.get("y0", ""), iy1=indu.get("y1", ""), world_map=map_html(wmap), trade_table=trade_table, links_table=links_table, t_exp=trd.get("exporters", 0), t_links=fmt(trd.get("links_n", 0)),
@@ -851,7 +886,7 @@ nav.top {{ position: sticky; top: env(safe-area-inset-top, 0px); z-index: 10; ba
   backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }}
 nav.top .wrap {{ display: flex; align-items: center; gap: 18px; flex-wrap: wrap; padding-block: 10px; }}
 nav.top .brand {{ font-weight: 800; letter-spacing: .2em; color: var(--text); text-decoration: none; margin-right: auto; }}
-nav.top .links a {{ color: #c3d4e2; text-decoration: none; font-size: 15px; margin-right: 14px; }}
+nav.top .links a {{ color: #c3d4e2; text-decoration: none; font-size: 14px; margin-right: 10px; }}
 nav.top .links a:hover {{ color: var(--accent); }}
 html[data-lang="bridge"] nav.top .links .ru {{ display: none; }}
 .lang {{ display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }}
@@ -926,6 +961,14 @@ html[data-lang="bridge"] .map-legend .t > .ru {{ display: inline; margin-left: 4
 td.secbar {{ width: 55%; min-width: 260px; }}
 .stack {{ display: flex; gap: 2px; height: 22px; }}
 .corr {{ display: grid; gap: 8px; margin: 6px 0 18px; max-width: 760px; }}
+td.dyn {{ min-width: 230px; }}
+td.dyn .dyn-track {{ position: relative; display: inline-block; width: calc(100% - 56px); height: 18px; vertical-align: middle;
+  background: linear-gradient(90deg, transparent calc(50% - 1px), var(--line) calc(50% - 1px), var(--line) calc(50% + 1px), transparent calc(50% + 1px)); }}
+.dyn-bar {{ position: absolute; top: 3px; bottom: 3px; border-radius: 4px; }}
+.dyn-bar.weak {{ opacity: .35; }}
+.dyn-ci {{ position: absolute; top: 50%; height: 0; border-top: 2px solid var(--text); opacity: .6; }}
+.dyn-val {{ display: inline-block; width: 52px; text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); font-size: 13px; }}
+table.dyntab td.list {{ text-align: left; color: #c3d4e2; }}
 .corr-row {{ display: grid; grid-template-columns: minmax(150px, 260px) 1fr 52px; align-items: center; gap: 12px; font-size: 14px; }}
 .corr-track {{ position: relative; height: 16px; border-radius: 4px; background: linear-gradient(90deg, transparent calc(50% - 1px), var(--line) calc(50% - 1px), var(--line) calc(50% + 1px), transparent calc(50% + 1px)); }}
 .corr-track i {{ position: absolute; top: 2px; bottom: 2px; border-radius: 4px; }}
@@ -995,7 +1038,7 @@ footer {{ padding-block: 36px; color: var(--muted); font-size: 14px; }}
   <div class="wrap">
     <a class="brand" href="#">HORIZONFORGE</a>
     <span class="links">
-      <a href="#markets">[[Markets||Рынки]]</a><a href="#test">[[Test||Проверка]]</a><a href="#countries">[[Countries||Страны]]</a><a href="#industry">[[Industries||Отрасли]]</a><a href="#people">[[People||Люди]]</a><a href="#energy">[[Energy||Энергия]]</a><a href="#trade">[[Trade||Торговля]]</a><a href="#data">[[Data||Данные]]</a><a href="#results">[[Results||Результаты]]</a><a href="#next">[[Roadmap||План]]</a>
+      <a href="#markets">[[Markets||Рынки]]</a><a href="#test">[[Test||Проверка]]</a><a href="#countries">[[Countries||Страны]]</a><a href="#industry">[[Industries||Отрасли]]</a><a href="#people">[[People||Люди]]</a><a href="#dynamics">[[Dynamics||Динамика]]</a><a href="#energy">[[Energy||Энергия]]</a><a href="#trade">[[Trade||Торговля]]</a><a href="#data">[[Data||Данные]]</a><a href="#results">[[Results||Результаты]]</a><a href="#next">[[Roadmap||План]]</a>
     </span>
     <span class="lang" role="group" aria-label="Language">
       <button data-set="ru">RU</button><button data-set="bridge" title="English with Russian hints">RU→EN</button><button data-set="en">EN</button>
@@ -1256,6 +1299,30 @@ footer {{ padding-block: 36px; color: var(--muted); font-size: 14px; }}
   </div>
 </section>
 
+<section id="dynamics">
+  <div class="wrap">
+    <h2>[[Dynamics — what comes first?||Динамика — что идёт первым?]]</h2>
+    <p class="intro">[[Things that go together with wealth do not tell what starts what. So we look at time: decade by decade (1960–2020), in up to 170 countries, does a change in one thing come <i>before</i> a change in the other?
+      Orange: a change of the indicator in one decade and income growth in the <b>next</b> decade. Blue: income growth in one decade and the change of the indicator in the <b>next</b>. Both controlled for each side's own past and the starting level of wealth.||То, что идёт рядом с богатством, ещё не говорит, что что запускает. Поэтому смотрим во времени: десятилетие за десятилетием (1960–2020), до 170 стран — изменение одного идёт <i>раньше</i> изменения другого?
+      Оранжевое: изменение показателя в одном десятилетии и рост дохода в <b>следующем</b>. Синее: рост дохода в одном десятилетии и изменение показателя в <b>следующем</b>. В обоих учтены собственное прошлое каждой стороны и начальный уровень богатства.]]</p>
+    <div class="table-wrap">
+      <table class="ctry dyntab">
+        <thead><tr><th>[[Indicator||Показатель]]</th><th>[[It → later income growth||Он → будущий рост дохода]]</th>
+          <th>[[Income growth → it later||Рост дохода → он потом]]</th><th>[[Order||Порядок]]</th><th>[[Countries||Стран]]</th></tr></thead>
+        <tbody>
+{dyn_table}
+        </tbody>
+      </table>
+    </div>
+    <p class="updated">[[Standardised effect (in standard deviations); thin line = 95% range from 500 resamples of whole countries; * and solid bar = the range does not cross zero. Income: real GDP per person (Maddison Project). Energy is in log, so its change is a growth rate.||Стандартизованный эффект (в стандартных отклонениях); тонкая линия — 95% диапазон по 500 пересборкам стран; * и сплошная полоса — диапазон не пересекает ноль. Доход: реальный ВВП на человека (Maddison Project). Энергия в логарифме, поэтому её изменение — темп роста.]]</p>
+    <p class="honest">[[<b>What comes first, as far as the data can tell:</b> when the number of children per woman falls, the economy grows faster in the next decade — fewer dependants, more people at work (the "demographic dividend"); growth does not predict fertility in the same way.
+      Investment and energy <i>follow</i> growth: first the money comes, then factories are built and more energy is burnt — energy is the blood of the economy, but the heart beats first. A decade in which energy use races ahead of income tends to be followed by slower growth.
+      Schools and health go with growth in both directions, weakly; democracy shows no order within a decade. This is a Granger-style test — "comes first" is not the same as "causes".||<b>Что идёт первым — насколько могут сказать данные:</b> когда детей на женщину становится меньше, экономика в следующем десятилетии растёт быстрее — меньше иждивенцев, больше работающих («демографический дивиденд»); рост же рождаемость так не предсказывает.
+      Инвестиции и энергия <i>идут за</i> ростом: сначала приходят деньги, потом строят заводы и сжигают больше энергии — энергия кровь экономики, но сердце бьётся первым. Десятилетие, когда энергия растёт быстрее дохода, обычно сменяется более медленным ростом.
+      Школы и здоровье связаны с ростом в обе стороны, слабо; у демократии порядка в пределах десятилетия не видно. Это тест в духе Грейнджера — «идёт первым» не то же самое, что «вызывает».]]</p>
+  </div>
+</section>
+
 <section id="energy">
   <div class="wrap">
     <h2>[[Energy — the blood of the economy||Энергия — кровь экономики]]</h2>
@@ -1410,7 +1477,7 @@ footer {{ padding-block: 36px; color: var(--muted); font-size: 14px; }}
 
 <footer>
   <div class="wrap">
-    <p>[[Built with Python, pandas, DuckDB, LightGBM and parquet. Data: Binance, Yahoo Finance, SEC EDGAR, FRED, Google News, CoinGecko (live).||Сделано на Python, pandas, DuckDB, LightGBM и parquet. Данные: Binance, Yahoo Finance, SEC EDGAR, FRED, Google News, CoinGecko (вживую).]]</p>
+    <p>[[Built with Python, pandas, DuckDB, LightGBM and parquet. Data: Binance, Yahoo Finance, SEC EDGAR, FRED, Google News, CoinGecko (live), IMF, World Bank, OECD, UN Comtrade, Our World in Data, Maddison Project, Natural Earth.||Сделано на Python, pandas, DuckDB, LightGBM и parquet. Данные: Binance, Yahoo Finance, SEC EDGAR, FRED, Google News, CoinGecko (вживую), МВФ, Всемирный банк, OECD, UN Comtrade, Our World in Data, Maddison Project, Natural Earth.]]</p>
     <p>[[Research project, not investment advice.||Исследовательский проект, не инвестиционный совет.]] · <a href="{repo}">GitHub</a> · [[Page built||Страница собрана]] {built}</p>
   </div>
 </footer>

@@ -4779,5 +4779,135 @@
    }
   ],
   "n": 193
+ },
+ "dynamics": {
+  "decades": [
+   1970,
+   1980,
+   1990,
+   2000,
+   2010
+  ],
+  "tests": [
+   {
+    "x": "schooling",
+    "n": 465,
+    "countries": 106,
+    "x_leads": {
+     "beta": 0.092,
+     "lo": -0.001,
+     "hi": 0.181,
+     "sig": false
+    },
+    "money_leads": {
+     "beta": 0.08,
+     "lo": -0.006,
+     "hi": 0.157,
+     "sig": false
+    }
+   },
+   {
+    "x": "life_expectancy",
+    "n": 651,
+    "countries": 164,
+    "x_leads": {
+     "beta": 0.083,
+     "lo": -0.011,
+     "hi": 0.176,
+     "sig": false
+    },
+    "money_leads": {
+     "beta": -0.056,
+     "lo": -0.134,
+     "hi": 0.028,
+     "sig": false
+    }
+   },
+   {
+    "x": "fertility",
+    "n": 651,
+    "countries": 164,
+    "x_leads": {
+     "beta": -0.202,
+     "lo": -0.299,
+     "hi": -0.116,
+     "sig": true
+    },
+    "money_leads": {
+     "beta": -0.024,
+     "lo": -0.095,
+     "hi": 0.044,
+     "sig": false
+    }
+   },
+   {
+    "x": "democracy",
+    "n": 634,
+    "countries": 160,
+    "x_leads": {
+     "beta": 0.009,
+     "lo": -0.059,
+     "hi": 0.067,
+     "sig": false
+    },
+    "money_leads": {
+     "beta": 0.039,
+     "lo": -0.045,
+     "hi": 0.111,
+     "sig": false
+    }
+   },
+   {
+    "x": "investment",
+    "n": 473,
+    "countries": 144,
+    "x_leads": {
+     "beta": -0.03,
+     "lo": -0.147,
+     "hi": 0.086,
+     "sig": false
+    },
+    "money_leads": {
+     "beta": 0.127,
+     "lo": 0.031,
+     "hi": 0.214,
+     "sig": true
+    }
+   },
+   {
+    "x": "manufacturing",
+    "n": 372,
+    "countries": 140,
+    "x_leads": {
+     "beta": -0.019,
+     "lo": -0.142,
+     "hi": 0.094,
+     "sig": false
+    },
+    "money_leads": {
+     "beta": 0.097,
+     "lo": -0.012,
+     "hi": 0.206,
+     "sig": false
+    }
+   },
+   {
+    "x": "energy",
+    "n": 530,
+    "countries": 163,
+    "x_leads": {
+     "beta": -0.138,
+     "lo": -0.276,
+     "hi": -0.004,
+     "sig": true
+    },
+    "money_leads": {
+     "beta": 0.241,
+     "lo": 0.15,
+     "hi": 0.347,
+     "sig": true
+    }
+   }
+  ]
  }
 }
