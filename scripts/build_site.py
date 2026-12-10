@@ -642,17 +642,20 @@ DYN_NAMES = {"fertility": ("Children per woman", "Детей на женщину
              "energy": ("Energy per person", "Энергия на человека")}
 
 
+def lead_bar(t: dict, colour: str, lim: float = 0.4) -> str:
+    """Effect bar from the centre (scaled to +-lim) with its 95% range; faded when the range crosses zero."""
+    pos = lambda v: 50 + 50 * max(-lim, min(lim, v)) / lim
+    lo, hi, b = pos(t["lo"]), pos(t["hi"]), pos(t["beta"])
+    left, width = min(50, b), abs(b - 50)
+    return (f'<span class="dyn-track"><i class="dyn-bar{"" if t["sig"] else " weak"}" style="left:{left:.1f}%;width:{width:.1f}%;background:{colour}"></i>'
+            f'<i class="dyn-ci" style="left:{lo:.1f}%;width:{hi - lo:.1f}%"></i></span>'
+            f'<span class="dyn-val">{t["beta"]:+.2f}{"*" if t["sig"] else ""}</span>')
+
+
 def dynamics_html(d: dict) -> str:
     if not d:
         return ""
-    lim = 0.4
-    pos = lambda v: 50 + 50 * max(-lim, min(lim, v)) / lim
-    def bar(t, colour):
-        lo, hi, b = pos(t["lo"]), pos(t["hi"]), pos(t["beta"])
-        left, width = min(50, b), abs(b - 50)
-        return (f'<span class="dyn-track"><i class="dyn-bar{"" if t["sig"] else " weak"}" style="left:{left:.1f}%;width:{width:.1f}%;background:{colour}"></i>'
-                f'<i class="dyn-ci" style="left:{lo:.1f}%;width:{hi - lo:.1f}%"></i></span>'
-                f'<span class="dyn-val">{t["beta"]:+.2f}{"*" if t["sig"] else ""}</span>')
+    bar = lead_bar
     rows = []
     for t in d["tests"]:
         a, b = t["x_leads"], t["money_leads"]
@@ -870,6 +873,104 @@ def chronicle_html(c: dict) -> tuple[str, str, str]:
     return svg, then_now, "\n".join(lst)
 
 
+SOC = ROOT / "results" / "societies" / "summary.json"
+SOC_NAMES = {"Hier": ("Levels of hierarchy", "Уровни иерархии"),
+             "Gov": ("Professional government", "Профессиональное управление"),
+             "Infra": ("Roads, canals, ports", "Дороги, каналы, порты"),
+             "Info": ("Writing and records", "Письменность и записи"),
+             "Money": ("Money", "Деньги"),
+             "Agri": ("Farm yields", "Урожайность"),
+             "MilTech": ("Military technology", "Военные технологии")}
+REGION_RU = {"Africa": "Африка", "CentralEurasia": "Центр. Евразия", "EastAsia": "Вост. Азия", "Europe": "Европа",
+             "NorthAmerica": "Сев. Америка", "Oceania-Australia": "Океания", "SouthAmerica": "Юж. Америка",
+             "SouthAsia": "Юж. Азия", "SoutheastAsia": "Юго-Вост. Азия", "SouthwestAsia": "Ближний Восток"}
+SPC_LO, SPC_HI = 2.3, 8.3
+
+
+def spc_colour(v: float) -> str:
+    """Sequential, one hue (blue): low complexity recedes toward the dark surface, high is light."""
+    a, b = (13, 54, 107), (205, 226, 251)  # ramp 700 -> 100
+    t = max(0.0, min(1.0, (v - SPC_LO) / (SPC_HI - SPC_LO))) ** 0.9
+    return "#" + "".join(f"{round(x + (y - x) * t):02x}" for x, y in zip(a, b))
+
+
+def societies_html(s: dict) -> dict:
+    if not s:
+        return {"soc_svg": "", "soc_table": "", "soc_falls": "", "life_med": "", "life_q1": "", "life_q3": "",
+                "falls_n": "", "falls_areas": "", "big_areas": "", "falls_rate": "", "soc_step": ""}
+    areas = sorted(s["heat"]["areas"], key=lambda a: (a["first5"] if a["first5"] is not None else 9999, a["nga"]))
+    row_h, top = 14, 6
+    H = top + len(areas) * row_h + 26
+    parts = []
+    for i, a in enumerate(areas):
+        y = top + i * row_h
+        reg = a["region"]
+        parts.append(f'<text class="lane lbl-en" x="{CX0 - 8}" y="{y + 10.5}" text-anchor="end">{html.escape(a["nga"])}</text>'
+                     f'<text class="lane lbl-ru" x="{CX0 - 8}" y="{y + 10.5}" text-anchor="end">{html.escape(a["nga"])} · {REGION_RU.get(reg, reg)}</text>')
+        for t0, t1, v, name in a["runs"]:
+            x0, x1 = cx(max(t0, CY_START)), cx(min(t1 + 100, 1950))
+            ye0, yr0 = year_txt(t0)
+            ye1, yr1 = year_txt(min(t1 + 99, 1950))
+            parts.append(f'<rect x="{x0:.1f}" y="{y + 1}" width="{max(0.8, x1 - x0 - 0.6):.1f}" height="{row_h - 2}" rx="2" '
+                         f'fill="{spc_colour(v)}" data-a="{html.escape(a["nga"])}" data-p="{html.escape(str(name))}" '
+                         f'data-ye="{ye0} – {ye1}" data-yr="{yr0} – {yr1}" data-v="{v}"/>')
+    ax = top + len(areas) * row_h + 4
+    for t in [-10000, -5000, -3000, -1000, 1, 1000, 1500, 1800, 1900]:
+        x = cx(t)
+        te, tr = (f"{-t // 1000}k BCE", f"{-t // 1000}т. до н.э.") if t <= -1000 else (str(t), str(t))
+        parts.append(f'<text class="axis lbl-en" x="{x:.1f}" y="{ax + 14}" text-anchor="middle">{te}</text>'
+                     f'<text class="axis lbl-ru" x="{x:.1f}" y="{ax + 14}" text-anchor="middle">{tr}</text>')
+    stops = "".join(f'<i style="background:{spc_colour(SPC_LO + k * (SPC_HI - SPC_LO) / 6)}"></i>' for k in range(7))
+    svg = f"""
+<figure class="chron soc">
+  <div class="chron-wrap">
+    <svg viewBox="0 0 1000 {H}" role="img" aria-label="Social complexity in 35 areas of the world over 12,000 years (Seshat)">{"".join(parts)}</svg>
+    <div class="map-tip" hidden></div>
+  </div>
+  <figcaption class="map-legend">{T("Social complexity:", "Сложность общества:")} <span class="ramp">{T("village", "деревня")} {stops} {T("empire", "империя")}</span>
+    <span class="lg-note">{T("rows sorted by when a large state first appeared; dark gaps = no data or no polity coded", "строки по времени появления первого крупного государства; тёмные пропуски — нет данных")}</span></figcaption>
+  <script>
+  (function () {{
+    var wrap = document.currentScript.parentNode.querySelector('.chron-wrap'), tip = wrap.querySelector('.map-tip');
+    wrap.addEventListener('mousemove', function (e) {{
+      var c = e.target.closest('rect');
+      if (!c) {{ tip.hidden = true; return; }}
+      var ru = document.documentElement.dataset.lang === 'ru', r = wrap.getBoundingClientRect();
+      tip.innerHTML = '<b>' + c.dataset.p + '</b><br>' + c.dataset.a + ' · ' + (ru ? c.dataset.yr : c.dataset.ye)
+        + '<br>' + (ru ? 'Сложность ' : 'Complexity ') + c.dataset.v + (ru ? ' из ~8' : ' of ~8');
+      tip.style.left = Math.min(e.clientX - r.left + 14, r.width - 240) + 'px';
+      tip.style.top = (e.clientY - r.top + 14) + 'px';
+      tip.hidden = false;
+    }});
+    wrap.addEventListener('mouseleave', function () {{ tip.hidden = true; }});
+  }})();
+  </script>
+</figure>"""
+    rows = []
+    for t in s["tests"]:
+        a, b = t["x_leads"], t["scale_leads"]
+        if a["sig"] and b["sig"]:
+            verdict = T("both ways", "в обе стороны")
+        elif a["sig"]:
+            verdict = T("it comes first, then size", "сначала он, потом размер")
+        elif b["sig"]:
+            verdict = T("size comes first", "сначала размер")
+        else:
+            verdict = T("no clear order", "порядок не виден")
+        rows.append(f'<tr><td>{T(*SOC_NAMES.get(t["x"], (t["x"], t["x"])))}</td><td class="dyn">{lead_bar(a, "#d95926")}</td>'
+                    f'<td class="dyn">{lead_bar(b, "#3987e5")}</td><td class="list">{verdict}</td><td>{t["areas"]}</td></tr>')
+    f = s["falls"]
+    fl = []
+    for r in [r for r in f["list"] if r["from"] != r["to"]][:8]:
+        ye, yr = year_txt(int(r["time"]))
+        fl.append(f'<tr><td>{T(ye, yr)}</td><td class="list">{html.escape(r["nga"])}</td><td class="list">{html.escape(str(r["from"]))} → {html.escape(str(r["to"]))}</td>'
+                  f'<td>÷{10 ** r["drop"]:,.0f}</td></tr>'.replace(",", " "))
+    l = s["lifespan"]["states"]
+    return {"soc_svg": svg, "soc_table": "\n".join(rows), "soc_falls": "\n".join(fl), "life_med": f"{l['median']:.0f}",
+            "life_q1": f"{l['q1']:.0f}", "life_q3": f"{l['q3']:.0f}", "falls_n": f["n"], "falls_areas": f["areas"], "big_areas": f.get("big_areas", 35),
+            "falls_rate": f"{1000 / f['per_1000y']:.0f}" if f["per_1000y"] else "—", "soc_step": s["step"]}
+
+
 def energy_html(en_: dict) -> tuple[str, str, str]:
     if not en_:
         return "", "", ""
@@ -1004,13 +1105,14 @@ def build() -> str:
     dyn = json.loads(DYN.read_text(encoding="utf-8")) if DYN.exists() else snap.get("dynamics", {})
     chron = chronicle_data() or snap.get("chronicle", {})
     chron_svg, then_now, chron_list = chronicle_html(chron)
+    soc = json.loads(SOC.read_text(encoding="utf-8")) if SOC.exists() else snap.get("societies", {})
     enrg = energy_data() or snap.get("energy", {})
     mix_head, mix_table, energy_table = energy_html(enrg)
     trd = trade_data() or snap.get("trade", {})
     wmap = map_data() or snap.get("map", {})
     trade_table, links_table = trade_html(trd)
     SNAP.write_text(json.dumps({**{k: int(s[k]) for k in ["facts", "companies", "filings", "news", "news_tickers"]},
-                                "backtest": bt, "zones": zones, "countries": ctry, "energy": enrg, "trade": trd, "map": wmap, "industry": indu, "chain": chain, "inside": inside, "people": ppl, "dynamics": dyn, "chronicle": chron}, ensure_ascii=False, indent=1), encoding="utf-8")
+                                "backtest": bt, "zones": zones, "countries": ctry, "energy": enrg, "trade": trd, "map": wmap, "industry": indu, "chain": chain, "inside": inside, "people": ppl, "dynamics": dyn, "chronicle": chron, "societies": soc}, ensure_ascii=False, indent=1), encoding="utf-8")
     zone_table, fwd_table = zones_html(zones)
     ns = zones.get("new_summary", {"market": {"n": 0, "drawdown": 0, "return": 0}, "crypto": {"n": 0, "drawdown": 0, "return": 0}})
     tiles = [
@@ -1039,7 +1141,7 @@ def build() -> str:
         mix_head=mix_head, mix_table=mix_table, energy_table=energy_table, elast=enrg.get("last", ""),
         eprev=(enrg.get("last") or 10) - 10,
         sector_table=sector_table, sector_legend=sector_legend, makers_table=makers_table,
-        dyn_table=dynamics_html(dyn), chron_svg=chron_svg, then_now=then_now, chron_list=chron_list, chron_n=len(chron.get("events", [])), corr_bars=corr_bars, people_table=people_table, ppy=ppl.get("pc_year", ""), ppn=ppl.get("n", 0),
+        dyn_table=dynamics_html(dyn), chron_svg=chron_svg, then_now=then_now, chron_list=chron_list, chron_n=len(chron.get("events", [])), **societies_html(soc), corr_bars=corr_bars, people_table=people_table, ppy=ppl.get("pc_year", ""), ppn=ppl.get("n", 0),
         inside_table=inside_table, inside_legend=inside_legend, sy1=inside.get("year", ""), sy0=inside.get("y0", ""),
         chain_head=chain_head, chain_table=chain_table, cy1=chain.get("year", ""), cy0=chain.get("y0", ""),
         iy0=indu.get("y0", ""), iy1=indu.get("y1", ""), world_map=map_html(wmap), trade_table=trade_table, links_table=links_table, t_exp=trd.get("exporters", 0), t_links=fmt(trd.get("links_n", 0)),
@@ -1209,6 +1311,8 @@ tr.world td {{ background: rgba(56,189,248,.08); font-weight: 700; }}
 .chron circle {{ stroke: var(--bg); stroke-width: 2; cursor: default; }}
 .chron circle:hover, .chron circle.lit {{ stroke: var(--text); stroke-width: 2; r: 7; }}
 html[data-lang="ru"] .chron .lbl-en, html:not([data-lang="ru"]) .chron .lbl-ru {{ display: none; }}
+.ramp i {{ display: inline-block; width: 16px; height: 10px; margin: 0 1px; vertical-align: -1px; }}
+.soc svg {{ min-width: 820px; }}
 .tip-ru {{ color: var(--muted); }}
 table.thennow td, table.thennow th {{ white-space: nowrap; }}
 table.chrontab td.list {{ text-align: left; }}
@@ -1579,6 +1683,39 @@ footer {{ padding-block: 36px; color: var(--muted); font-size: 14px; }}
       The list is hand-picked and short on purpose: it is the frame for "Then &amp; Now" — matching a pattern from the past to what our data shows today.||<b>Два мира.</b> Почти десять тысяч лет людей становилось больше, но почти не богаче: с 1 года по 1700-й доход на человека вырос лишь примерно на треть, около прожиточного минимума. Любой выигрыш — земледелие, железо, корабли — превращался в число людей, а не в лучшую жизнь («мальтузианская ловушка»); климатические удары, эпидемии и войны снова сокращали население.
       Около 1800 года ловушка сломалась: за два века людей стало в семь раз больше, каждый примерно в четырнадцать раз богаче и живёт в два с половиной раза дольше; большинство умеет читать, а крайняя бедность упала примерно с девяти из десяти до одного из десяти. Что именно её сломало — уголь и пар, наука, книгопечатание и торговля, институты — спорят до сих пор; тест динамики выше подсказывает, что энергия скорее идёт за ростом, чем запускает его.
       Список отобран вручную и нарочно короткий: это рамка для «Тогда и сейчас» — сопоставлять узор из прошлого с тем, что наши данные показывают сегодня.]]</p>
+    <h3>[[Societies — how states rise and fall||Общества — как государства поднимаются и падают]]</h3>
+    <p class="intro">[[Seshat, the Global History Databank, codes societies in 35 areas on every continent century by century: how many people a state ruled, how many levels of command it had, whether it had officials, courts, roads, writing and money. Together they make one "social complexity" score — from a village to an empire.||Seshat — Глобальный банк данных истории — описывает общества в 35 районах на всех континентах век за веком: сколько людей было под властью государства, сколько уровней управления, были ли чиновники, суды, дороги, письменность и деньги. Вместе это один индекс «сложности общества» — от деревни до империи.]]</p>
+{soc_svg}
+    <div class="findings">
+      <div><p class="num">{life_med} [[years||лет]]</p><p class="sub">[[the median life of a state that ruled 100,000+ people; half lasted between {life_q1} and {life_q3} years||медианная жизнь государства со 100 000+ жителей; половина прожила от {life_q1} до {life_q3} лет]]</p></div>
+      <div><p class="num">{falls_n}</p><p class="sub">[[times a state of 100,000+ people lost half of them or more within a century — in {falls_areas} of the {big_areas} areas that ever had such a state||раз государство со 100 000+ жителей за век теряло половину людей и больше — в {falls_areas} из {big_areas} районов, где такие государства были]]</p></div>
+      <div><p class="num">~{falls_rate} [[years||лет]]</p><p class="sub">[[on average between such falls wherever large states existed — rise and fall repeats||в среднем между такими падениями там, где были крупные государства, — подъём и падение повторяются]]</p></div>
+    </div>
+    <div class="table-wrap">
+      <table class="ctry dyntab">
+        <thead><tr><th>[[Feature of a society||Черта общества]]</th><th>[[It now → size grows in next {soc_step} years||Она сейчас → рост размера за {soc_step} лет]]</th>
+          <th>[[Size now → it grows in next {soc_step} years||Размер сейчас → её рост за {soc_step} лет]]</th><th>[[Order||Порядок]]</th><th>[[Areas||Районов]]</th></tr></thead>
+        <tbody>
+{soc_table}
+        </tbody>
+      </table>
+    </div>
+    <p class="updated">[[Size = population of the state (log). Same method as the Dynamics test above, on 300-year steps, controlled for each side's own past and level; 95% range from 500 resamples of whole areas. Seshat fills gaps from neighbouring centuries, so treat this as indicative. Data: Seshat Equinox-2020 (Turchin, Whitehouse, François et al.), CC BY-NC-SA.||Размер — население государства (логарифм). Тот же метод, что в тесте динамики выше, шаг 300 лет, с учётом собственного прошлого и уровня каждой стороны; 95% диапазон по 500 пересборкам районов. Seshat заполняет пропуски по соседним векам, поэтому это ориентир. Данные: Seshat Equinox-2020 (Turchin, Whitehouse, François и др.), CC BY-NC-SA.]]</p>
+    <details class="chron-list">
+      <summary>[[The deepest falls||Самые глубокие падения]]</summary>
+      <div class="table-wrap">
+        <table class="ctry chrontab">
+          <thead><tr><th>[[When||Когда]]</th><th>[[Area||Район]]</th><th>[[From → to||Было → стало]]</th><th>[[People ruled||Людей под властью]]</th></tr></thead>
+          <tbody>
+{soc_falls}
+          </tbody>
+        </table>
+      </div>
+    </details>
+    <p class="honest">[[<b>What builds a state.</b> Better weapons and better harvests come <i>before</i> states grow — the same answer the Seshat team found with a much richer model: farming feeds more people, and military competition pushes small polities to unite or be swallowed. More levels of command also come first. Officials, courts, writing and money mostly come <i>after</i> size: a big state needs them to keep count and keep order.
+      And nothing lasts: a large state typically holds for about one and a half centuries, and in {falls_areas} of the {big_areas} areas that ever had one, the state lost half of its people at least once. Rise and fall is the rule, not the exception — the "secular cycles" that Peter Turchin's cliodynamics studies.||<b>Что строит государство.</b> Лучшее оружие и лучшие урожаи идут <i>перед</i> ростом государств — тот же ответ, что получила команда Seshat с гораздо более сложной моделью: земледелие кормит больше людей, а военное соперничество заставляет мелкие общества объединяться или быть поглощёнными. Больше уровней управления — тоже сначала. Чиновники, суды, письменность и деньги в основном приходят <i>после</i> размера: большому государству они нужны, чтобы считать и держать порядок.
+      И ничто не вечно: крупное государство обычно держится около полутора веков, и в {falls_areas} из {big_areas} районов, где оно было, государство хотя бы раз теряло половину людей. Подъём и падение — правило, а не исключение; это «вековые циклы», которые изучает клиодинамика Питера Турчина.]]</p>
+
   </div>
 </section>
 
@@ -1736,7 +1873,7 @@ footer {{ padding-block: 36px; color: var(--muted); font-size: 14px; }}
 
 <footer>
   <div class="wrap">
-    <p>[[Built with Python, pandas, DuckDB, LightGBM and parquet. Data: Binance, Yahoo Finance, SEC EDGAR, FRED, Google News, CoinGecko (live), IMF, World Bank, OECD, UN Comtrade, Our World in Data, Maddison Project, HYDE, Natural Earth.||Сделано на Python, pandas, DuckDB, LightGBM и parquet. Данные: Binance, Yahoo Finance, SEC EDGAR, FRED, Google News, CoinGecko (вживую), МВФ, Всемирный банк, OECD, UN Comtrade, Our World in Data, Maddison Project, HYDE, Natural Earth.]]</p>
+    <p>[[Built with Python, pandas, DuckDB, LightGBM and parquet. Data: Binance, Yahoo Finance, SEC EDGAR, FRED, Google News, CoinGecko (live), IMF, World Bank, OECD, UN Comtrade, Our World in Data, Maddison Project, HYDE, Seshat, Natural Earth.||Сделано на Python, pandas, DuckDB, LightGBM и parquet. Данные: Binance, Yahoo Finance, SEC EDGAR, FRED, Google News, CoinGecko (вживую), МВФ, Всемирный банк, OECD, UN Comtrade, Our World in Data, Maddison Project, HYDE, Seshat, Natural Earth.]]</p>
     <p>[[Research project, not investment advice.||Исследовательский проект, не инвестиционный совет.]] · <a href="{repo}">GitHub</a> · [[Page built||Страница собрана]] {built}</p>
   </div>
 </footer>

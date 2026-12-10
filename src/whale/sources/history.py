@@ -91,3 +91,49 @@ def run_events(ctx: Context) -> pd.DataFrame:
     d = pd.read_csv(EVENTS, sep="\t", comment="#", dtype={"led_to": str}).fillna({"led_to": ""})
     print(f"  {len(d)} events, {d.year.min()}..{d.year.max()}, layers: {', '.join(d.layer.unique())}")
     return d
+
+
+# --- Seshat: societies over 10,000 years --------------------------------------------------------------------------
+# Seshat Global History Databank, Equinox-2020 release (Turchin, Whitehouse, Francois et al.): 35 "natural geographic
+# areas" on every continent, 370+ polities, coded century by century. Licence: CC BY-NC-SA - free for this
+# non-commercial research site with attribution; NOT for paid products (check before the channel phase).
+SESHAT = "https://zenodo.org/api/records/6642230/files/seshatdb/Equinox_Data-v.1.zip/content"
+SESHAT_VARS = ["Pop", "Terr", "Cap", "Hier", "Gov", "Infra", "Info", "Money", "SPC", "MilTech", "Agri", "Iron", "Cavalry"]
+
+
+def _seshat_book(ctx: Context) -> dict:
+    import zipfile
+    z = zipfile.ZipFile(io.BytesIO(ctx.fetcher().get(SESHAT, ttl_hours=24 * 90)))
+    name = next(n for n in z.namelist() if n.endswith(".xlsx"))
+    return pd.read_excel(io.BytesIO(z.read(name)), sheet_name=["Polities", "NGAs", "ImpSCDat", "SPC_MilTech",
+                                                                "AggrSCWarAgriRelig"])
+
+
+@source("history.seshat_polities", "Seshat: 370+ polities with dates, region and language family (Equinox-2020)",
+        "seshat_polities", ["pol_id"], note="CC BY-NC-SA: non-commercial use with attribution")
+def run_seshat_polities(ctx: Context) -> pd.DataFrame:
+    b = _seshat_book(ctx)
+    p = b["Polities"].merge(b["NGAs"][["NGA", "Subregion", "Latitude", "Longitude"]], on="NGA", how="left")
+    p = p[p.Dupl == "n"].rename(columns={"NGA": "nga", "PolName": "name", "PolID": "pol_id", "Start": "start", "End": "end",
+                                         "World Region": "region", "Complexity": "complexity", "Language": "language",
+                                         "Genus": "genus", "Family": "family", "Subregion": "subregion",
+                                         "Latitude": "lat", "Longitude": "lon"}).drop(columns="Dupl")
+    print(f"  {len(p)} polities in {p.nga.nunique()} areas, {p.start.min()}..{p.end.max()}")
+    return p
+
+
+@source("history.seshat", "Seshat: social complexity century by century in 35 areas (population, territory, "
+        "government, writing, money, military tech)", "seshat_series", ["nga", "pol_id", "time", "var"],
+        note="imputed values (ImpSCDat); Pop/Terr/Cap are log10; CC BY-NC-SA")
+def run_seshat(ctx: Context) -> pd.DataFrame:
+    b = _seshat_book(ctx)
+    k = ["NGA", "PolID", "Time"]
+    d = b["ImpSCDat"]
+    d = d[d.Dupl == "n"].merge(b["SPC_MilTech"][k + ["SPC", "MilTech"]], on=k, how="left") \
+        .merge(b["AggrSCWarAgriRelig"][k + ["Agri", "Iron", "Cavalry"]], on=k, how="left")
+    d = d[k + [v for v in SESHAT_VARS if v in d]].melt(id_vars=k, var_name="var", value_name="value")
+    d = d.rename(columns={"NGA": "nga", "PolID": "pol_id", "Time": "time"})
+    d["value"] = pd.to_numeric(d.value, errors="coerce")
+    d = d.dropna(subset=["value"]).drop_duplicates(["nga", "pol_id", "time", "var"])
+    print(f"  {d.nga.nunique()} areas, {d.time.min()}..{d.time.max()}, {d['var'].nunique()} variables, {len(d)} values")
+    return d

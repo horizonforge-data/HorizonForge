@@ -12,5 +12,7 @@ xgboost
 backtrader
 vectorbt
 requests
-python-dotenvduckdb>=1.1
+python-dotenv
+duckdb>=1.1
 xlrd>=2.0
+openpyxl>=3.1

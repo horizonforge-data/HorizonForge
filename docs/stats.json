@@ -7447,5 +7447,3280 @@
     "led_to": ""
    }
   ]
+ },
+ "societies": {
+  "lifespan": {
+   "all": {
+    "n": 372,
+    "median": 179.0,
+    "q1": 112.5,
+    "q3": 300.0
+   },
+   "states": {
+    "n": 225,
+    "median": 145.0,
+    "q1": 99.0,
+    "q3": 209.0
+   }
+  },
+  "falls": {
+   "n": 57,
+   "areas": 18,
+   "big_centuries": 392,
+   "big_areas": 25,
+   "per_1000y": 1.45,
+   "list": [
+    {
+     "nga": "Susiana",
+     "time": -1100,
+     "drop": 2.52,
+     "from": "Elam - Shutrukid Period",
+     "to": "Elam - Crisis Period"
+    },
+    {
+     "nga": "Kachi Plain",
+     "time": -1800,
+     "drop": 2.49,
+     "from": "Kachi Plain - Urban Period II",
+     "to": "Kachi Plain - Post-Urban Period"
+    },
+    {
+     "nga": "Orkhon Valley",
+     "time": 900,
+     "drop": 2.22,
+     "from": "Uigur Khaganate",
+     "to": "Shiwei"
+    },
+    {
+     "nga": "Middle Ganga",
+     "time": 0,
+     "drop": 2.07,
+     "from": "Sunga Empire",
+     "to": "Kingdom of Ayodhya"
+    },
+    {
+     "nga": "Kachi Plain",
+     "time": 1800,
+     "drop": 1.88,
+     "from": "Mughal Empire",
+     "to": "Durrani Empire"
+    },
+    {
+     "nga": "Middle Ganga",
+     "time": 600,
+     "drop": 1.73,
+     "from": "Gupta Dynasty",
+     "to": "Maghada"
+    },
+    {
+     "nga": "Sogdiana",
+     "time": 700,
+     "drop": 1.73,
+     "from": "Western Turk Khaganate",
+     "to": "Sogdiana - City-States Period"
+    },
+    {
+     "nga": "Orkhon Valley",
+     "time": 1600,
+     "drop": 1.71,
+     "from": "Late Mongols",
+     "to": "Late Mongols"
+    },
+    {
+     "nga": "Orkhon Valley",
+     "time": 1200,
+     "drop": 1.58,
+     "from": "Khitan 2",
+     "to": "Early Mongols"
+    },
+    {
+     "nga": "Kachi Plain",
+     "time": 1400,
+     "drop": 1.44,
+     "from": "Delhi Sultanate",
+     "to": "Sind - Samma Dynasty"
+    },
+    {
+     "nga": "Cuzco",
+     "time": 1000,
+     "drop": 1.27,
+     "from": "Wari Empire",
+     "to": "Cuzco - Late Intermediate I"
+    },
+    {
+     "nga": "Sogdiana",
+     "time": 600,
+     "drop": 1.18,
+     "from": "Hepthalite Empire",
+     "to": "Western Turk Khaganate"
+    }
+   ]
+  },
+  "heat": {
+   "areas": [
+    {
+     "nga": "Basin of Mexico",
+     "region": "NorthAmerica",
+     "sub": "Mexico",
+     "first5": 100,
+     "runs": [
+      [
+       -6000,
+       -2100,
+       3.2,
+       "Archaic Basin of Mexico"
+      ],
+      [
+       -2000,
+       -1500,
+       3.9,
+       "Initial Formative Basin of Mexico"
+      ],
+      [
+       -1400,
+       -1300,
+       4.1,
+       "Initial Formative Basin of Mexico"
+      ],
+      [
+       -1200,
+       -900,
+       3.7,
+       "Early Formative Basin of Mexico"
+      ],
+      [
+       -800,
+       -500,
+       3.8,
+       "Middle Formative Basin of Mexico"
+      ],
+      [
+       -400,
+       -200,
+       4.7,
+       "Late Formative Basin of Mexico"
+      ],
+      [
+       -100,
+       -100,
+       4.7,
+       "Terminal Formative Basin of Mexico"
+      ],
+      [
+       0,
+       0,
+       4.9,
+       "Terminal Formative Basin of Mexico"
+      ],
+      [
+       100,
+       600,
+       5.0,
+       "Classic Basin of Mexico"
+      ],
+      [
+       700,
+       800,
+       5.6,
+       "Epiclassic Basin of Mexico"
+      ],
+      [
+       900,
+       1100,
+       5.5,
+       "Toltecs"
+      ],
+      [
+       1200,
+       1200,
+       5.6,
+       "Middle Postclassic Basin of Mexico"
+      ],
+      [
+       1300,
+       1400,
+       5.7,
+       "Middle Postclassic Basin of Mexico"
+      ],
+      [
+       1500,
+       1500,
+       6.5,
+       "Aztec Empire"
+      ]
+     ]
+    },
+    {
+     "nga": "Big Island Hawaii",
+     "region": "Oceania-Australia",
+     "sub": "Hawaii",
+     "first5": null,
+     "runs": [
+      [
+       1000,
+       1100,
+       3.2,
+       "Hawaii I"
+      ],
+      [
+       1200,
+       1300,
+       3.4,
+       "Hawaii II"
+      ],
+      [
+       1400,
+       1400,
+       3.5,
+       "Hawaii II"
+      ],
+      [
+       1500,
+       1500,
+       3.6,
+       "Hawaii II"
+      ],
+      [
+       1600,
+       1600,
+       3.3,
+       "Hawaii II"
+      ],
+      [
+       1700,
+       1700,
+       4.2,
+       "Hawaii III"
+      ],
+      [
+       1800,
+       1800,
+       4.7,
+       "Kingdom of Hawaii - Kamehameha Period"
+      ]
+     ]
+    },
+    {
+     "nga": "Cahokia",
+     "region": "NorthAmerica",
+     "sub": "Illinois",
+     "first5": null,
+     "runs": [
+      [
+       -600,
+       -200,
+       2.6,
+       "Cahokia - Early Woodland"
+      ],
+      [
+       -100,
+       200,
+       2.6,
+       "Cahokia - Middle Woodland"
+      ],
+      [
+       300,
+       400,
+       2.5,
+       "Cahokia - Late Woodland I"
+      ],
+      [
+       500,
+       500,
+       2.5,
+       "Cahokia - Late Woodland II"
+      ],
+      [
+       600,
+       700,
+       2.5,
+       "Cahokia - Late Woodland III"
+      ],
+      [
+       800,
+       800,
+       3.0,
+       "Cahokia - Emergent Mississippian I"
+      ],
+      [
+       900,
+       1000,
+       3.3,
+       "Cahokia - Emergent Mississippian II"
+      ],
+      [
+       1100,
+       1100,
+       4.2,
+       "Cahokia - Lohman-Stirling"
+      ],
+      [
+       1200,
+       1200,
+       4.2,
+       "Cahokia - Moorehead"
+      ],
+      [
+       1300,
+       1300,
+       3.8,
+       "Cahokia - Sand Prairie"
+      ],
+      [
+       1400,
+       1600,
+       3.2,
+       "Oneota"
+      ],
+      [
+       1700,
+       1700,
+       4.0,
+       "Early Illinois Confederation"
+      ]
+     ]
+    },
+    {
+     "nga": "Cambodian Basin",
+     "region": "SoutheastAsia",
+     "sub": "Cambodia",
+     "first5": 300,
+     "runs": [
+      [
+       -1200,
+       -600,
+       2.9,
+       "Bronze Age Cambodia"
+      ],
+      [
+       -500,
+       200,
+       3.1,
+       "Iron Age Cambodia"
+      ],
+      [
+       300,
+       500,
+       5.8,
+       "Funan I"
+      ],
+      [
+       600,
+       600,
+       5.8,
+       "Funan II"
+      ],
+      [
+       700,
+       800,
+       6.4,
+       "Chenla"
+      ],
+      [
+       900,
+       900,
+       7.1,
+       "Early Angkor"
+      ],
+      [
+       1000,
+       1000,
+       6.9,
+       "Early Angkor"
+      ],
+      [
+       1100,
+       1200,
+       7.0,
+       "Classical Angkor"
+      ],
+      [
+       1300,
+       1400,
+       7.0,
+       "Late Angkor"
+      ],
+      [
+       1500,
+       1500,
+       6.9,
+       "Khmer Kingdom"
+      ],
+      [
+       1600,
+       1700,
+       6.6,
+       "Ayutthaya"
+      ],
+      [
+       1800,
+       1800,
+       6.7,
+       "Rattanakosin"
+      ]
+     ]
+    },
+    {
+     "nga": "Central Java",
+     "region": "SoutheastAsia",
+     "sub": "Indonesia",
+     "first5": 800,
+     "runs": [
+      [
+       -400,
+       400,
+       4.1,
+       "Java - Buni Culture"
+      ],
+      [
+       500,
+       600,
+       4.6,
+       "Kalingga Kingdom"
+      ],
+      [
+       700,
+       700,
+       4.8,
+       "Kalingga Kingdom"
+      ],
+      [
+       800,
+       800,
+       5.3,
+       "Medang Kingdom"
+      ],
+      [
+       900,
+       1000,
+       5.8,
+       "Medang Kingdom"
+      ],
+      [
+       1100,
+       1200,
+       6.0,
+       "Kediri Kingdom"
+      ],
+      [
+       1300,
+       1500,
+       6.5,
+       "Majapahit Kingdom"
+      ],
+      [
+       1600,
+       1700,
+       5.9,
+       "Mataram Sultanate"
+      ]
+     ]
+    },
+    {
+     "nga": "Chuuk Islands",
+     "region": "Oceania-Australia",
+     "sub": "Micronesia",
+     "first5": null,
+     "runs": [
+      [
+       1800,
+       1800,
+       3.3,
+       "Chuuk - Early Truk"
+      ],
+      [
+       1900,
+       1900,
+       4.7,
+       "Chuuk - Late Truk"
+      ]
+     ]
+    },
+    {
+     "nga": "Crete",
+     "region": "Europe",
+     "sub": "Greece",
+     "first5": -1700,
+     "runs": [
+      [
+       -7000,
+       -5900,
+       2.6,
+       "Neolithic Crete"
+      ],
+      [
+       -5800,
+       -5300,
+       2.7,
+       "Neolithic Crete"
+      ],
+      [
+       -5200,
+       -4900,
+       2.8,
+       "Neolithic Crete"
+      ],
+      [
+       -4800,
+       -3100,
+       2.9,
+       "Neolithic Crete"
+      ],
+      [
+       -3000,
+       -2200,
+       3.9,
+       "Prepalatial Crete"
+      ],
+      [
+       -2100,
+       -2000,
+       4.0,
+       "Prepalatial Crete"
+      ],
+      [
+       -1900,
+       -1800,
+       4.7,
+       "The Old Palace Crete"
+      ],
+      [
+       -1700,
+       -1500,
+       5.2,
+       "New Palace Crete"
+      ],
+      [
+       -1400,
+       -1400,
+       5.0,
+       "Monopalatial Crete"
+      ],
+      [
+       -1300,
+       -1300,
+       4.6,
+       "Postpalatial Crete"
+      ],
+      [
+       -1200,
+       -1100,
+       3.5,
+       "Final Postpalatial Crete"
+      ],
+      [
+       -1000,
+       -800,
+       4.6,
+       "Geometric Crete"
+      ],
+      [
+       -700,
+       -600,
+       5.1,
+       "Archaic Crete"
+      ],
+      [
+       -500,
+       -400,
+       5.4,
+       "Classical Crete"
+      ],
+      [
+       -300,
+       -100,
+       5.7,
+       "Hellenistic  Crete"
+      ],
+      [
+       900,
+       900,
+       6.0,
+       "The Emirate of Crete"
+      ],
+      [
+       1100,
+       1200,
+       7.5,
+       "Byzantine Empire III"
+      ],
+      [
+       1300,
+       1500,
+       7.3,
+       "Republic of Venice III"
+      ],
+      [
+       1600,
+       1600,
+       7.2,
+       "Republic of Venice IV"
+      ]
+     ]
+    },
+    {
+     "nga": "Cuzco",
+     "region": "SouthAmerica",
+     "sub": "Peru",
+     "first5": 700,
+     "runs": [
+      [
+       100,
+       100,
+       3.8,
+       "Cuzco - Late Formative"
+      ],
+      [
+       200,
+       400,
+       3.6,
+       "Cuzco - Early Intermediate I"
+      ],
+      [
+       500,
+       600,
+       3.6,
+       "Cuzco - Early Intermediate II"
+      ],
+      [
+       700,
+       900,
+       5.2,
+       "Wari Empire"
+      ],
+      [
+       1000,
+       1200,
+       4.0,
+       "Cuzco - Late Intermediate I"
+      ],
+      [
+       1300,
+       1300,
+       4.7,
+       "Cuzco - Late Intermediate II"
+      ],
+      [
+       1400,
+       1500,
+       6.0,
+       "Inca Empire"
+      ],
+      [
+       1600,
+       1700,
+       7.9,
+       "Spanish Empire"
+      ]
+     ]
+    },
+    {
+     "nga": "Deccan",
+     "region": "SouthAsia",
+     "sub": "Deccan",
+     "first5": -200,
+     "runs": [
+      [
+       -2700,
+       -1300,
+       3.0,
+       "Deccan - Neolithic"
+      ],
+      [
+       -1200,
+       -1000,
+       3.3,
+       "Deccan - Iron Age"
+      ],
+      [
+       -900,
+       -700,
+       3.8,
+       "Deccan - Iron Age"
+      ],
+      [
+       -600,
+       -600,
+       3.9,
+       "Deccan - Iron Age"
+      ],
+      [
+       -500,
+       -400,
+       4.1,
+       "Deccan - Iron Age"
+      ],
+      [
+       -200,
+       -200,
+       5.5,
+       "Post-Mauryan Kingdoms"
+      ],
+      [
+       -100,
+       0,
+       6.8,
+       "Satavahana Empire"
+      ],
+      [
+       100,
+       200,
+       6.9,
+       "Satavahana Empire"
+      ],
+      [
+       300,
+       400,
+       6.6,
+       "Vakataka Kingdom"
+      ],
+      [
+       500,
+       500,
+       6.1,
+       "Kadamba Empire"
+      ],
+      [
+       600,
+       700,
+       6.8,
+       "Chalukyas of Badami"
+      ],
+      [
+       800,
+       900,
+       6.7,
+       "Rashtrakuta Empire"
+      ],
+      [
+       1000,
+       1000,
+       6.9,
+       "Chalukyas of Kalyani"
+      ],
+      [
+       1200,
+       1200,
+       6.2,
+       "Hoysala Kingdom"
+      ],
+      [
+       1300,
+       1300,
+       5.7,
+       "Kampili Kingdom"
+      ],
+      [
+       1400,
+       1400,
+       6.8,
+       "Vijayanagara Empire"
+      ],
+      [
+       1500,
+       1600,
+       6.9,
+       "Vijayanagara Empire"
+      ],
+      [
+       1800,
+       1800,
+       8.2,
+       "Second British Empire"
+      ]
+     ]
+    },
+    {
+     "nga": "Finger Lakes",
+     "region": "NorthAmerica",
+     "sub": "New York",
+     "first5": null,
+     "runs": [
+      [
+       1300,
+       1500,
+       4.4,
+       "Proto-Iroquois Confederacy"
+      ],
+      [
+       1600,
+       1600,
+       4.0,
+       "Haudenosaunee Confederacy - Early"
+      ],
+      [
+       1700,
+       1700,
+       4.1,
+       "Haudenosaunee Confederacy - Early"
+      ],
+      [
+       1800,
+       1800,
+       4.3,
+       "Haudenosaunee Confederacy - Late"
+      ]
+     ]
+    },
+    {
+     "nga": "Galilee",
+     "region": "SouthwestAsia",
+     "sub": "Levant",
+     "first5": -2000,
+     "runs": [
+      [
+       -2000,
+       -1600,
+       5.4,
+       "Canaan"
+      ],
+      [
+       -1500,
+       -1200,
+       5.5,
+       "Canaan"
+      ],
+      [
+       -1100,
+       -1100,
+       5.6,
+       "Kenaan"
+      ],
+      [
+       -1000,
+       -1000,
+       5.7,
+       "Yisrael"
+      ],
+      [
+       -900,
+       -900,
+       5.8,
+       "Yisrael"
+      ],
+      [
+       -800,
+       -800,
+       5.9,
+       "Yisrael"
+      ],
+      [
+       -100,
+       -100,
+       6.0,
+       "Yehuda"
+      ]
+     ]
+    },
+    {
+     "nga": "Garo Hills",
+     "region": "SouthAsia",
+     "sub": "Assam",
+     "first5": null,
+     "runs": [
+      [
+       1800,
+       1800,
+       3.3,
+       "Early Garo"
+      ],
+      [
+       1900,
+       1900,
+       4.8,
+       "Late Garo"
+      ]
+     ]
+    },
+    {
+     "nga": "Ghanaian Coast",
+     "region": "Africa",
+     "sub": "Ghana",
+     "first5": 1800,
+     "runs": [
+      [
+       1600,
+       1700,
+       4.7,
+       "Akan - Pre-Ashanti"
+      ],
+      [
+       1800,
+       1800,
+       5.7,
+       "Ashanti Empire"
+      ]
+     ]
+    },
+    {
+     "nga": "Iceland",
+     "region": "Europe",
+     "sub": "Iceland",
+     "first5": 1300,
+     "runs": [
+      [
+       1000,
+       1000,
+       4.1,
+       "Icelandic Commonwealth"
+      ],
+      [
+       1100,
+       1100,
+       4.4,
+       "Icelandic Commonwealth"
+      ],
+      [
+       1200,
+       1200,
+       4.7,
+       "Icelandic Commonwealth"
+      ],
+      [
+       1300,
+       1300,
+       5.1,
+       "Kingdom of Norway"
+      ]
+     ]
+    },
+    {
+     "nga": "Kachi Plain",
+     "region": "SouthAsia",
+     "sub": "Pakistan",
+     "first5": -2500,
+     "runs": [
+      [
+       -7500,
+       -5600,
+       3.3,
+       "Kachi Plain - Aceramic Neolithic"
+      ],
+      [
+       -5500,
+       -4100,
+       3.4,
+       "Kachi Plain - Ceramic Neolithic"
+      ],
+      [
+       -4000,
+       -3300,
+       3.7,
+       "Kachi Plain - Chalcolithic"
+      ],
+      [
+       -3200,
+       -2600,
+       3.8,
+       "Kachi Plain - Pre-Urban Period"
+      ],
+      [
+       -2500,
+       -2200,
+       5.5,
+       "Kachi Plain - Urban Period I"
+      ],
+      [
+       -2100,
+       -1900,
+       5.5,
+       "Kachi Plain - Urban Period II"
+      ],
+      [
+       -1800,
+       -1400,
+       3.6,
+       "Kachi Plain - Post-Urban Period"
+      ],
+      [
+       -1300,
+       -600,
+       3.5,
+       "Kachi Plain - Proto-Historic Period"
+      ],
+      [
+       -100,
+       -100,
+       5.9,
+       "Indo-Greek Kingdom"
+      ],
+      [
+       900,
+       1100,
+       6.1,
+       "Sind - Abbasid-Fatimid Period"
+      ],
+      [
+       1200,
+       1200,
+       6.8,
+       "Principality of Ghur"
+      ],
+      [
+       1300,
+       1300,
+       7.6,
+       "Delhi Sultanate"
+      ],
+      [
+       1400,
+       1400,
+       5.9,
+       "Sind - Samma Dynasty"
+      ],
+      [
+       1500,
+       1500,
+       6.1,
+       "Sind - Samma Dynasty"
+      ],
+      [
+       1600,
+       1600,
+       7.3,
+       "Mughal Empire"
+      ],
+      [
+       1700,
+       1700,
+       7.5,
+       "Mughal Empire"
+      ],
+      [
+       1800,
+       1800,
+       6.1,
+       "Durrani Empire"
+      ]
+     ]
+    },
+    {
+     "nga": "Kansai",
+     "region": "EastAsia",
+     "sub": "Japan",
+     "first5": 300,
+     "runs": [
+      [
+       -10000,
+       -9300,
+       2.9,
+       "Incipient Jomon"
+      ],
+      [
+       -9200,
+       -5400,
+       3.0,
+       "Initial Jomon"
+      ],
+      [
+       -5300,
+       -3600,
+       3.0,
+       "Early Jomon"
+      ],
+      [
+       -3500,
+       -2600,
+       3.2,
+       "Middle Jomon "
+      ],
+      [
+       -2500,
+       -1300,
+       3.0,
+       "Late Jomon "
+      ],
+      [
+       -1200,
+       -400,
+       2.9,
+       "Final Jomon "
+      ],
+      [
+       -300,
+       0,
+       3.8,
+       "Kansai - Yayoi Period"
+      ],
+      [
+       100,
+       100,
+       3.9,
+       "Kansai - Yayoi Period"
+      ],
+      [
+       200,
+       200,
+       4.0,
+       "Kansai - Yayoi Period"
+      ],
+      [
+       300,
+       300,
+       5.4,
+       "Kansai - Kofun Period"
+      ],
+      [
+       400,
+       400,
+       5.6,
+       "Kansai - Kofun Period"
+      ],
+      [
+       500,
+       500,
+       5.8,
+       "Kansai - Kofun Period"
+      ],
+      [
+       600,
+       600,
+       6.5,
+       "Kansai - Asuka Period"
+      ],
+      [
+       700,
+       700,
+       6.6,
+       "Kansai - Asuka Period"
+      ],
+      [
+       800,
+       1100,
+       6.9,
+       "Kansai - Heian Period"
+      ],
+      [
+       1200,
+       1300,
+       6.8,
+       "Kamakura Shogunate"
+      ],
+      [
+       1400,
+       1400,
+       6.9,
+       "Ashikaga Shogunate"
+      ],
+      [
+       1500,
+       1500,
+       6.2,
+       "Japan - Sengoku Jidai"
+      ],
+      [
+       1600,
+       1600,
+       7.0,
+       "Japan - Azuchi, Momoyama"
+      ],
+      [
+       1700,
+       1700,
+       7.6,
+       "Tokugawa Shogunate"
+      ],
+      [
+       1800,
+       1800,
+       7.7,
+       "Tokugawa Shogunate"
+      ]
+     ]
+    },
+    {
+     "nga": "Kapuasi Basin",
+     "region": "SoutheastAsia",
+     "sub": "Malaysia",
+     "first5": null,
+     "runs": [
+      [
+       1700,
+       1800,
+       2.8,
+       "Iban - Pre-Brooke"
+      ],
+      [
+       1900,
+       1900,
+       4.4,
+       "Iban - Brooke Raj and Colonial"
+      ]
+     ]
+    },
+    {
+     "nga": "Konya Plain",
+     "region": "SouthwestAsia",
+     "sub": "Turkey",
+     "first5": -2000,
+     "runs": [
+      [
+       -9600,
+       -7100,
+       2.9,
+       "Konya Plain - Early Neolithic"
+      ],
+      [
+       -7000,
+       -6700,
+       2.9,
+       "Konya Plain - Ceramic Neolithic"
+      ],
+      [
+       -6600,
+       -6100,
+       3.3,
+       "Konya Plain - Late Neolithic"
+      ],
+      [
+       -6000,
+       -5100,
+       3.5,
+       "Konya Plain - Early Chalcolithic"
+      ],
+      [
+       -5000,
+       -3100,
+       3.5,
+       "Konya Plain - Late Chalcolithic"
+      ],
+      [
+       -3000,
+       -2100,
+       4.4,
+       "Konya Plain - Early Bronze Age"
+      ],
+      [
+       -2000,
+       -1700,
+       5.3,
+       "Middle Bronze Age in Central Anatolia"
+      ],
+      [
+       -1600,
+       -1600,
+       6.1,
+       "Hatti - Old Kingdom"
+      ],
+      [
+       -1500,
+       -1400,
+       5.9,
+       "Konya Plain - Late Bronze Age II"
+      ],
+      [
+       -1300,
+       -1200,
+       6.2,
+       "Hatti - New Kingdom"
+      ],
+      [
+       -1100,
+       -1000,
+       5.0,
+       "Neo-Hittite Kingdoms"
+      ],
+      [
+       -900,
+       -900,
+       4.6,
+       "Tabal Kingdoms"
+      ],
+      [
+       -800,
+       -700,
+       5.2,
+       "Phrygian Kingdom"
+      ],
+      [
+       -600,
+       -600,
+       6.4,
+       "Kingdom of Lydia"
+      ],
+      [
+       -300,
+       -300,
+       6.6,
+       "Kingdom of Lysimachus"
+      ],
+      [
+       -100,
+       -100,
+       6.0,
+       "Late Cappadocia"
+      ],
+      [
+       300,
+       300,
+       7.8,
+       "Roman Empire - Dominate"
+      ],
+      [
+       400,
+       400,
+       7.6,
+       "East Roman Empire"
+      ],
+      [
+       500,
+       500,
+       7.7,
+       "East Roman Empire"
+      ],
+      [
+       600,
+       600,
+       7.6,
+       "East Roman Empire"
+      ],
+      [
+       700,
+       700,
+       7.3,
+       "Byzantine Empire I"
+      ],
+      [
+       800,
+       800,
+       7.4,
+       "Byzantine Empire I"
+      ],
+      [
+       900,
+       900,
+       7.4,
+       "Byzantine Empire II"
+      ],
+      [
+       1000,
+       1000,
+       7.5,
+       "Byzantine Empire II"
+      ],
+      [
+       1100,
+       1200,
+       6.8,
+       "Sultanate of Rum"
+      ],
+      [
+       1400,
+       1400,
+       6.7,
+       "Ottoman Emirate"
+      ],
+      [
+       1500,
+       1500,
+       7.3,
+       "Ottoman Empire I"
+      ],
+      [
+       1600,
+       1600,
+       7.9,
+       "Ottoman Empire II"
+      ],
+      [
+       1700,
+       1700,
+       7.9,
+       "Ottoman Empire III"
+      ],
+      [
+       1800,
+       1800,
+       7.8,
+       "Ottoman Empire III"
+      ]
+     ]
+    },
+    {
+     "nga": "Latium",
+     "region": "Europe",
+     "sub": "Italy",
+     "first5": -500,
+     "runs": [
+      [
+       -3600,
+       -1900,
+       3.1,
+       "Latium - Copper Age"
+      ],
+      [
+       -1800,
+       -1200,
+       2.3,
+       "Latium - Bronze Age"
+      ],
+      [
+       -1100,
+       -1100,
+       2.5,
+       "Latium - Bronze Age"
+      ],
+      [
+       -1000,
+       -800,
+       3.0,
+       "Latium - Iron Age"
+      ],
+      [
+       -700,
+       -700,
+       4.6,
+       "Roman Kingdom"
+      ],
+      [
+       -600,
+       -600,
+       4.7,
+       "Roman Kingdom"
+      ],
+      [
+       -500,
+       -500,
+       5.6,
+       "Roman Republic"
+      ],
+      [
+       -400,
+       -400,
+       5.7,
+       "Roman Republic"
+      ],
+      [
+       -300,
+       -300,
+       6.1,
+       "Roman Republic"
+      ],
+      [
+       -200,
+       -200,
+       6.6,
+       "Middle Roman Republic"
+      ],
+      [
+       -100,
+       -100,
+       7.1,
+       "Late Roman Republic"
+      ],
+      [
+       0,
+       200,
+       7.8,
+       "Roman Empire - Principate"
+      ],
+      [
+       400,
+       400,
+       7.7,
+       "Western Roman Empire - Late Antiquity"
+      ],
+      [
+       500,
+       500,
+       7.1,
+       "Ostrogothic Kingdom"
+      ],
+      [
+       600,
+       600,
+       6.5,
+       "Exarchate of Ravenna"
+      ],
+      [
+       700,
+       700,
+       6.6,
+       "Exarchate of Ravenna"
+      ],
+      [
+       800,
+       800,
+       6.6,
+       "Republic of St Peter I"
+      ],
+      [
+       900,
+       900,
+       6.5,
+       "Republic of St Peter I"
+      ],
+      [
+       1000,
+       1000,
+       6.5,
+       "Rome - Republic of St Peter II"
+      ],
+      [
+       1100,
+       1100,
+       6.4,
+       "Rome - Republic of St Peter II"
+      ],
+      [
+       1200,
+       1300,
+       6.5,
+       "Papal States - High Medieval Period"
+      ],
+      [
+       1400,
+       1400,
+       6.5,
+       "Papal States - Renaissance Period"
+      ],
+      [
+       1500,
+       1500,
+       6.6,
+       "Papal States - Renaissance Period"
+      ],
+      [
+       1600,
+       1600,
+       6.8,
+       "Papal States - Medieval Period I"
+      ],
+      [
+       1700,
+       1700,
+       6.8,
+       "Papal States - Medieval Period II"
+      ],
+      [
+       1800,
+       1800,
+       6.9,
+       "Papal States - Medieval Period II"
+      ]
+     ]
+    },
+    {
+     "nga": "Lena River Valley",
+     "region": "CentralEurasia",
+     "sub": "East Siberia",
+     "first5": null,
+     "runs": [
+      [
+       1400,
+       1600,
+       3.1,
+       "Sakha - Early"
+      ],
+      [
+       1700,
+       1800,
+       4.3,
+       "Sakha - Late"
+      ],
+      [
+       1900,
+       1900,
+       4.7,
+       "Sakha - Late"
+      ]
+     ]
+    },
+    {
+     "nga": "Lowland Andes",
+     "region": "SouthAmerica",
+     "sub": "Ecuador",
+     "first5": null,
+     "runs": [
+      [
+       1600,
+       1800,
+       3.0,
+       "Jivaro - Colonial"
+      ],
+      [
+       1900,
+       1900,
+       3.4,
+       "Jivaro - Ecuadorian"
+      ]
+     ]
+    },
+    {
+     "nga": "Middle Ganga",
+     "region": "SouthAsia",
+     "sub": "Uttar Pradesh",
+     "first5": -600,
+     "runs": [
+      [
+       -7000,
+       -3100,
+       3.2,
+       "Neolithic Middle Ganga"
+      ],
+      [
+       -3000,
+       -700,
+       3.4,
+       "Chalcolithic Middle Ganga"
+      ],
+      [
+       -600,
+       -400,
+       5.2,
+       "Mahajanapada era"
+      ],
+      [
+       -300,
+       -200,
+       7.3,
+       "Mauryan Empire"
+      ],
+      [
+       -100,
+       -100,
+       6.7,
+       "Sunga Empire"
+      ],
+      [
+       0,
+       0,
+       6.0,
+       "Kingdom of Ayodhya"
+      ],
+      [
+       400,
+       500,
+       7.1,
+       "Gupta Dynasty"
+      ],
+      [
+       600,
+       600,
+       5.3,
+       "Maghada"
+      ],
+      [
+       700,
+       700,
+       6.7,
+       "Kanauj"
+      ],
+      [
+       900,
+       1000,
+       6.2,
+       "Gurjar"
+      ],
+      [
+       1100,
+       1200,
+       6.2,
+       "Gahadavala"
+      ]
+     ]
+    },
+    {
+     "nga": "Middle Yellow River Valley",
+     "region": "EastAsia",
+     "sub": "Henan",
+     "first5": -1700,
+     "runs": [
+      [
+       -7000,
+       -5100,
+       3.6,
+       "Peiligang"
+      ],
+      [
+       -5000,
+       -3100,
+       3.4,
+       "Yangshao"
+      ],
+      [
+       -3000,
+       -2700,
+       4.5,
+       "Longshan"
+      ],
+      [
+       -2600,
+       -1900,
+       4.6,
+       "Longshan"
+      ],
+      [
+       -1800,
+       -1800,
+       4.8,
+       "Erlitou"
+      ],
+      [
+       -1700,
+       -1700,
+       5.0,
+       "Erlitou"
+      ],
+      [
+       -1600,
+       -1300,
+       5.3,
+       "Erligang"
+      ],
+      [
+       -1200,
+       -1100,
+       5.8,
+       "Late Shang"
+      ],
+      [
+       -1000,
+       -800,
+       6.6,
+       "Western Zhou"
+      ],
+      [
+       -700,
+       -500,
+       6.3,
+       "Jin State - Spring and Autumn Period"
+      ],
+      [
+       -400,
+       -300,
+       6.4,
+       "Wei State - Warring States Period"
+      ],
+      [
+       -200,
+       0,
+       7.6,
+       "Western Han"
+      ],
+      [
+       100,
+       100,
+       7.6,
+       "Eastern Han"
+      ],
+      [
+       200,
+       200,
+       7.4,
+       "Eastern Han"
+      ],
+      [
+       300,
+       300,
+       7.6,
+       "Western Jin"
+      ],
+      [
+       400,
+       400,
+       7.0,
+       "Northern Wei"
+      ],
+      [
+       500,
+       500,
+       7.2,
+       "Northern Wei"
+      ],
+      [
+       600,
+       600,
+       7.4,
+       "Sui Dynasty"
+      ],
+      [
+       700,
+       700,
+       7.8,
+       "Early Tang Dynasty"
+      ],
+      [
+       800,
+       800,
+       7.7,
+       "Later Tang Dynasty"
+      ],
+      [
+       900,
+       900,
+       7.6,
+       "Later Tang Dynasty"
+      ],
+      [
+       1000,
+       1100,
+       8.1,
+       "Northern Song"
+      ],
+      [
+       1200,
+       1200,
+       7.6,
+       "Later Jin"
+      ],
+      [
+       1300,
+       1300,
+       8.1,
+       "Yuan Dynasty"
+      ],
+      [
+       1400,
+       1400,
+       7.6,
+       "Ming Dynasty"
+      ],
+      [
+       1500,
+       1500,
+       7.7,
+       "Ming Dynasty"
+      ],
+      [
+       1600,
+       1600,
+       7.8,
+       "Ming Dynasty"
+      ],
+      [
+       1700,
+       1700,
+       8.2,
+       "Early Qing"
+      ],
+      [
+       1800,
+       1800,
+       8.2,
+       "Late Qing"
+      ],
+      [
+       1900,
+       1900,
+       8.3,
+       "Late Qing"
+      ]
+     ]
+    },
+    {
+     "nga": "Niger Inland Delta",
+     "region": "Africa",
+     "sub": "Mali",
+     "first5": 1000,
+     "runs": [
+      [
+       -200,
+       0,
+       2.9,
+       "Jenne-jeno I"
+      ],
+      [
+       100,
+       300,
+       3.5,
+       "Jenne-jeno II"
+      ],
+      [
+       400,
+       800,
+       4.0,
+       "Jenne-jeno III"
+      ],
+      [
+       900,
+       900,
+       4.6,
+       "Jenne-jeno IV"
+      ],
+      [
+       1000,
+       1000,
+       5.6,
+       "Ghana Empire I"
+      ],
+      [
+       1100,
+       1200,
+       6.1,
+       "Ghana Empire II"
+      ],
+      [
+       1300,
+       1400,
+       6.5,
+       "Mali Empire"
+      ],
+      [
+       1500,
+       1500,
+       6.7,
+       "Songhai Empire - Askiya Dynasty"
+      ],
+      [
+       1600,
+       1600,
+       6.8,
+       "Saadi Sultanate"
+      ],
+      [
+       1700,
+       1700,
+       4.7,
+       "Segou Kingdom"
+      ],
+      [
+       1800,
+       1800,
+       6.1,
+       "Bamana kingdom"
+      ]
+     ]
+    },
+    {
+     "nga": "North Colombia",
+     "region": "SouthAmerica",
+     "sub": "Colombia",
+     "first5": null,
+     "runs": [
+      [
+       300,
+       500,
+       3.6,
+       "Neguanje"
+      ],
+      [
+       600,
+       600,
+       3.7,
+       "Neguanje"
+      ],
+      [
+       700,
+       1000,
+       3.8,
+       "Neguanje"
+      ],
+      [
+       1100,
+       1100,
+       3.9,
+       "Tairona"
+      ],
+      [
+       1200,
+       1300,
+       4.1,
+       "Tairona"
+      ],
+      [
+       1400,
+       1400,
+       4.4,
+       "Tairona"
+      ],
+      [
+       1500,
+       1500,
+       4.5,
+       "Tairona"
+      ]
+     ]
+    },
+    {
+     "nga": "Orkhon Valley",
+     "region": "CentralEurasia",
+     "sub": "Mongolia",
+     "first5": 500,
+     "runs": [
+      [
+       -1400,
+       -500,
+       4.1,
+       "Early Xiongnu"
+      ],
+      [
+       -400,
+       -300,
+       4.2,
+       "Early Xiongnu"
+      ],
+      [
+       -200,
+       -100,
+       4.7,
+       "Xiongnu Imperial Confederation"
+      ],
+      [
+       0,
+       0,
+       4.7,
+       "Late Xiongnu"
+      ],
+      [
+       100,
+       200,
+       4.9,
+       "Xianbei Confederation"
+      ],
+      [
+       300,
+       400,
+       4.8,
+       "Rouran Khaganate"
+      ],
+      [
+       500,
+       500,
+       5.2,
+       "Rouran Khaganate"
+      ],
+      [
+       600,
+       600,
+       5.8,
+       "Eastern Turk Khaganate"
+      ],
+      [
+       700,
+       700,
+       5.4,
+       "Second Turk Khaganate"
+      ],
+      [
+       800,
+       800,
+       5.7,
+       "Uigur Khaganate"
+      ],
+      [
+       900,
+       900,
+       3.4,
+       "Shiwei"
+      ],
+      [
+       1000,
+       1100,
+       6.9,
+       "Khitan 2"
+      ],
+      [
+       1200,
+       1200,
+       4.1,
+       "Early Mongols"
+      ],
+      [
+       1300,
+       1300,
+       7.1,
+       "Mongol Empire"
+      ],
+      [
+       1400,
+       1500,
+       6.0,
+       "Late Mongols"
+      ],
+      [
+       1600,
+       1600,
+       5.7,
+       "Late Mongols"
+      ],
+      [
+       1700,
+       1700,
+       6.0,
+       "Zungharian Empire"
+      ]
+     ]
+    },
+    {
+     "nga": "Oro PNG",
+     "region": "Oceania-Australia",
+     "sub": "New Guinea",
+     "first5": 1900,
+     "runs": [
+      [
+       1800,
+       1800,
+       3.5,
+       "Orokaiva - Pre-Colonial"
+      ],
+      [
+       1900,
+       1900,
+       5.0,
+       "Orokaiva - Colonial"
+      ]
+     ]
+    },
+    {
+     "nga": "Paris Basin",
+     "region": "Europe",
+     "sub": "France",
+     "first5": -100,
+     "runs": [
+      [
+       -3200,
+       -2300,
+       3.6,
+       "Early Bronze Age Beaker Culture"
+      ],
+      [
+       -2200,
+       -1100,
+       3.6,
+       "Atlantic Complex"
+      ],
+      [
+       -1000,
+       -1000,
+       3.0,
+       "Hallstatt A-B1"
+      ],
+      [
+       -900,
+       -900,
+       3.9,
+       "Hallstatt B2-3"
+      ],
+      [
+       -800,
+       -800,
+       4.0,
+       "Hallstatt B2-3"
+      ],
+      [
+       -700,
+       -700,
+       4.1,
+       "Hallstatt C"
+      ],
+      [
+       -600,
+       -500,
+       4.4,
+       "Hallstatt D"
+      ],
+      [
+       -400,
+       -400,
+       4.4,
+       "La Tene A-B1"
+      ],
+      [
+       -300,
+       -300,
+       4.6,
+       "La Tene B2-C1"
+      ],
+      [
+       -200,
+       -200,
+       4.9,
+       "La Tene B2-C1"
+      ],
+      [
+       -100,
+       -100,
+       5.3,
+       "La Tene C2-D"
+      ],
+      [
+       500,
+       500,
+       6.3,
+       "Early Merovingian"
+      ],
+      [
+       600,
+       600,
+       6.4,
+       "Middle Merovingian"
+      ],
+      [
+       700,
+       700,
+       6.4,
+       "Proto-Carolingian"
+      ],
+      [
+       800,
+       800,
+       6.5,
+       "Carolingian Empire I"
+      ],
+      [
+       900,
+       900,
+       6.2,
+       "Carolingian Empire II"
+      ],
+      [
+       1000,
+       1100,
+       5.8,
+       "Proto-French Kingdom"
+      ],
+      [
+       1200,
+       1200,
+       6.7,
+       "French Kingdom - Late Capetian"
+      ],
+      [
+       1300,
+       1300,
+       7.0,
+       "French Kingdom - Late Capetian"
+      ],
+      [
+       1400,
+       1400,
+       7.1,
+       "French Kingdom - Early Valois"
+      ],
+      [
+       1500,
+       1500,
+       7.4,
+       "French Kingdom - Late Valois"
+      ],
+      [
+       1600,
+       1600,
+       7.5,
+       "French Kingdom - Early Bourbon"
+      ],
+      [
+       1700,
+       1700,
+       7.9,
+       "French Kingdom - Late Bourbon"
+      ]
+     ]
+    },
+    {
+     "nga": "Sogdiana",
+     "region": "CentralEurasia",
+     "sub": "Uzbekistan",
+     "first5": -200,
+     "runs": [
+      [
+       -3500,
+       -2100,
+       4.1,
+       "Sarazm"
+      ],
+      [
+       -2000,
+       -1500,
+       3.9,
+       "Andronovo"
+      ],
+      [
+       -1400,
+       -1000,
+       3.2,
+       "Koktepe I"
+      ],
+      [
+       -900,
+       -800,
+       4.5,
+       "Ancient Khwarazm"
+      ],
+      [
+       -700,
+       -600,
+       4.2,
+       "Koktepe II"
+      ],
+      [
+       -200,
+       -200,
+       6.7,
+       "Greco-Bactrian Kingdom"
+      ],
+      [
+       -100,
+       0,
+       5.6,
+       "Tocharians"
+      ],
+      [
+       100,
+       200,
+       6.9,
+       "Kushan Empire"
+      ],
+      [
+       400,
+       400,
+       6.3,
+       "Kidarite Kingdom"
+      ],
+      [
+       500,
+       500,
+       6.9,
+       "Hepthalite Empire"
+      ],
+      [
+       600,
+       600,
+       6.4,
+       "Western Turk Khaganate"
+      ],
+      [
+       700,
+       700,
+       6.0,
+       "Sogdiana - City-States Period"
+      ],
+      [
+       900,
+       900,
+       7.1,
+       "Samanid Empire"
+      ],
+      [
+       1000,
+       1000,
+       7.0,
+       "Kara-Khanids"
+      ],
+      [
+       1100,
+       1100,
+       6.8,
+       "Kara-Khanids"
+      ],
+      [
+       1200,
+       1200,
+       7.0,
+       "Kara-Khanids"
+      ],
+      [
+       1300,
+       1300,
+       6.6,
+       "Chagatai Khaganate"
+      ],
+      [
+       1400,
+       1400,
+       7.4,
+       "Timurid Empire"
+      ],
+      [
+       1500,
+       1500,
+       7.2,
+       "Timurid Empire"
+      ],
+      [
+       1600,
+       1700,
+       6.6,
+       "Khanate of Bukhara"
+      ]
+     ]
+    },
+    {
+     "nga": "Southern China Hills",
+     "region": "EastAsia",
+     "sub": "Yunnan",
+     "first5": null,
+     "runs": [
+      [
+       1800,
+       1800,
+       4.5,
+       "Hmong - Late Qing"
+      ],
+      [
+       1900,
+       1900,
+       3.9,
+       "Hmong - Early Chinese"
+      ]
+     ]
+    },
+    {
+     "nga": "Southern Mesopotamia",
+     "region": "SouthwestAsia",
+     "sub": "Mesopotamia",
+     "first5": -3500,
+     "runs": [
+      [
+       -9000,
+       -5600,
+       3.2,
+       "Southern Mesopotamia Neolithic"
+      ],
+      [
+       -5500,
+       -4300,
+       4.1,
+       "Ubaid"
+      ],
+      [
+       -4200,
+       -3600,
+       4.9,
+       "Uruk"
+      ],
+      [
+       -3500,
+       -3000,
+       5.0,
+       "Uruk"
+      ],
+      [
+       -2900,
+       -2400,
+       5.5,
+       "Early Dynastic"
+      ],
+      [
+       -2300,
+       -2200,
+       6.5,
+       "Akkadian Empire"
+      ],
+      [
+       -2100,
+       -2100,
+       6.1,
+       "Ur - Dynasty III"
+      ],
+      [
+       -2000,
+       -1900,
+       6.5,
+       "Isin-Larsa"
+      ],
+      [
+       -1800,
+       -1600,
+       6.2,
+       "Amorite Babylonia"
+      ],
+      [
+       -1500,
+       -1200,
+       6.1,
+       "Kassite Babylonia"
+      ],
+      [
+       -1100,
+       -1100,
+       5.9,
+       "Second Dynasty of Isin"
+      ],
+      [
+       -1000,
+       -1000,
+       5.7,
+       "Bazi Dynasty"
+      ],
+      [
+       -900,
+       -800,
+       5.5,
+       "Dynasty of E"
+      ],
+      [
+       -700,
+       -700,
+       6.3,
+       "Neo-Assyrian Empire"
+      ],
+      [
+       -600,
+       -600,
+       6.6,
+       "Neo-Babylonian Empire"
+      ],
+      [
+       100,
+       100,
+       7.0,
+       "Parthian Empire II"
+      ],
+      [
+       200,
+       200,
+       6.8,
+       "Parthian Empire II"
+      ],
+      [
+       700,
+       700,
+       7.3,
+       "Umayyad Caliphate"
+      ],
+      [
+       800,
+       800,
+       7.5,
+       "Abbasid Caliphate I"
+      ],
+      [
+       900,
+       900,
+       7.3,
+       "Abbasid Caliphate I"
+      ],
+      [
+       1200,
+       1200,
+       7.1,
+       "Abbasid Caliphate II"
+      ]
+     ]
+    },
+    {
+     "nga": "Susiana",
+     "region": "SouthwestAsia",
+     "sub": "Susiana",
+     "first5": -3500,
+     "runs": [
+      [
+       -7800,
+       -7300,
+       3.1,
+       "Pre-Ceramic Period"
+      ],
+      [
+       -7200,
+       -7100,
+       3.2,
+       "Formative Period"
+      ],
+      [
+       -7000,
+       -6100,
+       3.0,
+       "Susiana - Muhammad Jaffar"
+      ],
+      [
+       -6000,
+       -5800,
+       3.3,
+       "Susiana A"
+      ],
+      [
+       -5700,
+       -5200,
+       3.4,
+       "Susiana B"
+      ],
+      [
+       -5100,
+       -4800,
+       4.1,
+       "Susiana - Early Ubaid"
+      ],
+      [
+       -4700,
+       -4400,
+       4.0,
+       "Susiana - Late Ubaid"
+      ],
+      [
+       -4300,
+       -4000,
+       3.6,
+       "Susa I"
+      ],
+      [
+       -3900,
+       -3900,
+       3.4,
+       "Susa I"
+      ],
+      [
+       -3800,
+       -3700,
+       4.7,
+       "Susa II"
+      ],
+      [
+       -3600,
+       -3600,
+       4.9,
+       "Susa II"
+      ],
+      [
+       -3500,
+       -3300,
+       5.0,
+       "Susa II"
+      ],
+      [
+       -3200,
+       -3200,
+       4.9,
+       "Susa II"
+      ],
+      [
+       -3100,
+       -2700,
+       5.2,
+       "Susa III"
+      ],
+      [
+       -2600,
+       -2300,
+       5.7,
+       "Elam - Awan Dynasty I"
+      ],
+      [
+       -2000,
+       -2000,
+       5.8,
+       "Elam - Shimashki Period"
+      ],
+      [
+       -1900,
+       -1800,
+       5.9,
+       "Elam - Early Sukkalmah"
+      ],
+      [
+       -1700,
+       -1600,
+       5.6,
+       "Elam - Late Sukkalmah"
+      ],
+      [
+       -1500,
+       -1500,
+       5.6,
+       "Elam - Kidinuid Period"
+      ],
+      [
+       -1400,
+       -1400,
+       5.9,
+       "Elam - Igihalkid Period"
+      ],
+      [
+       -1300,
+       -1300,
+       5.7,
+       "Elam - Igihalkid Period"
+      ],
+      [
+       -1200,
+       -1200,
+       6.2,
+       "Elam - Shutrukid Period"
+      ],
+      [
+       -1100,
+       -1000,
+       3.6,
+       "Elam - Crisis Period"
+      ],
+      [
+       -900,
+       -800,
+       4.9,
+       "Elam I"
+      ],
+      [
+       -700,
+       -700,
+       5.7,
+       "Elam II"
+      ],
+      [
+       -600,
+       -600,
+       5.5,
+       "Elam III"
+      ],
+      [
+       -500,
+       -400,
+       7.6,
+       "Achaemenid Empire"
+      ],
+      [
+       -300,
+       -300,
+       7.1,
+       "Seleucid Empire"
+      ],
+      [
+       -200,
+       -200,
+       7.0,
+       "Seleucid Empire"
+      ],
+      [
+       -100,
+       -100,
+       7.0,
+       "Parthian Empire I"
+      ],
+      [
+       0,
+       0,
+       7.1,
+       "Parthian Empire I"
+      ],
+      [
+       100,
+       200,
+       6.3,
+       "Elymais II"
+      ],
+      [
+       300,
+       400,
+       6.9,
+       "Sassanid Empire I"
+      ],
+      [
+       500,
+       500,
+       7.2,
+       "Sasanid Empire II"
+      ],
+      [
+       600,
+       600,
+       7.4,
+       "Sasanid Empire II"
+      ],
+      [
+       1000,
+       1000,
+       6.9,
+       "Buyid Confederation"
+      ],
+      [
+       1100,
+       1100,
+       7.3,
+       "Seljuk Empire"
+      ],
+      [
+       1300,
+       1300,
+       7.2,
+       "Il-khanate"
+      ],
+      [
+       1500,
+       1500,
+       6.9,
+       "Ak Koyunlu"
+      ],
+      [
+       1600,
+       1700,
+       7.2,
+       "Safavid Empire"
+      ],
+      [
+       1800,
+       1800,
+       6.9,
+       "Qajar"
+      ],
+      [
+       1900,
+       1900,
+       7.0,
+       "Qajar"
+      ]
+     ]
+    },
+    {
+     "nga": "Upper Egypt",
+     "region": "Africa",
+     "sub": "Egypt",
+     "first5": -3100,
+     "runs": [
+      [
+       -4400,
+       -3900,
+       3.0,
+       "Badarian"
+      ],
+      [
+       -3800,
+       -3800,
+       3.2,
+       "Naqada I"
+      ],
+      [
+       -3700,
+       -3700,
+       4.0,
+       "Naqada I"
+      ],
+      [
+       -3600,
+       -3600,
+       4.2,
+       "Naqada I"
+      ],
+      [
+       -3500,
+       -3500,
+       4.4,
+       "Naqada II"
+      ],
+      [
+       -3400,
+       -3400,
+       4.5,
+       "Naqada II"
+      ],
+      [
+       -3300,
+       -3200,
+       4.6,
+       "Egypt - Dynasty 0"
+      ],
+      [
+       -3100,
+       -3000,
+       5.5,
+       "Egypt - Dynasty I"
+      ],
+      [
+       -2900,
+       -2700,
+       5.5,
+       "Egypt - Dynasty II"
+      ],
+      [
+       -2600,
+       -2400,
+       6.3,
+       "Egypt - Classic Old Kingdom"
+      ],
+      [
+       -2300,
+       -2200,
+       6.3,
+       "Egypt - Late Old Kingdom"
+      ],
+      [
+       -2100,
+       -2100,
+       5.4,
+       "Egypt - Period of the Regions"
+      ],
+      [
+       -2000,
+       -2000,
+       6.2,
+       "Egypt - Middle Kingdom"
+      ],
+      [
+       -1900,
+       -1800,
+       6.3,
+       "Egypt - Middle Kingdom"
+      ],
+      [
+       -1700,
+       -1600,
+       5.9,
+       "Egypt - Thebes-Hyksos Period"
+      ],
+      [
+       -1500,
+       -1300,
+       6.6,
+       "Egypt - New Kingdom Thutmosid Period"
+      ],
+      [
+       -1200,
+       -1100,
+       6.8,
+       "Egypt - New Kingdom Ramesside Period"
+      ],
+      [
+       -1000,
+       -1000,
+       6.4,
+       "Egypt - Thebes-Libyan Period"
+      ],
+      [
+       -900,
+       -800,
+       6.3,
+       "Egypt - Thebes-Libyan Period"
+      ],
+      [
+       -700,
+       -700,
+       6.4,
+       "Egypt - Kushite Period"
+      ],
+      [
+       -600,
+       -600,
+       6.6,
+       "Egypt - Saite Period"
+      ],
+      [
+       -400,
+       -400,
+       6.8,
+       "Egypt - Inter-Occupation Period"
+      ],
+      [
+       -300,
+       -300,
+       7.4,
+       "Ptolemaic Kingdom I"
+      ],
+      [
+       -200,
+       -100,
+       7.3,
+       "Ptolemaic Kingdom II"
+      ],
+      [
+       900,
+       900,
+       7.0,
+       "Egypt - Tulunid-Ikhshidid Period"
+      ],
+      [
+       1000,
+       1000,
+       7.4,
+       "Fatimid Caliphate"
+      ],
+      [
+       1100,
+       1100,
+       7.3,
+       "Fatimid Caliphate"
+      ],
+      [
+       1200,
+       1200,
+       7.3,
+       "Ayyubid Sultanate"
+      ],
+      [
+       1300,
+       1300,
+       7.5,
+       "Egypt - Mamluk Sultanate I"
+      ],
+      [
+       1400,
+       1400,
+       7.5,
+       "Egypt - Mamluk Sultanate II"
+      ],
+      [
+       1500,
+       1500,
+       7.4,
+       "Egypt - Mamluk Sultanate III"
+      ]
+     ]
+    },
+    {
+     "nga": "Valley of Oaxaca",
+     "region": "NorthAmerica",
+     "sub": "Oaxaca",
+     "first5": null,
+     "runs": [
+      [
+       -1400,
+       -1200,
+       2.6,
+       "Oaxaca - Tierras Largas"
+      ],
+      [
+       -1100,
+       -800,
+       2.9,
+       "Oaxaca - San Jose"
+      ],
+      [
+       -700,
+       -600,
+       3.2,
+       "Oaxaca - Rosario"
+      ],
+      [
+       -500,
+       -400,
+       3.5,
+       "Early Monte Alban I"
+      ],
+      [
+       -300,
+       -200,
+       4.2,
+       "Monte Alban Late I"
+      ],
+      [
+       -100,
+       100,
+       4.4,
+       "Monte Alban II"
+      ],
+      [
+       200,
+       400,
+       4.3,
+       "Monte Alban III"
+      ],
+      [
+       500,
+       700,
+       4.2,
+       "Monte Alban IIIB and IV"
+      ],
+      [
+       800,
+       800,
+       4.1,
+       "Monte Alban IIIB and IV"
+      ],
+      [
+       900,
+       1500,
+       4.1,
+       "Monte Alban V"
+      ]
+     ]
+    },
+    {
+     "nga": "Yemeni Coastal Plain",
+     "region": "SouthwestAsia",
+     "sub": "Yemen",
+     "first5": -800,
+     "runs": [
+      [
+       -3500,
+       -1300,
+       3.4,
+       "Yemen - Late Neolithic"
+      ],
+      [
+       -1200,
+       -900,
+       3.6,
+       "Yemen - Late Bronze Age"
+      ],
+      [
+       -800,
+       -500,
+       5.1,
+       "Sabaean Commonwealth"
+      ],
+      [
+       -400,
+       -200,
+       5.0,
+       "Qatabanian Commonwealth"
+      ],
+      [
+       -100,
+       100,
+       4.8,
+       "Kingdom of Saba and Dhu Raydan"
+      ],
+      [
+       200,
+       200,
+       6.4,
+       "Aksum I"
+      ],
+      [
+       300,
+       300,
+       6.3,
+       "Himyar I"
+      ],
+      [
+       400,
+       500,
+       6.2,
+       "Himyar II"
+      ],
+      [
+       900,
+       1000,
+       5.1,
+       "Ziyadid Dynasty"
+      ],
+      [
+       1100,
+       1100,
+       6.6,
+       "Era of the War Lords"
+      ],
+      [
+       1300,
+       1400,
+       6.7,
+       "Rasulids"
+      ],
+      [
+       1500,
+       1500,
+       6.7,
+       "Tahirids"
+      ],
+      [
+       1700,
+       1800,
+       5.8,
+       "Yemen - Qasimid Dynasty"
+      ]
+     ]
+    }
+   ]
+  },
+  "tests": [
+   {
+    "x": "Hier",
+    "x_leads": {
+     "beta": 0.178,
+     "lo": 0.017,
+     "hi": 0.358,
+     "sig": true
+    },
+    "scale_leads": {
+     "beta": 0.139,
+     "lo": -0.071,
+     "hi": 0.361,
+     "sig": false
+    },
+    "obs": 1122,
+    "areas": 25
+   },
+   {
+    "x": "Gov",
+    "x_leads": {
+     "beta": 0.053,
+     "lo": -0.055,
+     "hi": 0.184,
+     "sig": false
+    },
+    "scale_leads": {
+     "beta": 0.212,
+     "lo": 0.026,
+     "hi": 0.421,
+     "sig": true
+    },
+    "obs": 1122,
+    "areas": 25
+   },
+   {
+    "x": "Infra",
+    "x_leads": {
+     "beta": 0.093,
+     "lo": -0.025,
+     "hi": 0.245,
+     "sig": false
+    },
+    "scale_leads": {
+     "beta": 0.023,
+     "lo": -0.076,
+     "hi": 0.118,
+     "sig": false
+    },
+    "obs": 1122,
+    "areas": 25
+   },
+   {
+    "x": "Info",
+    "x_leads": {
+     "beta": 0.073,
+     "lo": -0.087,
+     "hi": 0.213,
+     "sig": false
+    },
+    "scale_leads": {
+     "beta": 0.213,
+     "lo": 0.018,
+     "hi": 0.446,
+     "sig": true
+    },
+    "obs": 1122,
+    "areas": 25
+   },
+   {
+    "x": "Money",
+    "x_leads": {
+     "beta": 0.153,
+     "lo": -0.003,
+     "hi": 0.322,
+     "sig": false
+    },
+    "scale_leads": {
+     "beta": 0.143,
+     "lo": 0.024,
+     "hi": 0.274,
+     "sig": true
+    },
+    "obs": 1122,
+    "areas": 25
+   },
+   {
+    "x": "Agri",
+    "x_leads": {
+     "beta": 0.124,
+     "lo": 0.029,
+     "hi": 0.237,
+     "sig": true
+    },
+    "scale_leads": {
+     "beta": -0.126,
+     "lo": -0.228,
+     "hi": 0.0,
+     "sig": false
+    },
+    "obs": 1086,
+    "areas": 25
+   },
+   {
+    "x": "MilTech",
+    "x_leads": {
+     "beta": 0.189,
+     "lo": 0.043,
+     "hi": 0.352,
+     "sig": true
+    },
+    "scale_leads": {
+     "beta": 0.04,
+     "lo": -0.081,
+     "hi": 0.195,
+     "sig": false
+    },
+    "obs": 1122,
+    "areas": 25
+   }
+  ],
+  "step": 300
  }
 }
