@@ -1090,6 +1090,69 @@ def then_now_html(t: dict) -> dict:
             "tn_corr": t["corr"], "tn_fwd_last": t["fwd_last"],
             "tn_high": t.get("high", {}).get("cape", ""), "tn_high_date": t.get("high", {}).get("date", ""), "tn_above30": t.get("above30", "")}
 
+TN2 = ROOT / "results" / "then_now" / "inflation.json"
+TN2_COLOURS = {"1947": "#3987e5", "1970": "#d95926", "2022": "#e6f0f8"}
+
+
+def inflation_html(t: dict) -> dict:
+    keys = ["t2_chart", "t2_waves", "t2_buckets", "t2_periods", "t2_now", "t2_median", "t2_asof", "t2_p70", "t2_p70d", "t2_p20",
+            "t2_p20d", "t2_low20", "t2_low20d", "t2_ry", "t2_gs10", "t2_rymin", "t2_rymind", "t2_ry70", "t2_from", "t2_to"]
+    if not t:
+        return {k: "" for k in keys}
+    to_x = lambda ym: int(ym[:4]) + (int(ym[5:7]) - 1) / 12
+    infl = [[round(to_x(ym), 3), v] for ym, v in t["infl"]]
+    gs = [[round(to_x(ym), 3), v] for ym, v in t["gs10"] if ym >= t["infl"][0][0]]
+    chart = svg_lines([{"name_en": "10-year yield", "name_ru": "доходность 10-летних", "colour": "#3987e5", "width": 1.5, "pts": gs},
+                       {"name_en": "inflation", "name_ru": "инфляция", "colour": "#d95926", "pts": infl}],
+                      (1872, 2028), (-15, 25), [1880, 1900, 1920, 1940, 1960, 1980, 2000, 2020], [-15, -10, -5, 0, 5, 10, 15, 20, 25],
+                      h=300, unit=("%", "%"))
+    L, R, w, h, Tp, B = 52, 70, 1000, 300, 12, 26
+    tx = lambda x: L + (x - 1872) / (2028 - 1872) * (w - L - R)
+    ty = lambda y: Tp + (25 - y) / 40 * (h - Tp - B)
+    marks = f'<line class="grid" x1="{L}" x2="{w - R}" y1="{ty(0):.1f}" y2="{ty(0):.1f}" style="stroke:#8ba3b8;stroke-opacity:.6"/>'
+    for wv in t["waves"]:
+        x, y = tx(to_x(wv["peak"])), ty(wv["v"])
+        marks += (f'<circle cx="{x:.1f}" cy="{y:.1f}" r="4" fill="{"#e6f0f8" if wv["label"] == "2022" else "#d95926"}"/>'
+                  f'<text class="val" x="{x:.1f}" y="{y - 9:.1f}" text-anchor="middle">{wv["peak"][:4]}: {wv["v"]}%</text>')
+    p = t["peak70"]
+    marks += (f'<circle cx="{tx(to_x(p["date"])):.1f}" cy="{ty(p["v"]):.1f}" r="4" fill="#d95926"/>'
+              f'<text class="val" x="{tx(to_x(p["date"])):.1f}" y="{ty(p["v"]) - 9:.1f}" text-anchor="middle">{p["date"][:4]}: {p["v"]}%</text>')
+    xn = tx(to_x(t["asof"]))
+    marks += (f'<circle cx="{xn:.1f}" cy="{ty(t["infl_now"]):.1f}" r="5" fill="#e6f0f8"/>'
+              f'<text class="val lbl-en" x="{xn + 8:.1f}" y="{ty(t["infl_now"]) + 14:.1f}">now {t["infl_now"]}%</text>'
+              f'<text class="val lbl-ru" x="{xn + 8:.1f}" y="{ty(t["infl_now"]) + 14:.1f}">сейчас {t["infl_now"]}%</text>')
+    chart = chart.replace('<line class="xhair"', marks + '<line class="xhair"', 1)
+    names = {"1947": ("1940s", "1940-е"), "1970": ("1970s", "1970-е"), "2022": ("today", "сегодня")}
+    waves = svg_lines([{"name_en": names[wv["label"]][0], "name_ru": names[wv["label"]][1], "colour": TN2_COLOURS[wv["label"]],
+                        "width": 3 if wv["label"] == "2022" else 2, "pts": wv["pts"]} for wv in t["waves"]],
+                      (-3, 12), (-5, 20), [-3, 0, 3, 6, 9, 12], [-5, 0, 5, 10, 15, 20], h=300,
+                      x_fmt=lambda v: ("0" if v == 0 else f"{v:+d}"), unit=("%", "%"), label_x=True)
+    lim = 15
+    pos = lambda v: 50 + 50 * max(-lim, min(lim, v)) / lim
+
+    def bar(v):
+        m = pos(v)
+        col = "#3987e5" if v >= 0 else "#e66767"
+        return (f'<span class="dyn-track"><i class="dyn-bar" style="left:{min(50, m):.1f}%;width:{abs(m - 50):.1f}%;background:{col}"></i></span>'
+                f'<span class="dyn-val">{v:+.1f}%</span>')
+    names_b = {"deflation": ("Prices falling", "Цены падали"), "0-3%": ("0–3%", "0–3%"), "3-6%": ("3–6%", "3–6%"), "6%+": ("6% and more", "6% и выше")}
+    rows = []
+    for b in t["buckets"]:
+        hit = b["lo"] <= t["infl_now"] < b["hi"]
+        rows.append(f'<tr class="{"home" if hit else ""}"><td>{T(*names_b[b["name"]])}{" ◀ " + T("today", "сегодня") if hit else ""}</td>'
+                    f'<td>{b["years"]}</td><td class="dyn">{bar(b["stock"])}</td><td>{b["stock_neg"]}%</td>'
+                    f'<td class="dyn">{bar(b["bond"])}</td><td>{b["bond_neg"]}%</td><td>{b["examples"]}</td></tr>')
+    per = []
+    for q in t["periods"]:
+        lab = f'{q["from"]}–{q["to"][:4]}' if q["to"][:4] != t["asof"][:4] else f'{q["from"]}–{q["to"]}'
+        per.append(f'<tr><td>{lab}</td><td>{q["years"]:.0f}</td><td>{q["cash_cpi"]:+.1f}%</td><td>{q["stock"]:+.1f}%</td><td>{q["bond"]:+.1f}%</td></tr>')
+    w70 = next(wv for wv in t["waves"] if wv["label"] == "2022")
+    return {"t2_chart": chart, "t2_waves": waves, "t2_buckets": "\n".join(rows), "t2_periods": "\n".join(per),
+            "t2_now": t["infl_now"], "t2_median": t["median"], "t2_asof": t["asof"], "t2_p70": t["peak70"]["v"], "t2_p70d": t["peak70"]["date"],
+            "t2_p20": t["peak20"]["v"], "t2_p20d": t["peak20"]["date"], "t2_low20": w70["low_v"], "t2_low20d": w70["low"],
+            "t2_ry": f'{t["ry_now"]:+.1f}', "t2_gs10": t["gs10_now"], "t2_rymin": t["ry_min20"]["v"], "t2_rymind": t["ry_min20"]["date"],
+            "t2_ry70": t["ry_min70"]["v"], "t2_from": t["years_from"], "t2_to": t["years_to"]}
+
 
 def energy_html(en_: dict) -> tuple[str, str, str]:
     if not en_:
@@ -1227,13 +1290,14 @@ def build() -> str:
     chron_svg, then_now, chron_list = chronicle_html(chron)
     soc = json.loads(SOC.read_text(encoding="utf-8")) if SOC.exists() else snap.get("societies", {})
     tn = json.loads(TN.read_text(encoding="utf-8")) if TN.exists() else snap.get("then_now", {})
+    tn2 = json.loads(TN2.read_text(encoding="utf-8")) if TN2.exists() else snap.get("then_now_inflation", {})
     enrg = energy_data() or snap.get("energy", {})
     mix_head, mix_table, energy_table = energy_html(enrg)
     trd = trade_data() or snap.get("trade", {})
     wmap = map_data() or snap.get("map", {})
     trade_table, links_table = trade_html(trd)
     SNAP.write_text(json.dumps({**{k: int(s[k]) for k in ["facts", "companies", "filings", "news", "news_tickers"]},
-                                "backtest": bt, "zones": zones, "countries": ctry, "energy": enrg, "trade": trd, "map": wmap, "industry": indu, "chain": chain, "inside": inside, "people": ppl, "dynamics": dyn, "chronicle": chron, "societies": soc, "then_now": tn}, ensure_ascii=False, indent=1), encoding="utf-8")
+                                "backtest": bt, "zones": zones, "countries": ctry, "energy": enrg, "trade": trd, "map": wmap, "industry": indu, "chain": chain, "inside": inside, "people": ppl, "dynamics": dyn, "chronicle": chron, "societies": soc, "then_now": tn, "then_now_inflation": tn2}, ensure_ascii=False, indent=1), encoding="utf-8")
     zone_table, fwd_table = zones_html(zones)
     ns = zones.get("new_summary", {"market": {"n": 0, "drawdown": 0, "return": 0}, "crypto": {"n": 0, "drawdown": 0, "return": 0}})
     tiles = [
@@ -1262,7 +1326,7 @@ def build() -> str:
         mix_head=mix_head, mix_table=mix_table, energy_table=energy_table, elast=enrg.get("last", ""),
         eprev=(enrg.get("last") or 10) - 10,
         sector_table=sector_table, sector_legend=sector_legend, makers_table=makers_table,
-        dyn_table=dynamics_html(dyn), chron_svg=chron_svg, then_now=then_now, chron_list=chron_list, chron_n=len(chron.get("events", [])), **societies_html(soc), **then_now_html(tn), corr_bars=corr_bars, people_table=people_table, ppy=ppl.get("pc_year", ""), ppn=ppl.get("n", 0),
+        dyn_table=dynamics_html(dyn), chron_svg=chron_svg, then_now=then_now, chron_list=chron_list, chron_n=len(chron.get("events", [])), **societies_html(soc), **then_now_html(tn), **inflation_html(tn2), corr_bars=corr_bars, people_table=people_table, ppy=ppl.get("pc_year", ""), ppn=ppl.get("n", 0),
         inside_table=inside_table, inside_legend=inside_legend, sy1=inside.get("year", ""), sy0=inside.get("y0", ""),
         chain_head=chain_head, chain_table=chain_table, cy1=chain.get("year", ""), cy0=chain.get("y0", ""),
         iy0=indu.get("y0", ""), iy1=indu.get("y1", ""), world_map=map_html(wmap), trade_table=trade_table, links_table=links_table, t_exp=trd.get("exporters", 0), t_links=fmt(trd.get("links_n", 0)),
@@ -1365,6 +1429,7 @@ td.px.live::after {{ content: " ●"; color: var(--pos); font-size: 10px; vertic
 .findings {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 24px; }}
 .findings > div {{ background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; }}
 .findings p {{ margin: 8px 0 0; color: #c3d4e2; font-size: 15px; }}
+.findings p.num {{ font-size: 32px; margin: 0; color: var(--accent); }}
 table.ctry td:first-child {{ white-space: nowrap; }}
 table.trade td.list {{ text-align: left; font-size: 14px; color: #c3d4e2; min-width: 220px; }}
 table.trade th:nth-child(4), table.trade th:nth-child(5) {{ text-align: left; }}
@@ -1885,6 +1950,45 @@ footer {{ padding-block: 36px; color: var(--muted); font-size: 14px; }}
     <p class="honest">[[<b>Then and now.</b> A CAPE above 30 has happened in three periods: briefly in 1929, in 1997–2002, and in {tn_above30}% of months since late 2017. The first two ended with the market falling by half or more and ten years with no return after inflation. The third is still running: in 2021 the CAPE reached 38.6, the fall was a quarter and was won back in about two years; in {tn_high_date} it reached {tn_high}, a level only 1999–2000 exceeded.
       So a high CAPE is not a timer — it can stay high for years: it passed 30 in 1997 and the market kept rising until 2000. And our own test of buying cheap and selling expensive did not beat simply holding. What history does say: from a start this expensive, the decade ahead has usually been modest, and a deep fall along the way is normal. This is context, not a forecast and not advice.||<b>Тогда и сейчас.</b> CAPE выше 30 был в три периода: коротко в 1929 году, в 1997–2002 и в {tn_above30}% месяцев с конца 2017-го. Первые два закончились падением рынка вдвое и больше и десятью годами без доходности после инфляции. Третий продолжается: в 2021 году CAPE дошёл до 38,6, падение составило четверть и отыгралось примерно за два года; в {tn_high_date} он дошёл до {tn_high} — выше было только в 1999–2000.
       Значит, высокий CAPE не таймер — он может держаться годами: в 1997 году он перешёл 30, а рынок рос до 2000-го. И наша собственная проверка «купи дёшево, продай дорого» не обыграла простое удержание. Что история говорит: с такого дорогого старта следующее десятилетие обычно было скромным, а глубокое падение по пути — нормально. Это контекст, а не прогноз и не совет.]]</p>
+  </div>
+</section>
+
+<section id="thennow2">
+  <div class="wrap">
+    <h2>[[Then &amp; Now #2 — inflation: the 1970s and the 2020s||Тогда и сейчас №2 — инфляция: 1970-е и 2020-е]]</h2>
+    <p class="intro">[[Prices in the US rose faster than at any time since the early 1980s in 2022, then slowed down — and are now rising faster again. Does today look like the 1970s, when inflation came back three times, each time higher? Data: Shiller — consumer prices and the 10-year Treasury yield, monthly since 1871, last month {t2_asof}.||В 2022 году цены в США росли быстрее, чем когда-либо с начала 1980-х, потом рост замедлился — а сейчас снова ускоряется. Похоже ли это на 1970-е, когда инфляция возвращалась трижды, каждый раз выше? Данные: Шиллер — потребительские цены и доходность 10-летних казначейских облигаций, помесячно с 1871 года, последний месяц {t2_asof}.]]</p>
+    <div class="findings">
+      <div><p class="num">{t2_now}%</p><p class="sub">[[inflation over the last 12 months — down from {t2_p20}% ({t2_p20d}), up from {t2_low20}% ({t2_low20d}); the median since 1872 is {t2_median}%||инфляция за последние 12 месяцев — было {t2_p20}% ({t2_p20d}), потом {t2_low20}% ({t2_low20d}); медиана с 1872 года — {t2_median}%]]</p></div>
+      <div><p class="num">{t2_p70}%</p><p class="sub">[[the 1970s peak ({t2_p70d}) — after two earlier waves of 6% and 12%||пик 1970-х ({t2_p70d}) — после двух более ранних волн, 6% и 12%]]</p></div>
+      <div><p class="num">{t2_ry}%</p><p class="sub">[[real 10-year yield today: {t2_gs10}% minus inflation. In {t2_rymind} it was {t2_rymin}%, in 1974 {t2_ry70}%||реальная доходность 10-летних сегодня: {t2_gs10}% минус инфляция. В {t2_rymind} она была {t2_rymin}%, в 1974 году {t2_ry70}%]]</p></div>
+    </div>
+    <h3>[[150 years of inflation and interest rates||150 лет инфляции и ставок]]</h3>
+{t2_chart}
+    <p class="updated">[[Inflation: change of consumer prices over 12 months. Where the orange line is above the blue one, lenders lost money after inflation. Shiller fills the last month or two with his own estimates until the official numbers come out.||Инфляция — рост потребительских цен за 12 месяцев. Где оранжевая линия выше синей, кредиторы теряли деньги после инфляции. Последний месяц-два Шиллер заполняет своими оценками до выхода официальных цифр.]]</p>
+    <h3>[[Three waves, aligned on the first peak||Три волны, совмещённые по первому пику]]</h3>
+    <p class="intro">[[Inflation over 12 months; 0 on the horizontal axis = the first peak of each wave: 1947, 1969 and 2022. After WWII inflation came back once (Korean War, 9.4% in 1951) and then stayed low for 15 years. In the 1970s it fell to 2.7% in 1972 — and came back at 12.3% (1974) and 14.8% (1980).||Инфляция за 12 месяцев; 0 по горизонтали — первый пик каждой волны: 1947, 1969 и 2022. После войны инфляция вернулась один раз (Корейская война, 9,4% в 1951 году), а потом 15 лет оставалась низкой. В 1970-х она упала до 2,7% в 1972 году — и вернулась: 12,3% (1974) и 14,8% (1980).]]</p>
+{t2_waves}
+    <h3>[[What inflation did to savers||Что инфляция делала со сбережениями]]</h3>
+    <div class="table-wrap">
+      <table class="ctry dyntab">
+        <thead><tr><th>[[Inflation that year||Инфляция в тот год]]</th><th>[[Years||Лет]]</th><th>[[Stocks, real, median||Акции, реально, медиана]]</th><th>[[Stocks below zero||Акции в минусе]]</th><th>[[Bonds, real, median||Облигации, реально, медиана]]</th><th>[[Bonds below zero||Облигации в минусе]]</th><th>[[For example||Например]]</th></tr></thead>
+        <tbody>
+{t2_buckets}
+        </tbody>
+      </table>
+    </div>
+    <p class="updated">[[Calendar years {t2_from}–{t2_to}. Stocks: S&amp;P 500 with dividends reinvested. Bonds: a 10-year US Treasury, rebuilt from its yield. "Real" means after inflation.||Календарные годы {t2_from}–{t2_to}. Акции — S&amp;P 500 с реинвестированием дивидендов. Облигации — 10-летняя казначейская облигация США, пересчитанная из доходности. «Реально» — после инфляции.]]</p>
+    <div class="table-wrap">
+      <table class="ctry">
+        <thead><tr><th>[[Period||Период]]</th><th>[[Years||Лет]]</th><th>[[Prices rose, a year||Цены росли, в год]]</th><th>[[Stocks, real, a year||Акции, реально, в год]]</th><th>[[Bonds, real, a year||Облигации, реально, в год]]</th></tr></thead>
+        <tbody>
+{t2_periods}
+        </tbody>
+      </table>
+    </div>
+    <p class="honest">[[<b>Then and now.</b> So far the 2020s follow the early 1970s: a first peak, a fall to 2–3% that looked like victory, and a new rise. But history knows both endings. After WWII the second bump was the last; in the 1970s each wave came back higher, until interest rates far above inflation broke it in the early 1980s. The cushion today is thin: the 10-year yield is only {t2_ry} points above inflation. In the 1970s it swung around zero and was negative in about a third of months; what ended that era was 1981–83, when it averaged about +6.
+      What 150 years say about savers: when inflation stayed below about 6%, stocks did well and bonds at least kept their value; above 6%, the median year was a loss for both, and for bonds almost always. This is context, not a forecast and not advice.||<b>Тогда и сейчас.</b> Пока 2020-е идут как начало 1970-х: первый пик, спад до 2–3%, похожий на победу, и новый рост. Но история знает оба конца. После войны второй всплеск оказался последним; в 1970-х каждая волна возвращалась выше, пока в начале 1980-х её не сломали ставки намного выше инфляции. Запас сегодня тонкий: доходность 10-летних облигаций выше инфляции всего на {t2_ry} пункта. В 1970-х она колебалась около нуля и была отрицательной примерно в трети месяцев; закончили ту эпоху 1981–83 годы, когда она была в среднем около +6.
+      Что 150 лет говорят о сбережениях: пока инфляция держалась ниже примерно 6%, акции росли, а облигации как минимум сохраняли стоимость; выше 6% медианный год был убыточным для обоих, а для облигаций — почти всегда. Это контекст, а не прогноз и не совет.]]</p>
   </div>
 </section>
 
