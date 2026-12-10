@@ -971,6 +971,126 @@ def societies_html(s: dict) -> dict:
             "falls_rate": f"{1000 / f['per_1000y']:.0f}" if f["per_1000y"] else "—", "soc_step": s["step"]}
 
 
+# --- Then & Now #1: bubbles ---------------------------------------------------------------------------------------
+TN = ROOT / "results" / "then_now" / "bubbles.json"
+TN_COLOURS = {"1929": "#3987e5", "1966": "#d95926", "2000": "#199e70", "2021": "#c98500", "now": "#e6f0f8"}
+TN_COLOURS.update({str(y): "#e6f0f8" for y in range(2023, 2100)})  # the recent high is marked like "today"
+
+
+def svg_lines(series: list[dict], xr: tuple, yr: tuple, xticks: list, yticks: list, log: bool = False,
+              w: int = 1000, h: int = 300, x_fmt=lambda v: str(v), unit: tuple = ("", ""), label_x=None) -> str:
+    """Small line chart: series = [{key, name_en, name_ru, colour, pts:[[x, y]], width}], crosshair tooltip with all values."""
+    L, R, Tp, B = 52, 70, 12, 26
+    tx = lambda x: L + (x - xr[0]) / (xr[1] - xr[0]) * (w - L - R)
+    f = (lambda v: math.log10(v)) if log else (lambda v: v)
+    ty = lambda y: Tp + (f(yr[1]) - f(max(y, yr[0]))) / (f(yr[1]) - f(yr[0])) * (h - Tp - B)
+    p = []
+    for y in yticks:
+        p.append(f'<line class="grid" x1="{L}" x2="{w - R}" y1="{ty(y):.1f}" y2="{ty(y):.1f}"/>'
+                 f'<text class="axis" x="{L - 6}" y="{ty(y) + 4:.1f}" text-anchor="end">{y:g}</text>')
+    for x in xticks:
+        p.append(f'<text class="axis" x="{tx(x):.1f}" y="{h - 8}" text-anchor="middle">{x_fmt(x)}</text>')
+    data, ends = [], []
+    for s in series:
+        d = "M" + " L".join(f"{tx(x):.1f},{ty(y):.1f}" for x, y in s["pts"])
+        p.append(f'<path class="sline" d="{d}" style="stroke:{s["colour"]};stroke-width:{s.get("width", 2)}"/>')
+        if label_x is not None:
+            x, y = s["pts"][-1]
+            ends.append([ty(y) + 4, tx(x) + 6, s])
+        data.append({"en": s["name_en"], "ru": s["name_ru"], "c": s["colour"], "p": s["pts"]})
+    ends.sort(key=lambda e: e[0])
+    for i in range(1, len(ends)):  # keep end labels at least 12px apart
+        if ends[i][1] > w - R - 40 and ends[i - 1][1] > w - R - 40:
+            ends[i][0] = max(ends[i][0], ends[i - 1][0] + 12)
+    for ly, lx, s in ends:
+        p += [f'<text class="val {c}" x="{lx:.1f}" y="{ly:.1f}" style="fill:{s["colour"]}">{html.escape(n)}</text>'
+              for c, n in (("lbl-en", s["name_en"]), ("lbl-ru", s["name_ru"]))]
+    js = json.dumps({"s": data, "L": L, "R": R, "W": w, "x0": xr[0], "x1": xr[1], "u": unit}).replace("[[", "[ [").replace("]]", "] ]")
+    return f"""
+<div class="chron-wrap tn-chart">
+  <svg viewBox="0 0 {w} {h}" role="img">{"".join(p)}<line class="xhair" x1="0" x2="0" y1="{Tp}" y2="{h - B}" visibility="hidden"/></svg>
+  <div class="map-tip" hidden></div>
+  <script>
+  (function () {{
+    var D = {js}, wrap = document.currentScript.parentNode, svg = wrap.querySelector('svg'), tip = wrap.querySelector('.map-tip'),
+        xh = svg.querySelector('.xhair');
+    function near(p, x) {{ var b = null, bd = 1e9; for (var i = 0; i < p.length; i++) {{ var d = Math.abs(p[i][0] - x); if (d < bd) {{ bd = d; b = p[i]; }} }}
+      return bd <= (D.x1 - D.x0) / 150 ? b : null; }}
+    wrap.addEventListener('mousemove', function (e) {{
+      var pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+      var q = pt.matrixTransform(svg.getScreenCTM().inverse());
+      if (q.x < D.L || q.x > D.W - D.R) {{ tip.hidden = true; xh.setAttribute('visibility', 'hidden'); return; }}
+      var x = D.x0 + (q.x - D.L) / (D.W - D.L - D.R) * (D.x1 - D.x0), ru = document.documentElement.dataset.lang === 'ru', h = '';
+      D.s.forEach(function (s) {{ var b = near(s.p, x); if (b) h += '<br><i class="sw" style="background:' + s.c + '"></i>' + (ru ? s.ru : s.en) + ': <b>' + b[1] + '</b>' + (ru ? D.u[1] : D.u[0]); }});
+      if (!h) {{ tip.hidden = true; return; }}
+      xh.setAttribute('x1', q.x); xh.setAttribute('x2', q.x); xh.setAttribute('visibility', 'visible');
+      tip.innerHTML = '<b>' + (Math.abs(x) < 50 ? (x >= 0 ? '+' : '') + x.toFixed(1) + (ru ? ' г.' : ' y') : Math.floor(x)) + '</b>' + h;
+      var r = wrap.getBoundingClientRect();
+      tip.style.left = Math.min(e.clientX - r.left + 14, r.width - 220) + 'px'; tip.style.top = (e.clientY - r.top + 14) + 'px'; tip.hidden = false;
+    }});
+    wrap.addEventListener('mouseleave', function () {{ tip.hidden = true; xh.setAttribute('visibility', 'hidden'); }});
+  }})();
+  </script>
+</div>"""
+
+
+def then_now_html(t: dict) -> dict:
+    keys = ["tn_cape", "tn_paths", "tn_buckets", "tn_peaks", "tn_now", "tn_pct", "tn_median", "tn_asof", "tn_corr", "tn_fwd_last",
+            "tn_high", "tn_high_date", "tn_above30"]
+    if not t:
+        return {k: "" for k in keys}
+    to_x = lambda ym: int(ym[:4]) + (int(ym[5:7]) - 1) / 12
+    cape = [[round(to_x(ym), 3), v] for ym, v in t["cape"]]
+    med = t["median"]
+    cape_chart = svg_lines([{"name_en": "CAPE", "name_ru": "CAPE", "colour": "#3987e5", "pts": cape},
+                            {"name_en": "median", "name_ru": "медиана", "colour": "#8ba3b8", "width": 1,
+                             "pts": [[cape[0][0], med], [cape[-1][0], med]]}],
+                           (1880, 2028), (0, 50), [1880, 1900, 1920, 1940, 1960, 1980, 2000, 2020], [0, 10, 20, 30, 40, 50],
+                           h=280)
+    # peak markers: insert labelled dots
+    L, R, w, h, Tp, B = 52, 70, 1000, 280, 12, 26
+    tx = lambda x: L + (x - 1880) / (2028 - 1880) * (w - L - R)
+    ty = lambda y: Tp + (50 - y) / 50 * (h - Tp - B)
+    marks = "".join(f'<circle cx="{tx(to_x(p["date"])):.1f}" cy="{ty(p["cape"]):.1f}" r="4" fill="{TN_COLOURS[p["label"]]}"/>'
+                    f'<text class="val" x="{tx(to_x(p["date"])):.1f}" y="{ty(p["cape"]) - 9:.1f}" text-anchor="middle">{p["label"]}: {p["cape"]}</text>'
+                    for p in t["peaks"] + ([t["high"]] if t.get("high") else []))
+    xn = tx(to_x(t["asof"]))
+    marks += (f'<circle cx="{xn:.1f}" cy="{ty(t["cape_now"]):.1f}" r="5" fill="#e6f0f8"/>'
+              f'<text class="val lbl-en" x="{xn + 8:.1f}" y="{ty(t["cape_now"]) + 4:.1f}">now {t["cape_now"]}</text>'
+              f'<text class="val lbl-ru" x="{xn + 8:.1f}" y="{ty(t["cape_now"]) + 4:.1f}">сейчас {t["cape_now"]}</text>'
+              f'<text class="val" x="{w - R + 4}" y="{ty(med) + 4:.1f}" style="fill:#8ba3b8">{med}</text>')
+    cape_chart = cape_chart.replace('<line class="xhair"', marks + '<line class="xhair"', 1)
+    series = []
+    for p in t["paths"]:
+        now = p["label"] == "now"
+        series.append({"name_en": "today" if now else f'{p["label"]} peak', "name_ru": "сегодня" if now else f'пик {p["label"]}',
+                       "colour": TN_COLOURS[p["label"]], "width": 3 if now else 2, "pts": p["pts"]})
+    paths_chart = svg_lines(series, (-5, 10), (20, 200), [-5, -2, 0, 2, 5, 8, 10], [20, 30, 50, 70, 100, 150, 200], log=True,
+                            h=320, x_fmt=lambda v: ("0" if v == 0 else f"{v:+d}"), unit=("", ""), label_x=True)
+    rows = []
+    lim = 20
+    pos = lambda v: 50 + 50 * max(-lim, min(lim, v)) / lim
+    for b in t["buckets"]:
+        hit = b["lo"] <= t["cape_now"] < b["hi"]
+        rng = f"{b['lo']}–{b['hi']}" if b["hi"] < 99 else f"{b['lo']}+"
+        lo, hi, m = pos(b["p10"]), pos(b["p90"]), pos(b["median"])
+        col = "#3987e5" if b["median"] >= 0 else "#e66767"
+        bar = (f'<span class="dyn-track"><i class="dyn-bar" style="left:{min(50, m):.1f}%;width:{abs(m - 50):.1f}%;background:{col}"></i>'
+               f'<i class="dyn-ci" style="left:{lo:.1f}%;width:{hi - lo:.1f}%"></i></span><span class="dyn-val">{b["median"]:+.1f}%</span>')
+        rows.append(f'<tr class="{"home" if hit else ""}"><td>{rng}{" ◀ " + T("today", "сегодня") if hit else ""}</td><td class="dyn">{bar}</td>'
+                    f'<td>{b["worst"]:+.1f}%</td><td>{b["best"]:+.1f}%</td><td>{b["neg"]:.0f}%</td><td>{b["episodes"]}</td></tr>')
+    peaks = []
+    for p in t["paths"][:-1]:
+        back = (T(f'{p["back_years"]:.0f} years', f'{p["back_years"]:.0f} лет') if p["back_years"] else T("more than 10 years", "больше 10 лет"))
+        ten = "—" if p.get("ten_y") is None else f'{p["ten_y"]:+.1f}%'
+        peaks.append(f'<tr><td><i class="sw" style="background:{TN_COLOURS[p["label"]]}"></i>{p["date"]}</td><td>{p["cape"]}</td>'
+                     f'<td>{p["drawdown"]}%</td><td>{p["trough"]}</td><td>{back}</td><td>{ten}</td></tr>')
+    return {"tn_cape": cape_chart, "tn_paths": paths_chart, "tn_buckets": "\n".join(rows), "tn_peaks": "\n".join(peaks),
+            "tn_now": t["cape_now"], "tn_pct": f'{t["pct_now"]:.0f}', "tn_median": med, "tn_asof": t["asof"],
+            "tn_corr": t["corr"], "tn_fwd_last": t["fwd_last"],
+            "tn_high": t.get("high", {}).get("cape", ""), "tn_high_date": t.get("high", {}).get("date", ""), "tn_above30": t.get("above30", "")}
+
+
 def energy_html(en_: dict) -> tuple[str, str, str]:
     if not en_:
         return "", "", ""
@@ -1106,13 +1226,14 @@ def build() -> str:
     chron = chronicle_data() or snap.get("chronicle", {})
     chron_svg, then_now, chron_list = chronicle_html(chron)
     soc = json.loads(SOC.read_text(encoding="utf-8")) if SOC.exists() else snap.get("societies", {})
+    tn = json.loads(TN.read_text(encoding="utf-8")) if TN.exists() else snap.get("then_now", {})
     enrg = energy_data() or snap.get("energy", {})
     mix_head, mix_table, energy_table = energy_html(enrg)
     trd = trade_data() or snap.get("trade", {})
     wmap = map_data() or snap.get("map", {})
     trade_table, links_table = trade_html(trd)
     SNAP.write_text(json.dumps({**{k: int(s[k]) for k in ["facts", "companies", "filings", "news", "news_tickers"]},
-                                "backtest": bt, "zones": zones, "countries": ctry, "energy": enrg, "trade": trd, "map": wmap, "industry": indu, "chain": chain, "inside": inside, "people": ppl, "dynamics": dyn, "chronicle": chron, "societies": soc}, ensure_ascii=False, indent=1), encoding="utf-8")
+                                "backtest": bt, "zones": zones, "countries": ctry, "energy": enrg, "trade": trd, "map": wmap, "industry": indu, "chain": chain, "inside": inside, "people": ppl, "dynamics": dyn, "chronicle": chron, "societies": soc, "then_now": tn}, ensure_ascii=False, indent=1), encoding="utf-8")
     zone_table, fwd_table = zones_html(zones)
     ns = zones.get("new_summary", {"market": {"n": 0, "drawdown": 0, "return": 0}, "crypto": {"n": 0, "drawdown": 0, "return": 0}})
     tiles = [
@@ -1141,7 +1262,7 @@ def build() -> str:
         mix_head=mix_head, mix_table=mix_table, energy_table=energy_table, elast=enrg.get("last", ""),
         eprev=(enrg.get("last") or 10) - 10,
         sector_table=sector_table, sector_legend=sector_legend, makers_table=makers_table,
-        dyn_table=dynamics_html(dyn), chron_svg=chron_svg, then_now=then_now, chron_list=chron_list, chron_n=len(chron.get("events", [])), **societies_html(soc), corr_bars=corr_bars, people_table=people_table, ppy=ppl.get("pc_year", ""), ppn=ppl.get("n", 0),
+        dyn_table=dynamics_html(dyn), chron_svg=chron_svg, then_now=then_now, chron_list=chron_list, chron_n=len(chron.get("events", [])), **societies_html(soc), **then_now_html(tn), corr_bars=corr_bars, people_table=people_table, ppy=ppl.get("pc_year", ""), ppn=ppl.get("n", 0),
         inside_table=inside_table, inside_legend=inside_legend, sy1=inside.get("year", ""), sy0=inside.get("y0", ""),
         chain_head=chain_head, chain_table=chain_table, cy1=chain.get("year", ""), cy0=chain.get("y0", ""),
         iy0=indu.get("y0", ""), iy1=indu.get("y1", ""), world_map=map_html(wmap), trade_table=trade_table, links_table=links_table, t_exp=trd.get("exporters", 0), t_links=fmt(trd.get("links_n", 0)),
@@ -1193,7 +1314,7 @@ nav.top {{ position: sticky; top: env(safe-area-inset-top, 0px); z-index: 10; ba
   backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }}
 nav.top .wrap {{ display: flex; align-items: center; gap: 18px; flex-wrap: wrap; padding-block: 10px; }}
 nav.top .brand {{ font-weight: 800; letter-spacing: .2em; color: var(--text); text-decoration: none; margin-right: auto; }}
-nav.top .links a {{ color: #c3d4e2; text-decoration: none; font-size: 14px; margin-right: 10px; }}
+nav.top .links a {{ color: #c3d4e2; text-decoration: none; font-size: 13px; margin-right: 8px; }}
 nav.top .links a:hover {{ color: var(--accent); }}
 html[data-lang="bridge"] nav.top .links .ru {{ display: none; }}
 .lang {{ display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }}
@@ -1313,6 +1434,16 @@ tr.world td {{ background: rgba(56,189,248,.08); font-weight: 700; }}
 html[data-lang="ru"] .chron .lbl-en, html:not([data-lang="ru"]) .chron .lbl-ru {{ display: none; }}
 .ramp i {{ display: inline-block; width: 16px; height: 10px; margin: 0 1px; vertical-align: -1px; }}
 .soc svg {{ min-width: 820px; }}
+.tn-chart {{ margin: 8px 0 20px; }}
+.tn-chart svg {{ min-width: 640px; }}
+.tn-chart text.axis {{ fill: var(--muted); font-size: 11px; }}
+.tn-chart .map-tip .sw {{ margin-right: 4px; }}
+.tn-chart .grid {{ stroke: var(--line); }}
+.tn-chart .sline {{ fill: none; stroke-linejoin: round; }}
+.tn-chart .xhair {{ stroke: var(--muted); pointer-events: none; }}
+.tn-chart text.val {{ fill: var(--text); font-size: 11px; }}
+.tn-chart circle {{ stroke: var(--bg); stroke-width: 2; }}
+html[data-lang="ru"] .tn-chart .lbl-en, html:not([data-lang="ru"]) .tn-chart .lbl-ru {{ display: none; }}
 .tip-ru {{ color: var(--muted); }}
 table.thennow td, table.thennow th {{ white-space: nowrap; }}
 table.chrontab td.list {{ text-align: left; }}
@@ -1368,7 +1499,7 @@ footer {{ padding-block: 36px; color: var(--muted); font-size: 14px; }}
   <div class="wrap">
     <a class="brand" href="#">HORIZONFORGE</a>
     <span class="links">
-      <a href="#markets">[[Markets||Рынки]]</a><a href="#test">[[Test||Проверка]]</a><a href="#countries">[[Countries||Страны]]</a><a href="#industry">[[Industries||Отрасли]]</a><a href="#people">[[People||Люди]]</a><a href="#dynamics">[[Dynamics||Динамика]]</a><a href="#chronicle">[[Chronicle||Летопись]]</a><a href="#energy">[[Energy||Энергия]]</a><a href="#trade">[[Trade||Торговля]]</a><a href="#data">[[Data||Данные]]</a><a href="#results">[[Results||Результаты]]</a><a href="#next">[[Roadmap||План]]</a>
+      <a href="#markets">[[Markets||Рынки]]</a><a href="#test">[[Test||Проверка]]</a><a href="#countries">[[Countries||Страны]]</a><a href="#industry">[[Industries||Отрасли]]</a><a href="#people">[[People||Люди]]</a><a href="#dynamics">[[Dynamics||Динамика]]</a><a href="#chronicle">[[Chronicle||Летопись]]</a><a href="#thennow">[[Then &amp; Now||Тогда и сейчас]]</a><a href="#energy">[[Energy||Энергия]]</a><a href="#trade">[[Trade||Торговля]]</a><a href="#results">[[Results||Результаты]]</a><a href="#next">[[Roadmap||План]]</a>
     </span>
     <span class="lang" role="group" aria-label="Language">
       <button data-set="ru">RU</button><button data-set="bridge" title="English with Russian hints">RU→EN</button><button data-set="en">EN</button>
@@ -1716,6 +1847,44 @@ footer {{ padding-block: 36px; color: var(--muted); font-size: 14px; }}
       And nothing lasts: a large state typically holds for about one and a half centuries, and in {falls_areas} of the {big_areas} areas that ever had one, the state lost half of its people at least once. Rise and fall is the rule, not the exception — the "secular cycles" that Peter Turchin's cliodynamics studies.||<b>Что строит государство.</b> Лучшее оружие и лучшие урожаи идут <i>перед</i> ростом государств — тот же ответ, что получила команда Seshat с гораздо более сложной моделью: земледелие кормит больше людей, а военное соперничество заставляет мелкие общества объединяться или быть поглощёнными. Больше уровней управления — тоже сначала. Чиновники, суды, письменность и деньги в основном приходят <i>после</i> размера: большому государству они нужны, чтобы считать и держать порядок.
       И ничто не вечно: крупное государство обычно держится около полутора веков, и в {falls_areas} из {big_areas} районов, где оно было, государство хотя бы раз теряло половину людей. Подъём и падение — правило, а не исключение; это «вековые циклы», которые изучает клиодинамика Питера Турчина.]]</p>
 
+  </div>
+</section>
+
+<section id="thennow">
+  <div class="wrap">
+    <h2>[[Then &amp; Now #1 — bubbles||Тогда и сейчас №1 — пузыри]]</h2>
+    <p class="intro">[[How expensive are US stocks today compared with 150 years of history? The yardstick is Robert Shiller's CAPE: the price of the S&amp;P 500 divided by the average real earnings of the last ten years — it smooths out booms and recessions. Data: Shiller, monthly since 1871, last month {tn_asof}.||Насколько дороги американские акции сегодня по сравнению со 150 годами истории? Мерка — CAPE Роберта Шиллера: цена S&amp;P 500, делённая на среднюю реальную прибыль за последние десять лет, — она сглаживает бумы и спады. Данные: Шиллер, помесячно с 1871 года, последний месяц {tn_asof}.]]</p>
+    <div class="findings">
+      <div><p class="num">{tn_now}</p><p class="sub">[[CAPE today — higher than in {tn_pct}% of all months since 1881 (median {tn_median})||CAPE сегодня — выше, чем в {tn_pct}% всех месяцев с 1881 года (медиана {tn_median})]]</p></div>
+      <div><p class="num">{tn_high}</p><p class="sub">[[the high of this run ({tn_high_date}); only 1999–2000 was higher — record 44.2 in December 1999, before the dot-com crash||максимум нынешнего подъёма ({tn_high_date}); выше было только в 1999–2000 — рекорд 44,2 в декабре 1999, перед крахом доткомов]]</p></div>
+      <div><p class="num">{tn_corr}</p><p class="sub">[[correlation of starting CAPE with the real return of the next 10 years: expensive starts, weaker decades||связь стартового CAPE с реальной доходностью следующих 10 лет: дорогой старт — слабее десятилетие]]</p></div>
+    </div>
+    <h3>[[150 years of CAPE||150 лет CAPE]]</h3>
+{tn_cape}
+    <h3>[[What the next 10 years brought, by starting CAPE||Что дали следующие 10 лет — по стартовому CAPE]]</h3>
+    <div class="table-wrap">
+      <table class="ctry dyntab">
+        <thead><tr><th>CAPE</th><th>[[Real return a year, median (line: 10–90% of months)||Реальная доходность в год, медиана (линия: 10–90% месяцев)]]</th><th>[[Worst||Худшая]]</th><th>[[Best||Лучшая]]</th><th>[[Below zero||Ниже нуля]]</th><th>[[Decades||Десятилетий]]</th></tr></thead>
+        <tbody>
+{tn_buckets}
+        </tbody>
+      </table>
+    </div>
+    <p class="updated">[[S&amp;P 500 with dividends reinvested, after inflation, start months 1881–{tn_fwd_last}. Start months overlap, so "Decades" shows how many separate decades the evidence comes from: above 30 it is mostly two episodes, 1929 and 1997–2001.||S&amp;P 500 с реинвестированием дивидендов, после инфляции, стартовые месяцы 1881–{tn_fwd_last}. Стартовые месяцы перекрываются, поэтому «Десятилетий» показывает, из скольких разных десятилетий данные: выше 30 — по сути два эпизода, 1929 и 1997–2001.]]</p>
+    <h3>[[After the peaks — and today||После пиков — и сегодня]]</h3>
+    <p class="intro">[[Real total-return index, 100 = the peak month (for today: 100 = {tn_asof}). Years before and after on the horizontal axis, log scale.||Реальный индекс полной доходности, 100 = месяц пика (для сегодня: 100 = {tn_asof}). По горизонтали — годы до и после, логарифмическая шкала.]]</p>
+{tn_paths}
+    <div class="table-wrap">
+      <table class="ctry">
+        <thead><tr><th>[[Peak||Пик]]</th><th>CAPE</th><th>[[Fall after (real)||Падение после (реально)]]</th><th>[[Bottom||Дно]]</th><th>[[Back to the peak||Возврат к пику]]</th><th>[[Next 10 years, a year||Следующие 10 лет, в год]]</th></tr></thead>
+        <tbody>
+{tn_peaks}
+        </tbody>
+      </table>
+    </div>
+    <p class="honest">[[<b>Then and now.</b> A CAPE above 30 has happened in three periods: briefly in 1929, in 1997–2002, and in {tn_above30}% of months since late 2017. The first two ended with the market falling by half or more and ten years with no return after inflation. The third is still running: in 2021 the CAPE reached 38.6, the fall was a quarter and was won back in about two years; in {tn_high_date} it reached {tn_high}, a level only 1999–2000 exceeded.
+      So a high CAPE is not a timer — it can stay high for years: it passed 30 in 1997 and the market kept rising until 2000. And our own test of buying cheap and selling expensive did not beat simply holding. What history does say: from a start this expensive, the decade ahead has usually been modest, and a deep fall along the way is normal. This is context, not a forecast and not advice.||<b>Тогда и сейчас.</b> CAPE выше 30 был в три периода: коротко в 1929 году, в 1997–2002 и в {tn_above30}% месяцев с конца 2017-го. Первые два закончились падением рынка вдвое и больше и десятью годами без доходности после инфляции. Третий продолжается: в 2021 году CAPE дошёл до 38,6, падение составило четверть и отыгралось примерно за два года; в {tn_high_date} он дошёл до {tn_high} — выше было только в 1999–2000.
+      Значит, высокий CAPE не таймер — он может держаться годами: в 1997 году он перешёл 30, а рынок рос до 2000-го. И наша собственная проверка «купи дёшево, продай дорого» не обыграла простое удержание. Что история говорит: с такого дорогого старта следующее десятилетие обычно было скромным, а глубокое падение по пути — нормально. Это контекст, а не прогноз и не совет.]]</p>
   </div>
 </section>
 

@@ -1,11 +1,12 @@
 """Branch "history": long-run data — the first bricks of the Chronicle.
 
-shiller - Robert Shiller's monthly US stock market data since 1871 (Yale): S&P price, dividends, earnings,
+shiller - Robert Shiller's monthly US stock market data since 1871 (shillerdata.com, formerly Yale): S&P price, dividends, earnings,
           CPI, 10-year rate, CAPE. Used for dividends in the zone test and for 150-year history.
 """
 from __future__ import annotations
 
 import io
+import re
 from pathlib import Path
 
 import pandas as pd
@@ -20,7 +21,18 @@ COLS = {0: "date_frac", 1: "price", 2: "dividend", 3: "earnings", 4: "cpi", 6: "
 @source("history.shiller", "Shiller monthly S&P data since 1871 (price, dividend, earnings, CPI, CAPE)",
         "shiller_monthly", ["date"], note="dividends/earnings lag a few months behind prices")
 def run_shiller(ctx: Context) -> pd.DataFrame:
-    raw = ctx.fetcher().get("http://www.econ.yale.edu/~shiller/data/ie_data.xls", ttl_hours=24 * 7)
+    f = ctx.fetcher()
+    raw = None
+    try:  # the current file lives on shillerdata.com behind a versioned link; the old Yale copy stopped in 2023
+        page = f.get("https://shillerdata.com/", ttl_hours=24).decode("utf-8", "ignore")
+        link = re.search(r"(?:https:)?//img1\.wsimg\.com/[^\"']*?ie_data\.xls[^\"']*", page)
+        if link:
+            url = link.group(0)
+            raw = f.get(("https:" + url) if url.startswith("//") else url, ttl_hours=24 * 7)
+    except Exception as e:
+        print(f"  ! shillerdata.com: {e}; falling back to the Yale copy")
+    if raw is None:
+        raw = f.get("http://www.econ.yale.edu/~shiller/data/ie_data.xls", ttl_hours=24 * 7)
     d = pd.read_excel(io.BytesIO(raw), sheet_name="Data", header=None, skiprows=8)
     d = d[list(COLS)].rename(columns=COLS)
     d["date_frac"] = pd.to_numeric(d["date_frac"], errors="coerce")
@@ -31,6 +43,7 @@ def run_shiller(ctx: Context) -> pd.DataFrame:
     for c in ["price", "dividend", "earnings", "cpi", "gs10", "cape"]:
         d[c] = pd.to_numeric(d[c], errors="coerce")
     d = d.drop(columns="date_frac").dropna(subset=["price"])
+    d = d[d.date <= pd.Timestamp.now()]
     print(f"  {len(d)} months, {d['date'].min():%Y-%m} .. {d['date'].max():%Y-%m}; "
           f"dividends until {d.dropna(subset=['dividend'])['date'].max():%Y-%m}")
     return d[["date", "price", "dividend", "earnings", "cpi", "gs10", "cape"]]
