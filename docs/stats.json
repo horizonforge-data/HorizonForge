@@ -4505,5 +4505,279 @@
     ]
    }
   ]
+ },
+ "people": {
+  "pc_year": 2025,
+  "corr": [
+   {
+    "key": "life_expectancy",
+    "rho": 0.87,
+    "n": 193
+   },
+   {
+    "key": "happiness",
+    "rho": 0.85,
+    "n": 161
+   },
+   {
+    "key": "schooling",
+    "rho": 0.83,
+    "n": 143
+   },
+   {
+    "key": "corruption",
+    "rho": 0.76,
+    "n": 177
+   },
+   {
+    "key": "trust",
+    "rho": 0.63,
+    "n": 108
+   },
+   {
+    "key": "democracy",
+    "rho": 0.57,
+    "n": 170
+   },
+   {
+    "key": "gini",
+    "rho": -0.32,
+    "n": 162
+   },
+   {
+    "key": "religious",
+    "rho": -0.58,
+    "n": 183
+   },
+   {
+    "key": "fertility",
+    "rho": -0.81,
+    "n": 193
+   }
+  ],
+  "rows": [
+   {
+    "iso3": "USA",
+    "pc": 90266.75,
+    "main_rel": "rel_christians",
+    "trust": 37.02,
+    "happiness": 6.82,
+    "life_expectancy": 79.3,
+    "schooling": 13.32,
+    "fertility": 1.62,
+    "religious": 70.27,
+    "corruption": 65.0,
+    "democracy": 0.73
+   },
+   {
+    "iso3": "CHN",
+    "pc": 13969.91,
+    "main_rel": "rel_religiously_unaffiliated",
+    "trust": 63.49,
+    "happiness": 6.07,
+    "life_expectancy": 77.95,
+    "schooling": 8.99,
+    "fertility": 1.0,
+    "religious": 10.38,
+    "corruption": 43.0,
+    "democracy": 0.07
+   },
+   {
+    "iso3": "DEU",
+    "pc": 61255.25,
+    "main_rel": "rel_christians",
+    "trust": 41.61,
+    "happiness": 6.88,
+    "life_expectancy": 81.38,
+    "schooling": 13.1,
+    "fertility": 1.44,
+    "religious": 63.85,
+    "corruption": 75.0,
+    "democracy": 0.83
+   },
+   {
+    "iso3": "JPN",
+    "pc": 36118.59,
+    "main_rel": "rel_religiously_unaffiliated",
+    "trust": 33.7,
+    "happiness": 6.13,
+    "life_expectancy": 84.71,
+    "schooling": 12.83,
+    "fertility": 1.21,
+    "religious": 42.54,
+    "corruption": 71.0,
+    "democracy": 0.82
+   },
+   {
+    "iso3": "GBR",
+    "pc": 57740.65,
+    "main_rel": "rel_christians",
+    "trust": 43.31,
+    "happiness": 6.69,
+    "life_expectancy": 81.3,
+    "schooling": 12.9,
+    "fertility": 1.56,
+    "religious": 59.78,
+    "corruption": 71.0,
+    "democracy": 0.77
+   },
+   {
+    "iso3": "IND",
+    "pc": 2670.3,
+    "main_rel": "rel_hindus",
+    "trust": 16.94,
+    "happiness": 4.54,
+    "life_expectancy": 72.0,
+    "schooling": 7.8,
+    "fertility": 1.98,
+    "religious": 100.0,
+    "corruption": 38.0,
+    "democracy": 0.38
+   },
+   {
+    "iso3": "FRA",
+    "pc": 49128.5,
+    "main_rel": "rel_christians",
+    "trust": 26.26,
+    "happiness": 6.59,
+    "life_expectancy": 83.33,
+    "schooling": 11.89,
+    "fertility": 1.64,
+    "religious": 57.35,
+    "corruption": 67.0,
+    "democracy": 0.86
+   },
+   {
+    "iso3": "RUS",
+    "pc": 17863.62,
+    "main_rel": "rel_christians",
+    "trust": 22.88,
+    "happiness": 5.83,
+    "life_expectancy": 73.15,
+    "schooling": 11.6,
+    "fertility": 1.45,
+    "religious": 79.8,
+    "corruption": 22.0,
+    "democracy": 0.17
+   },
+   {
+    "iso3": "ITA",
+    "pc": 43270.36,
+    "main_rel": "rel_christians",
+    "trust": 26.55,
+    "happiness": 6.57,
+    "life_expectancy": 83.72,
+    "schooling": 11.51,
+    "fertility": 1.2,
+    "religious": 86.73,
+    "corruption": 54.0,
+    "democracy": 0.74
+   },
+   {
+    "iso3": "BRA",
+    "pc": 10682.74,
+    "main_rel": "rel_christians",
+    "trust": 6.52,
+    "happiness": 6.63,
+    "life_expectancy": 75.85,
+    "schooling": 8.0,
+    "fertility": 1.62,
+    "religious": 86.53,
+    "corruption": 34.0,
+    "democracy": 0.78
+   },
+   {
+    "iso3": "CAN",
+    "pc": 55795.52,
+    "main_rel": "rel_christians",
+    "trust": 46.69,
+    "happiness": 6.74,
+    "life_expectancy": 82.63,
+    "schooling": 12.93,
+    "fertility": 1.35,
+    "religious": 65.37,
+    "corruption": 75.0,
+    "democracy": 0.84
+   },
+   {
+    "iso3": "KOR",
+    "pc": 36408.31,
+    "main_rel": "rel_religiously_unaffiliated",
+    "trust": 32.93,
+    "happiness": 6.04,
+    "life_expectancy": 84.33,
+    "schooling": 13.68,
+    "fertility": 0.72,
+    "religious": 51.74,
+    "corruption": 64.0,
+    "democracy": 0.82
+   },
+   {
+    "iso3": "MEX",
+    "pc": 13759.28,
+    "main_rel": "rel_christians",
+    "trust": 10.49,
+    "happiness": 6.97,
+    "life_expectancy": 75.07,
+    "schooling": 10.18,
+    "fertility": 1.91,
+    "religious": 89.37,
+    "corruption": 26.0,
+    "democracy": 0.47
+   },
+   {
+    "iso3": "AUS",
+    "pc": 66379.23,
+    "main_rel": "rel_christians",
+    "trust": 48.54,
+    "happiness": 6.92,
+    "life_expectancy": 83.92,
+    "schooling": 12.93,
+    "fertility": 1.64,
+    "religious": 57.66,
+    "corruption": 77.0,
+    "democracy": 0.84
+   },
+   {
+    "iso3": "ESP",
+    "pc": 38594.7,
+    "main_rel": "rel_christians",
+    "trust": 40.96,
+    "happiness": 6.54,
+    "life_expectancy": 83.67,
+    "schooling": 11.51,
+    "fertility": 1.21,
+    "religious": 73.64,
+    "corruption": 56.0,
+    "democracy": 0.82
+   },
+   {
+    "iso3": "CHE",
+    "pc": 117191.0,
+    "main_rel": "rel_christians",
+    "trust": 58.54,
+    "happiness": 7.02,
+    "life_expectancy": 83.95,
+    "schooling": 12.97,
+    "fertility": 1.43,
+    "religious": 69.23,
+    "corruption": 81.0,
+    "democracy": 0.88
+   },
+   {
+    "iso3": "UKR",
+    "pc": 6518.93,
+    "main_rel": "rel_christians",
+    "trust": 28.35,
+    "happiness": 4.66,
+    "life_expectancy": 73.42,
+    "schooling": 10.82,
+    "fertility": 0.98,
+    "religious": 84.86,
+    "corruption": 35.0,
+    "democracy": 0.39
+   }
+  ],
+  "n": 193
  }
 }

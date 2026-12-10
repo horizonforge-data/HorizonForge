@@ -1,5 +1,5 @@
 """Importing this package registers every branch. Add a new branch = add a module + import it here."""
-from . import countries, energy, fred, history, industry, markets, news_rss, sec_edgar, trade  # noqa: F401
+from . import countries, energy, fred, history, industry, markets, news_rss, people, sec_edgar, trade  # noqa: F401
 
 # Branches planned but not built yet (shown in `tree` so the map stays honest).
 PLANNED = {

@@ -568,6 +568,71 @@ def inside_html(c: dict) -> tuple[str, str]:
     return "\n".join(rows), legend
 
 
+PEOPLE = [  # indicator -> (English, Russian) as shown in the "goes with wealth" list
+    ("life_expectancy", "Life expectancy", "Продолжительность жизни"), ("happiness", "Life satisfaction", "Удовлетворённость жизнью"),
+    ("schooling", "Years of schooling", "Годы образования"), ("corruption", "Clean government (low corruption)", "Честная власть (мало коррупции)"),
+    ("trust", "Trust in other people", "Доверие к людям"), ("democracy", "Democracy", "Демократия"),
+    ("gini", "Income inequality", "Неравенство доходов"), ("religious", "Share of religious people", "Доля верующих"),
+    ("fertility", "Children per woman", "Детей на женщину")]
+RELIGIONS = {"rel_christians": ("Christian", "христиане"), "rel_muslims": ("Muslim", "мусульмане"), "rel_hindus": ("Hindu", "индуисты"),
+             "rel_buddhists": ("Buddhist", "буддисты"), "rel_jews": ("Jewish", "иудеи"),
+             "rel_religiously_unaffiliated": ("no religion", "без религии")}
+
+
+def people_data() -> dict:
+    """Latest value per country (since 2010) of each people indicator, and how each goes with income per person."""
+    p, imf, wb = rd("people_yearly"), rd("imf_weo"), rd("wb_countries")
+    if p.empty or imf.empty:
+        return {}
+    p = p[(p.year >= 2010) & p.iso3.isin(set(wb.iso3) | {"TWN"})]
+    last = p.sort_values("year").groupby(["iso3", "indicator"]).value.last().unstack()
+    last["religious"] = 100 - last["rel_religiously_unaffiliated"]
+    rel_cols = [c for c in RELIGIONS if c in last]
+    has = last[rel_cols].notna().any(axis=1)
+    last["main_rel"] = None
+    last.loc[has, "main_rel"] = last.loc[has, rel_cols].fillna(-1).idxmax(axis=1)
+    pc_year = pd.Timestamp.now().year - 1
+    pc = imf[(imf.indicator == "NGDPDPC") & (imf.year == pc_year)].set_index("iso3").value
+    d = last.join(pc.rename("pc"))
+    corr = []
+    for k, en, ru in PEOPLE:
+        x = d[[k, "pc"]].dropna()
+        corr.append({"key": k, "rho": round(float(x[k].corr(x.pc, method="spearman")), 2), "n": len(x)})
+    gdp = imf[(imf.indicator == "NGDPD") & (imf.year == pc_year + 1)].set_index("iso3").value
+    top = [i for i in gdp.sort_values(ascending=False).index if i in d.index][:15]
+    pick = top + [h for h in HOME if h not in top]
+    clean = lambda v: None if pd.isna(v) else round(float(v), 2)
+    rows = [{"iso3": i, "pc": clean(d.loc[i, "pc"]), "main_rel": d.loc[i, "main_rel"] if pd.notna(d.loc[i, "main_rel"]) else None,
+             **{k: clean(d.loc[i, k]) if k in d else None for k in
+                ["trust", "happiness", "life_expectancy", "schooling", "fertility", "religious", "corruption", "democracy"]}}
+            for i in pick]
+    return {"pc_year": pc_year, "corr": corr, "rows": rows, "n": int(d.pc.notna().sum())}
+
+
+def people_html(pd_: dict) -> tuple[str, str]:
+    if not pd_:
+        return "", ""
+    names = {k: (en, ru) for k, en, ru in PEOPLE}
+    bars = []
+    for c in sorted(pd_["corr"], key=lambda c: -c["rho"]):
+        en, ru = names[c["key"]]
+        w = abs(c["rho"]) * 50
+        side = f'left:50%;width:{w:.1f}%;background:#3987e5' if c["rho"] >= 0 else f'left:{50 - w:.1f}%;width:{w:.1f}%;background:#e66767'
+        bars.append(f'<div class="corr-row"><span class="corr-name">{T(en, ru)}</span>'
+                    f'<span class="corr-track"><i style="{side}"></i></span><span class="corr-val">{c["rho"]:+.2f}</span></div>')
+    n = lambda v, f_="", suf="": "—" if v is None else f"{v:{f_}}{suf}"
+    rows = []
+    for r in pd_["rows"]:
+        en, ru = NAMES.get(r["iso3"], (r["iso3"], r["iso3"]))
+        rel = T(*RELIGIONS[r["main_rel"]]) if r["main_rel"] else "—"
+        rows.append(f'<tr class="{"home" if r["iso3"] in HOME else ""}"><td>{T(en, ru)}</td>'
+                    f'<td>{fmt(round(r["pc"])) if r["pc"] else "—"}</td><td>{n(r["trust"], ".0f", "%")}</td><td>{n(r["happiness"], ".1f")}</td>'
+                    f'<td>{n(r["life_expectancy"], ".0f")}</td><td>{n(r["schooling"], ".1f")}</td><td>{n(r["fertility"], ".1f")}</td>'
+                    f'<td>{n(r["religious"], ".0f", "%")}</td><td class="list">{rel}</td><td>{n(r["corruption"], ".0f")}</td>'
+                    f'<td>{n(r["democracy"], ".2f")}</td></tr>')
+    return "\n".join(bars), "\n".join(rows)
+
+
 def energy_html(en_: dict) -> tuple[str, str, str]:
     if not en_:
         return "", "", ""
@@ -697,13 +762,15 @@ def build() -> str:
     chain_head, chain_table = chain_html(chain)
     inside = inside_data() or snap.get("inside", {})
     inside_table, inside_legend = inside_html(inside)
+    ppl = people_data() or snap.get("people", {})
+    corr_bars, people_table = people_html(ppl)
     enrg = energy_data() or snap.get("energy", {})
     mix_head, mix_table, energy_table = energy_html(enrg)
     trd = trade_data() or snap.get("trade", {})
     wmap = map_data() or snap.get("map", {})
     trade_table, links_table = trade_html(trd)
     SNAP.write_text(json.dumps({**{k: int(s[k]) for k in ["facts", "companies", "filings", "news", "news_tickers"]},
-                                "backtest": bt, "zones": zones, "countries": ctry, "energy": enrg, "trade": trd, "map": wmap, "industry": indu, "chain": chain, "inside": inside}, ensure_ascii=False, indent=1), encoding="utf-8")
+                                "backtest": bt, "zones": zones, "countries": ctry, "energy": enrg, "trade": trd, "map": wmap, "industry": indu, "chain": chain, "inside": inside, "people": ppl}, ensure_ascii=False, indent=1), encoding="utf-8")
     zone_table, fwd_table = zones_html(zones)
     ns = zones.get("new_summary", {"market": {"n": 0, "drawdown": 0, "return": 0}, "crypto": {"n": 0, "drawdown": 0, "return": 0}})
     tiles = [
@@ -732,6 +799,7 @@ def build() -> str:
         mix_head=mix_head, mix_table=mix_table, energy_table=energy_table, elast=enrg.get("last", ""),
         eprev=(enrg.get("last") or 10) - 10,
         sector_table=sector_table, sector_legend=sector_legend, makers_table=makers_table,
+        corr_bars=corr_bars, people_table=people_table, ppy=ppl.get("pc_year", ""), ppn=ppl.get("n", 0),
         inside_table=inside_table, inside_legend=inside_legend, sy1=inside.get("year", ""), sy0=inside.get("y0", ""),
         chain_head=chain_head, chain_table=chain_table, cy1=chain.get("year", ""), cy0=chain.get("y0", ""),
         iy0=indu.get("y0", ""), iy1=indu.get("y1", ""), world_map=map_html(wmap), trade_table=trade_table, links_table=links_table, t_exp=trd.get("exporters", 0), t_links=fmt(trd.get("links_n", 0)),
@@ -857,6 +925,13 @@ html[data-lang="bridge"] .map-legend .t > .ru {{ display: inline; margin-left: 4
 .sector-legend {{ margin: 0 0 10px; }}
 td.secbar {{ width: 55%; min-width: 260px; }}
 .stack {{ display: flex; gap: 2px; height: 22px; }}
+.corr {{ display: grid; gap: 8px; margin: 6px 0 18px; max-width: 760px; }}
+.corr-row {{ display: grid; grid-template-columns: minmax(150px, 260px) 1fr 52px; align-items: center; gap: 12px; font-size: 14px; }}
+.corr-track {{ position: relative; height: 16px; border-radius: 4px; background: linear-gradient(90deg, transparent calc(50% - 1px), var(--line) calc(50% - 1px), var(--line) calc(50% + 1px), transparent calc(50% + 1px)); }}
+.corr-track i {{ position: absolute; top: 2px; bottom: 2px; border-radius: 4px; }}
+.corr-val {{ text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }}
+html[data-lang="bridge"] .corr-name .t > .ru {{ font-size: .78em; }}
+table.people td.list {{ text-align: left; color: #c3d4e2; white-space: nowrap; }}
 table.chain td.hm {{ color: #fff; font-size: 13px; border-left: 2px solid var(--bg); }}
 table.chain td.hm.self {{ color: var(--muted); background: transparent; }}
 .stack .seg {{ display: flex; align-items: center; justify-content: center; font-size: 12px; color: #fff; border-radius: 4px; }}
@@ -920,7 +995,7 @@ footer {{ padding-block: 36px; color: var(--muted); font-size: 14px; }}
   <div class="wrap">
     <a class="brand" href="#">HORIZONFORGE</a>
     <span class="links">
-      <a href="#markets">[[Markets||Рынки]]</a><a href="#test">[[Test||Проверка]]</a><a href="#countries">[[Countries||Страны]]</a><a href="#industry">[[Industries||Отрасли]]</a><a href="#energy">[[Energy||Энергия]]</a><a href="#trade">[[Trade||Торговля]]</a><a href="#data">[[Data||Данные]]</a><a href="#results">[[Results||Результаты]]</a><a href="#next">[[Roadmap||План]]</a>
+      <a href="#markets">[[Markets||Рынки]]</a><a href="#test">[[Test||Проверка]]</a><a href="#countries">[[Countries||Страны]]</a><a href="#industry">[[Industries||Отрасли]]</a><a href="#people">[[People||Люди]]</a><a href="#energy">[[Energy||Энергия]]</a><a href="#trade">[[Trade||Торговля]]</a><a href="#data">[[Data||Данные]]</a><a href="#results">[[Results||Результаты]]</a><a href="#next">[[Roadmap||План]]</a>
     </span>
     <span class="lang" role="group" aria-label="Language">
       <button data-set="ru">RU</button><button data-set="bridge" title="English with Russian hints">RU→EN</button><button data-set="en">EN</button>
@@ -1146,6 +1221,38 @@ footer {{ padding-block: 36px; color: var(--muted); font-size: 14px; }}
     <p class="updated">[[Source: OECD Trade in Value Added (TiVA), 2026 edition. Cells: % of the exporter's gross exports whose value was created in that country. Darker = bigger.||Источник: OECD Trade in Value Added (TiVA), выпуск 2026 года. Клетки: % экспорта страны, стоимость которого создана в этой стране. Темнее — больше.]]</p>
     <p class="honest">[[<b>The chains:</b> the US and China make almost everything inside their exports themselves (94% and 83%). The most entangled are the hubs — in Singapore and Ireland only about half of the export value is made at home; in Ireland 14% is American (US pharma and tech firms ship from there). Mexico and Canada carry about 10% American value — North America works as one factory. Korea leans on China (7%). Since 2015 most of Europe and Asia make a slightly smaller part at home — the chains got longer. Switzerland went from 79% to 74%; its biggest supplier is Germany.||<b>Цепочки:</b> США и Китай почти всё внутри своего экспорта делают сами (94% и 83%). Сильнее всех переплетены хабы — в Сингапуре и Ирландии дома создана лишь половина стоимости экспорта; в Ирландии 14% — американские (оттуда отгружают американские фарма- и IT-компании). В экспорте Мексики и Канады около 10% американской стоимости — Северная Америка работает как один завод. Корея опирается на Китай (7%). С 2015 года большая часть Европы и Азии делает дома чуть меньше — цепочки стали длиннее. Швейцария: с 79% до 74%, главный поставщик — Германия.]]</p>
     <p class="honest">[[<b>The great move of the factories:</b> in 2005 the US made a fifth of the world's goods and China a tenth; by 2021 China made almost a third — twice as much as the US — while Japan's share halved. Rich countries drift to services: factories are only about a tenth of GDP in the US, UK, France and Canada. The exceptions hold on — Korea, Germany, Japan and Switzerland (medicines, machines, watches) still make goods worth about a fifth of GDP or more. In Ukraine the share of factories fell from 18% to 8% — the war and the loss of the industrial east.||<b>Великое переселение заводов:</b> в 2005 году США делали пятую часть товаров мира, Китай — десятую; к 2021 году Китай делает почти треть — вдвое больше США, а доля Японии упала вдвое. Богатые страны уходят в услуги: в США, Великобритании, Франции и Канаде заводы дают лишь около десятой части ВВП. Исключения держатся — Корея, Германия, Япония и Швейцария (лекарства, станки, часы) по-прежнему делают товаров на пятую часть ВВП и больше. На Украине доля заводов упала с 18% до 8% — война и потеря промышленного востока.]]</p>
+  </div>
+</section>
+
+<section id="people">
+  <div class="wrap">
+    <h2>[[People — the layer under the economy||Люди — слой под экономикой]]</h2>
+    <p class="intro">[[Money is a trace of what people need, fear, trust and believe. Here are whole countries side by side: how long people live, how satisfied they are, how much they trust each other, how they believe and how they are governed.
+      Data: World Values Survey, Gallup, UN, V-Dem, Transparency International, Pew Research Center (via Our World in Data).||Деньги — след того, что люди хотят, чего боятся, кому доверяют и во что верят. Здесь целые страны рядом: сколько живут люди, насколько довольны жизнью, насколько доверяют друг другу, во что верят и как ими управляют.
+      Данные: World Values Survey, Gallup, ООН, V-Dem, Transparency International, Pew Research Center (через Our World in Data).]]</p>
+
+    <h3>[[What goes together with wealth||Что идёт рядом с богатством]]</h3>
+    <p class="intro">[[Rank correlation with income per person ({ppy}) across up to {ppn} countries: +1 = the richer the country, the higher; −1 = the richer, the lower; 0 = no link.||Ранговая корреляция с доходом на человека ({ppy}) по {ppn} странам: +1 — чем богаче страна, тем выше; −1 — чем богаче, тем ниже; 0 — связи нет.]]</p>
+    <div class="corr">
+{corr_bars}
+    </div>
+    <p class="honest">[[<b>Read it carefully.</b> These are links between countries, not causes, and not statements about any person. Richer countries live longer, learn longer and have cleaner government — but money, health, schools and institutions grow together over generations, each feeding the others.
+      Faith is the most common in poorer and faster-growing countries (with growth the link turns positive, +0.24); the data cannot say which way any influence runs. Trust from surveys can also mean different things in different political systems.||<b>Читать внимательно.</b> Это связи между странами, а не причины и не утверждения о каком-либо человеке. Богатые страны дольше живут, дольше учатся и имеют более честную власть — но деньги, здоровье, школы и институты растут вместе поколениями, питая друг друга.
+      Вера чаще всего в более бедных и быстрее растущих странах (с ростом связь становится положительной, +0,24); куда направлено влияние, данные сказать не могут. Доверие из опросов может значить разное в разных политических системах.]]</p>
+
+    <h3>[[The 15 largest economies — plus Switzerland and Ukraine||15 крупнейших экономик — и Швейцария с Украиной]]</h3>
+    <div class="table-wrap">
+      <table class="ctry people">
+        <thead><tr><th>[[Country||Страна]]</th><th>[[Income per person, $||Доход на человека, $]]</th><th>[[Trust*||Доверие*]]</th>
+          <th>[[Life satisfaction (0–10)||Довольство жизнью (0–10)]]</th><th>[[Life expectancy||Жизнь, лет]]</th><th>[[School years||Лет учёбы]]</th>
+          <th>[[Children per woman||Детей на женщину]]</th><th>[[Religious||Верующих]]</th><th>[[Largest group||Крупнейшая группа]]</th>
+          <th>[[Clean govt (0–100)||Честность власти (0–100)]]</th><th>[[Democracy (0–1)||Демократия (0–1)]]</th></tr></thead>
+        <tbody>
+{people_table}
+        </tbody>
+      </table>
+    </div>
+    <p class="updated">[[Latest year since 2010 for each figure. * Share who say "most people can be trusted" (World Values Survey). Religion: self-identification, Pew Research Center 2020. Children per woman below 2.1 means each generation is smaller than the last.||Последний год с 2010 по каждому показателю. * Доля тех, кто говорит «большинству людей можно доверять» (World Values Survey). Религия: самоопределение, Pew Research Center 2020. Меньше 2,1 детей на женщину — каждое поколение меньше предыдущего.]]</p>
   </div>
 </section>
 
