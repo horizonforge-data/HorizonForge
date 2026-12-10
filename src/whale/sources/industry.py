@@ -52,3 +52,22 @@ def run_tiva(ctx: Context) -> pd.DataFrame:
     if len(out):
         print(f"  {out.exporter.nunique()} exporters x {out.source.nunique()} sources, years {out.year.min()}-{out.year.max()}")
     return out
+
+
+# industries whose value ends up inside exports: non-overlapping detail (sums to ~100%) + group totals for checks
+ACTS = ["A", "B05_06", "B07_08", "B09", "C10T12", "C13T15", "C16T18", "C19", "C20_21", "C22", "C23", "C24_25",
+        "C26_27", "C28", "C29_30", "C30", "C31T33", "D_E", "F", "G", "H", "I", "J", "K", "L", "M_N", "OTQ", "R_S", "T",
+        "C", "GTT", "_T"]
+
+
+@source("industry.activities", "which industries (home and abroad) created the value inside each country's exports, US$",
+        "tiva_activity", ["exporter", "activity", "year"], note="one request to OECD for all countries")
+def run_activities(ctx: Context) -> pd.DataFrame:
+    f = ctx.fetcher()
+    countries = set(ctx.lake.read("wb_countries").get("iso3", pd.Series(dtype=str))) | {"TWN"}
+    d = _csv(f, f".W.{'+'.join(ACTS)}.._T..A")
+    d = d[d.EXPORTING_AREA.isin(countries)].dropna(subset=["OBS_VALUE"])
+    out = pd.DataFrame({"exporter": d.EXPORTING_AREA, "activity": d.VALUE_ADDED_SOURCE_ACTIVITY,
+                        "year": d.TIME_PERIOD.astype(int), "value_usd": d.OBS_VALUE * 10.0 ** d.UNIT_MULT})
+    print(f"  {out.exporter.nunique()} exporters x {out.activity.nunique()} industries, years {out.year.min()}-{out.year.max()}")
+    return out

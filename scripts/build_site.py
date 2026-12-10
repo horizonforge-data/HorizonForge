@@ -511,6 +511,63 @@ def chain_html(c: dict) -> tuple[str, str]:
     return head, "\n".join(rows)
 
 
+ACT_NAMES = {  # TiVA industry -> (English, Russian)
+    "A": ("farming", "сельское хоз."), "B05_06": ("oil & gas", "нефть и газ"), "B07_08": ("ores & stone", "руды и камень"),
+    "B09": ("mining services", "услуги добычи"), "C10T12": ("food", "еда"), "C13T15": ("textiles", "текстиль"),
+    "C16T18": ("wood & paper", "дерево и бумага"), "C19": ("refineries", "нефтепереработка"),
+    "C20_21": ("chemicals & pharma", "химия и фарма"), "C22": ("plastics", "пластик"), "C23": ("glass & cement", "стекло и цемент"),
+    "C24_25": ("metals", "металлы"), "C26_27": ("electronics", "электроника"), "C28": ("machinery", "станки и машины"),
+    "C29_30": ("vehicles", "транспорт"), "C31T33": ("other goods", "прочие товары"), "D_E": ("power & water", "энергия и вода"),
+    "F": ("construction", "стройка"), "G": ("trade", "торговля"), "H": ("transport", "перевозки"), "I": ("hotels & food", "гостиницы"),
+    "J": ("IT & telecom", "IT и связь"), "K": ("finance", "финансы"), "L": ("real estate", "недвижимость"),
+    "M_N": ("engineering & business", "инженерия и бизнес-услуги"), "OTQ": ("state, health, education", "гос., медицина, образование"),
+    "R_S": ("other services", "прочие услуги"), "T": ("households", "домохозяйства")}
+INSIDE = [("raw", ["A", "B05_06", "B07_08", "B09"], "Raw materials", "Сырьё", "#199e70"),
+          ("fac", ["C"], "Factories", "Заводы", "#d95926"),
+          ("enc", ["D_E", "F"], "Energy & construction", "Энергия и стройка", "#9085e9"),
+          ("srv", ["GTT"], "Services", "Услуги", "#3987e5")]
+
+
+def inside_data() -> dict:
+    """Which industries (anywhere in the chain) created the value inside each country's exports (OECD TiVA)."""
+    ta = rd("tiva_activity")
+    if ta.empty:
+        return {}
+    year, y0 = int(ta.year.max()), START_TIVA
+    piv = ta.pivot_table(index=["year", "exporter"], columns="activity", values="value_usd")
+    now, old = piv.loc[year], piv.loc[y0]
+    sh = now.div(now["_T"], axis=0) * 100
+    sh0 = old.div(old["_T"], axis=0) * 100
+    pick = list(now["_T"].sort_values(ascending=False).index[:14])
+    pick += [e for e in list(HOME) + ["RUS", "SAU"] if e in now.index and e not in pick]
+    rows = []
+    for e in pick:
+        r = sh.loc[e]
+        top = r[[a for a in ACT_NAMES if a in r.index]].sort_values(ascending=False).head(3)
+        rows.append({"iso3": e, **{k: round(float(r[cols].sum()), 1) for k, cols, *_ in INSIDE},
+                     "srv0": round(float(sh0.loc[e, "GTT"]), 1) if e in sh0.index else None,
+                     "top": [[a, round(float(v), 1)] for a, v in top.items()]})
+    return {"year": year, "y0": y0, "rows": rows}
+
+
+def inside_html(c: dict) -> tuple[str, str]:
+    if not c:
+        return "", ""
+    rows = []
+    for r in c["rows"]:
+        en, ru = NAMES.get(r["iso3"], (r["iso3"], r["iso3"]))
+        segs = "".join(f'<span class="seg" style="width:{r[k]}%;background:{col}" title="{e}: {r[k]}%">'
+                       f'{f"{r[k]:.0f}" if r[k] >= 7 else ""}</span>' for k, _, e, _r, col in INSIDE)
+        top = ", ".join(f"{T(*ACT_NAMES[a])} {v:.0f}%" for a, v in r["top"])
+        d = None if r["srv0"] is None else round(r["srv"] - r["srv0"])
+        rows.append(f'<tr class="{"home" if r["iso3"] in HOME else ""}"><td>{T(en, ru)}</td>'
+                    f'<td class="secbar"><div class="stack">{segs}</div></td>'
+                    f'<td class="{"pos" if d and d > 0 else "neg" if d and d < 0 else ""}">{"—" if d is None else "0" if d == 0 else f"{d:+d}"}</td>'
+                    f'<td class="list">{top}</td></tr>')
+    legend = "".join(f'<span><i style="background:{col}"></i>{T(e, r_)}</span>' for _, _, e, r_, col in INSIDE)
+    return "\n".join(rows), legend
+
+
 def energy_html(en_: dict) -> tuple[str, str, str]:
     if not en_:
         return "", "", ""
@@ -638,13 +695,15 @@ def build() -> str:
     sector_table, sector_legend, makers_table = industry_html(indu)
     chain = chain_data() or snap.get("chain", {})
     chain_head, chain_table = chain_html(chain)
+    inside = inside_data() or snap.get("inside", {})
+    inside_table, inside_legend = inside_html(inside)
     enrg = energy_data() or snap.get("energy", {})
     mix_head, mix_table, energy_table = energy_html(enrg)
     trd = trade_data() or snap.get("trade", {})
     wmap = map_data() or snap.get("map", {})
     trade_table, links_table = trade_html(trd)
     SNAP.write_text(json.dumps({**{k: int(s[k]) for k in ["facts", "companies", "filings", "news", "news_tickers"]},
-                                "backtest": bt, "zones": zones, "countries": ctry, "energy": enrg, "trade": trd, "map": wmap, "industry": indu, "chain": chain}, ensure_ascii=False, indent=1), encoding="utf-8")
+                                "backtest": bt, "zones": zones, "countries": ctry, "energy": enrg, "trade": trd, "map": wmap, "industry": indu, "chain": chain, "inside": inside}, ensure_ascii=False, indent=1), encoding="utf-8")
     zone_table, fwd_table = zones_html(zones)
     ns = zones.get("new_summary", {"market": {"n": 0, "drawdown": 0, "return": 0}, "crypto": {"n": 0, "drawdown": 0, "return": 0}})
     tiles = [
@@ -673,6 +732,7 @@ def build() -> str:
         mix_head=mix_head, mix_table=mix_table, energy_table=energy_table, elast=enrg.get("last", ""),
         eprev=(enrg.get("last") or 10) - 10,
         sector_table=sector_table, sector_legend=sector_legend, makers_table=makers_table,
+        inside_table=inside_table, inside_legend=inside_legend, sy1=inside.get("year", ""), sy0=inside.get("y0", ""),
         chain_head=chain_head, chain_table=chain_table, cy1=chain.get("year", ""), cy0=chain.get("y0", ""),
         iy0=indu.get("y0", ""), iy1=indu.get("y1", ""), world_map=map_html(wmap), trade_table=trade_table, links_table=links_table, t_exp=trd.get("exporters", 0), t_links=fmt(trd.get("links_n", 0)),
         zone_table=zone_table, fwd_table=fwd_table, ctry_table=ctry_table, shift_table=shift_table,
@@ -804,6 +864,8 @@ td.mkbar {{ width: 50%; min-width: 220px; position: relative; }}
 td.mkbar .b1 {{ height: 14px; background: #d95926; border-radius: 0 4px 4px 0; }}
 td.mkbar .b0 {{ position: absolute; top: 50%; height: 0; margin-top: 10px; border-top: 2px solid var(--muted); }}
 table.sectors td:nth-child(2), table.makers td:nth-child(2) {{ text-align: left; }}
+table.inside td.list {{ text-align: left; font-size: 14px; color: #c3d4e2; min-width: 240px; }}
+html[data-lang="bridge"] table.inside td.list .t > .ru {{ display: inline; margin-left: 4px; }}
 .rank {{ display: inline-block; width: 26px; color: var(--muted); font-size: 13px; }}
 tr.home td {{ background: rgba(245,177,76,.08); }}
 tr.world td {{ background: rgba(56,189,248,.08); font-weight: 700; }}
@@ -1051,6 +1113,23 @@ footer {{ padding-block: 36px; color: var(--muted); font-size: 14px; }}
       </table>
     </div>
     <p class="updated">[[Value added by manufacturing in current US dollars. {iy1} is the latest year for which all big makers have reported (US data end there).||Добавленная стоимость обрабатывающей промышленности в текущих долларах. {iy1} — последний год, за который отчитались все крупные производители (данные США заканчиваются на нём).]]</p>
+    <h3>[[What is really inside the exports — by industry||Что на самом деле внутри экспорта — по отраслям]]</h3>
+    <p class="intro">[[A car is "a good", but part of its price is the engineers who designed it, the bank that financed it, the trucks and the shop.
+      Counting every step of the chain, at home and abroad, this is which industries created the value of each country's exports ({sy1}).||Машина — «товар», но часть её цены — это инженеры, которые её спроектировали, банк, который дал кредит, грузовики и магазин.
+      Если считать каждый шаг цепочки, дома и за границей, — вот какие отрасли создали стоимость экспорта каждой страны ({sy1}).]]</p>
+    <div class="map-legend sector-legend">{inside_legend}</div>
+    <div class="table-wrap">
+      <table class="ctry sectors inside">
+        <thead><tr><th>[[Exporter||Экспортёр]]</th><th>[[Raw · factories · energy & construction · services, %||Сырьё · заводы · энергия и стройка · услуги, %]]</th>
+          <th>[[Services vs {sy0}, pp||Услуги к {sy0}, п.п.]]</th><th>[[Biggest industries inside||Главные отрасли внутри]]</th></tr></thead>
+        <tbody>
+{inside_table}
+        </tbody>
+      </table>
+    </div>
+
+    <p class="honest">[[<b>Services hide inside goods:</b> even in Germany, the land of cars and machines, 59% of the export value comes from services — engineering, trade, transport — up from 52% in 2015. The factory countries are China, Korea, Japan and Mexico: 40–45% of the value from plants, electronics first in Korea. Russia and Saudi Arabia sell raw materials — oil and gas alone give 28% and 66% of their export value. Ukraine: farming (13%) and, right behind it, IT (12%).||<b>Услуги прячутся внутри товаров:</b> даже в Германии, стране машин и станков, 59% стоимости экспорта создают услуги — инженеры, торговля, перевозки; в 2015 году было 52%. Страны-заводы — Китай, Корея, Япония и Мексика: 40–45% стоимости дают заводы, в Корее первая отрасль — электроника. Россия и Саудовская Аравия продают сырьё — одни нефть и газ дают 28% и 66% стоимости их экспорта. Украина: сельское хозяйство (13%) и сразу за ним IT (12%).]]</p>
+
     <h3>[[Whose work is inside the exports||Чей труд внутри экспорта]]</h3>
     <p class="intro">[[A German car contains Chinese electronics, Russian gas burnt in the steel mill and American software. OECD input–output tables follow every part back to where its value was created.
       Each row: how much of the country's exports was made at home, and how many % came from each big supplier ({cy1}).||В немецкой машине — китайская электроника, российский газ, сожжённый на сталелитейном заводе, и американский софт. Таблицы «затраты — выпуск» OECD прослеживают каждую деталь до места, где создана её стоимость.
