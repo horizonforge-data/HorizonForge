@@ -1060,6 +1060,47 @@ def wikidata_html(w: dict) -> dict:
             "wd_life_n": l["n"], "wd_old": w["life_pre1500"]["median"]}
 
 
+# --- Chronicle: repeats and cycles --------------------------------------------------------------------------------
+CYC = ROOT / "results" / "cycles" / "summary.json"
+CYC_NAMES = {"seshat": ("States' population, 21 areas (Seshat)", "Население государств, 21 район (Seshat)", "Turchin's secular cycles, 200–300 y", "вековые циклы Турчина, 200–300 лет"),
+             "war": ("Wars started per year, 1700–2019 (Wikidata)", "Начало войн по годам, 1700–2019 (Wikidata)", "", ""),
+             "state_ended": ("States ending per year, 1700–2019 (Wikidata)", "Исчезновение государств по годам, 1700–2019 (Wikidata)", "", ""),
+             "stocks": ("US stocks after inflation, 1871–2025 (Shiller)", "Акции США после инфляции, 1871–2025 (Шиллер)", "Kondratiev long waves, ~50 y", "длинные волны Кондратьева, ~50 лет"),
+             "cape": ("US stock valuation CAPE, 1881–2025 (Shiller)", "Оценка акций США CAPE, 1881–2025 (Шиллер)", "", "")}
+
+
+def cycles_html(c: dict) -> dict:
+    keys = ["cy_charts", "cy_table", "cy_pass", "cy_n", "cy_cv", "cy_gaps", "cy_gap_med", "cy_gap_min", "cy_gap_max",
+            "cy_pow3", "cy_pow2", "cy_reps"]
+    if not c:
+        return {k: "" for k in keys}
+    charts, rows = [], []
+    for x in c["series"]:
+        en, ru, hen, hru = CYC_NAMES[x["key"]]
+        pts = x["pts"]
+        ymax = max(4, math.ceil(max(max(r for _, r, _ in pts), max(q for _, _, q in pts))))
+        xr = (pts[0][0], pts[-1][0])
+        span = xr[1] - xr[0]
+        stepx = 200 if span > 500 else (20 if span > 60 else 10)
+        xt = list(range(int(math.ceil(xr[0] / stepx) * stepx), int(xr[1]) + 1, stepx))
+        ch = svg_lines([{"name_en": "chance, 95%", "name_ru": "случайность, 95%", "colour": "#8ba3b8", "width": 1,
+                         "pts": [[g, q] for g, _, q in pts]},
+                        {"name_en": "strength", "name_ru": "сила", "colour": "#3987e5", "pts": [[g, r] for g, r, _ in pts]}],
+                       xr, (0, ymax), xt, list(range(0, ymax + 1)), w=520, h=220, unit=("×", "×"))
+        ch = ch.replace("Math.floor(x)", "(Math.round(x) + (ru ? ' лет' : ' y'))")
+        ok = x["p_global"] < 0.05
+        verdict = T("a rhythm beyond chance", "ритм сверх случайности") if ok else T("not beyond chance", "не сверх случайности")
+        hint = f'<span class="lg-note">· {T("idea:", "идея:")} {T(hen, hru)}</span>' if hen else ""
+        charts.append(f'<div><p class="cy-title">{T(en, ru)} {hint}</p>{ch}</div>')
+        rows.append(f'<tr><td class="list">{T(en, ru)}</td><td>{T(str(x["best_period"]) + " y", str(x["best_period"]) + " лет")}</td>'
+                    f'<td>×{x["ratio"]:.1f}</td><td>×{x["q95"]:.1f}</td><td>{x["p_global"]:.2f}</td><td class="list">{verdict}</td></tr>')
+    f = c["falls"]
+    return {"cy_charts": '<div class="cyc-grid">' + "".join(charts) + "</div>", "cy_table": "\n".join(rows),
+            "cy_pass": sum(x["p_global"] < 0.05 for x in c["series"]), "cy_n": len(c["series"]), "cy_cv": f'{f["cv"]:.2f}',
+            "cy_gaps": f["gaps"], "cy_gap_med": f["median"], "cy_gap_min": f["min"], "cy_gap_max": f'{f["max"]:,}'.replace(",", " "),
+            "cy_pow3": c["power"]["third"], "cy_pow2": c["power"]["half"], "cy_reps": f'{c["reps"]:,}'.replace(",", " ")}
+
+
 # --- Then & Now #1: bubbles ---------------------------------------------------------------------------------------
 TN = ROOT / "results" / "then_now" / "bubbles.json"
 TN_COLOURS = {"1929": "#3987e5", "1966": "#d95926", "2000": "#199e70", "2021": "#c98500", "now": "#e6f0f8"}
@@ -1379,6 +1420,7 @@ def build() -> str:
     chron_svg, then_now, chron_list = chronicle_html(chron)
     soc = json.loads(SOC.read_text(encoding="utf-8")) if SOC.exists() else snap.get("societies", {})
     wdc = json.loads(WD.read_text(encoding="utf-8")) if WD.exists() else snap.get("wikidata", {})
+    cyc = json.loads(CYC.read_text(encoding="utf-8")) if CYC.exists() else snap.get("cycles", {})
     tn = json.loads(TN.read_text(encoding="utf-8")) if TN.exists() else snap.get("then_now", {})
     tn2 = json.loads(TN2.read_text(encoding="utf-8")) if TN2.exists() else snap.get("then_now_inflation", {})
     enrg = energy_data() or snap.get("energy", {})
@@ -1387,7 +1429,7 @@ def build() -> str:
     wmap = map_data() or snap.get("map", {})
     trade_table, links_table = trade_html(trd)
     SNAP.write_text(json.dumps({**{k: int(s[k]) for k in ["facts", "companies", "filings", "news", "news_tickers"]},
-                                "backtest": bt, "zones": zones, "countries": ctry, "energy": enrg, "trade": trd, "map": wmap, "industry": indu, "chain": chain, "inside": inside, "people": ppl, "dynamics": dyn, "chronicle": chron, "societies": soc, "then_now": tn, "then_now_inflation": tn2, "wikidata": wdc}, ensure_ascii=False, indent=1), encoding="utf-8")
+                                "backtest": bt, "zones": zones, "countries": ctry, "energy": enrg, "trade": trd, "map": wmap, "industry": indu, "chain": chain, "inside": inside, "people": ppl, "dynamics": dyn, "chronicle": chron, "societies": soc, "then_now": tn, "then_now_inflation": tn2, "wikidata": wdc, "cycles": cyc}, ensure_ascii=False, indent=1), encoding="utf-8")
     zone_table, fwd_table = zones_html(zones)
     ns = zones.get("new_summary", {"market": {"n": 0, "drawdown": 0, "return": 0}, "crypto": {"n": 0, "drawdown": 0, "return": 0}})
     tiles = [
@@ -1416,7 +1458,7 @@ def build() -> str:
         mix_head=mix_head, mix_table=mix_table, energy_table=energy_table, elast=enrg.get("last", ""),
         eprev=(enrg.get("last") or 10) - 10,
         sector_table=sector_table, sector_legend=sector_legend, makers_table=makers_table,
-        dyn_table=dynamics_html(dyn), chron_svg=chron_svg, then_now=then_now, chron_list=chron_list, chron_n=len(chron.get("events", [])), **societies_html(soc), **wikidata_html(wdc), **then_now_html(tn), **inflation_html(tn2), corr_bars=corr_bars, people_table=people_table, ppy=ppl.get("pc_year", ""), ppn=ppl.get("n", 0),
+        dyn_table=dynamics_html(dyn), chron_svg=chron_svg, then_now=then_now, chron_list=chron_list, chron_n=len(chron.get("events", [])), **societies_html(soc), **wikidata_html(wdc), **cycles_html(cyc), **then_now_html(tn), **inflation_html(tn2), corr_bars=corr_bars, people_table=people_table, ppy=ppl.get("pc_year", ""), ppn=ppl.get("n", 0),
         inside_table=inside_table, inside_legend=inside_legend, sy1=inside.get("year", ""), sy0=inside.get("y0", ""),
         chain_head=chain_head, chain_table=chain_table, cy1=chain.get("year", ""), cy0=chain.get("y0", ""),
         iy0=indu.get("y0", ""), iy1=indu.get("y1", ""), world_map=map_html(wmap), trade_table=trade_table, links_table=links_table, t_exp=trd.get("exporters", 0), t_links=fmt(trd.get("links_n", 0)),
@@ -1590,6 +1632,9 @@ html[data-lang="ru"] .chron .lbl-en, html:not([data-lang="ru"]) .chron .lbl-ru {
 .ramp i {{ display: inline-block; width: 16px; height: 10px; margin: 0 1px; vertical-align: -1px; }}
 .soc svg {{ min-width: 820px; }}
 h4 {{ margin: 28px 0 8px; font-size: 16px; color: #c3d4e2; }}
+.cyc-grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 8px 24px; }}
+.cy-title {{ margin: 16px 0 0; font-size: 14px; color: #c3d4e2; }}
+.cyc-grid .tn-chart svg {{ min-width: 0; }}
 .tn-chart {{ margin: 8px 0 20px; }}
 .tn-chart svg {{ min-width: 640px; }}
 .tn-chart text.axis {{ fill: var(--muted); font-size: 11px; }}
@@ -2029,6 +2074,28 @@ footer {{ padding-block: 36px; color: var(--muted); font-size: 14px; }}
     <p class="honest">[[<b>Recorded is not the same as happened.</b> These counts show what the world's encyclopedias describe — recent times, Europe and big wars are far better covered, so the rise over time is mostly a rise in records. Still, the peaks stand out and match known history: the 1910s and 1940s (world wars, empires falling apart) and the 1990s (the USSR and Yugoslavia break up); the 2020s have only seven years so far. States founded before 1500 show a median life of {wd_old} years — mostly because short-lived ancient states were never recorded. And the two sources agree: a typical state lasts about one and a half centuries.
       Wikidata is CC0 (free for any use). Some noise remains — class coverage is uneven and a few items are mis-tagged.||<b>Записано — не то же, что случилось.</b> Эти числа показывают, что описывают энциклопедии мира: недавнее время, Европа и большие войны описаны гораздо лучше, поэтому рост со временем — это в основном рост записей. Но пики заметны и совпадают с известной историей: 1910-е и 1940-е (мировые войны, распад империй) и 1990-е (распад СССР и Югославии); у 2020-х пока только семь лет. У государств, возникших до 1500 года, медианная жизнь {wd_old} лет — в основном потому, что недолгие древние государства просто не попали в записи. И два источника сходятся: типичное государство живёт около полутора веков.
       Wikidata — CC0 (свободно для любого использования). Немного шума остаётся: охват классов неровный, часть записей размечена неточно.]]</p>
+
+
+    <h3 id="cycles">[[Repeats and cycles — does history keep time?||Повторы и циклы — есть ли у истории ритм?]]</h3>
+    <p class="intro">[[Many thinkers saw cycles in history: Turchin's "secular cycles" of states (200–300 years), Kondratiev's "long waves" of the economy (about 50 years). The trap: any series with memory — this year looks like last year — swings slowly and <i>looks</i> cyclical. So we compare each series with {cy_reps} random series that have the same memory and length ("red noise"). A real cycle must be stronger than what chance gives — and because we look at many periods at once, the strongest peak must beat chance's strongest peak.||Многие видели в истории циклы: «вековые циклы» государств Турчина (200–300 лет), «длинные волны» экономики Кондратьева (около 50 лет). Ловушка: любой ряд с памятью — этот год похож на прошлый — колеблется медленно и <i>выглядит</i> циклическим. Поэтому каждый ряд сравниваем с {cy_reps} случайными рядами той же памяти и длины («красный шум»). Настоящий цикл должен быть сильнее того, что даёт случайность, — а раз мы смотрим сразу на много периодов, самый сильный пик должен обойти самый сильный пик случайности.]]</p>
+    <div class="findings">
+      <div><p class="num">{cy_pass} / {cy_n}</p><p class="sub">[[series show a rhythm beyond chance — none of the five||рядов показывают ритм сверх случайности — ни один из пяти]]</p></div>
+      <div><p class="num">{cy_cv}</p><p class="sub">[[irregularity of the gaps between falls of states in the same area (1 = random, below 1 = regular, above 1 = clustered); {cy_gaps} gaps from {cy_gap_min} to {cy_gap_max} years||нерегулярность промежутков между падениями государств в одном районе (1 — случайно, меньше 1 — регулярно, больше 1 — кучками); {cy_gaps} промежутков, от {cy_gap_min} до {cy_gap_max} лет]]</p></div>
+      <div><p class="num">{cy_pow3}%</p><p class="sub">[[how often this test finds a planted 30-year cycle that explains a third of the swings in 155 years of data ({cy_pow2}% if it explains half): the test sees only strong cycles||как часто этот тест находит подложенный 30-летний цикл, объясняющий треть колебаний, на 155 годах данных ({cy_pow2}%, если половину): тест видит только сильные циклы]]</p></div>
+    </div>
+{cy_charts}
+    <p class="updated">[[Horizontal axis: length of the cycle, years. Blue: how strong each period is in the data, as a multiple of the average for red noise. Grey: the level chance reaches in 5% of random series. The blue line crossing the grey one at a single period is expected by luck — we look at dozens of periods.||По горизонтали — длина цикла в годах. Синяя линия: насколько силён каждый период в данных, в разах от среднего для красного шума. Серая — уровень, которого случайность достигает в 5% случайных рядов. Пересечение серой линии на одном периоде ожидаемо по случайности — мы смотрим на десятки периодов.]]</p>
+    <div class="table-wrap">
+      <table class="ctry">
+        <thead><tr><th>[[Series||Ряд]]</th><th>[[Strongest period||Самый сильный период]]</th><th>[[Strength||Сила]]</th><th>[[Chance, 95%||Случайность, 95%]]</th><th>[[Chance of a peak this strong anywhere||Вероятность такого пика где угодно]]</th><th>[[Verdict||Вывод]]</th></tr></thead>
+        <tbody>
+{cy_table}
+        </tbody>
+      </table>
+    </div>
+    <p class="honest">[[<b>History rhymes, but does not keep time.</b> No series shows a rhythm stronger than chance. The closest are stock valuations (a ~30-year swing) and wars (~18 years) — suggestive, but random series with the same memory produce peaks like these quite often. The falls of states come neither on schedule nor in neat waves: their gaps are about as irregular as pure chance (median {cy_gap_med} years).
+      Two limits. The test is weak: with 150 years of data it finds even a strong cycle only part of the time, so mild cycles cannot be ruled out. And Seshat codes population once per polity, in century steps — too coarse to see Turchin's secular cycles, which play out inside a dynasty; this neither confirms nor refutes them. What the data do say: rises, peaks and falls repeat again and again, but the timing differs every time — so "a crash every N years" is not something history supports.||<b>История рифмуется, но не держит такт.</b> Ни один ряд не показывает ритма сильнее случайности. Ближе всего — оценка акций (колебание ~30 лет) и войны (~18 лет): наводит на мысль, но случайные ряды с той же памятью дают такие пики довольно часто. Падения государств приходят ни по расписанию, ни ровными волнами: промежутки между ними примерно так же нерегулярны, как чистая случайность (медиана {cy_gap_med} лет).
+      Два ограничения. Тест слабый: на 150 годах данных он находит даже сильный цикл лишь иногда, поэтому мягкие циклы исключить нельзя. А Seshat кодирует население один раз на государство, шагом в век — слишком грубо, чтобы увидеть вековые циклы Турчина, которые идут внутри одной династии; это их не подтверждает и не опровергает. Что данные говорят: подъёмы, пики и падения повторяются снова и снова, но сроки каждый раз другие — так что «обвал каждые N лет» история не подтверждает.]]</p>
 
   </div>
 </section>
