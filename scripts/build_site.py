@@ -971,6 +971,95 @@ def societies_html(s: dict) -> dict:
             "falls_rate": f"{1000 / f['per_1000y']:.0f}" if f["per_1000y"] else "—", "soc_step": s["step"]}
 
 
+# --- Chronicle: Wikidata events ---------------------------------------------------------------------------------
+WD = ROOT / "results" / "chronicle" / "wikidata.json"
+WD_NAMES = {"war": ("Wars", "Войны"), "revolution": ("Revolutions, revolts, coups", "Революции, восстания, перевороты"),
+            "state_founded": ("States founded", "Государства возникли"), "state_ended": ("States ended", "Государства исчезли"),
+            "epidemic": ("Epidemics", "Эпидемии"), "famine": ("Famines", "Голод"), "earthquake": ("Earthquakes", "Землетрясения"),
+            "eruption": ("Volcanic eruptions", "Извержения вулканов"), "financial_crisis": ("Financial crises", "Финансовые кризисы"),
+            "invention": ("Discoveries, inventions", "Открытия, изобретения"),
+            "epidemic_famine": ("Epidemics and famines", "Эпидемии и голод")}
+WD_COLOURS = {"war": "#3987e5", "revolution": "#d95926", "state_ended": "#199e70", "financial_crisis": "#c98500", "epidemic_famine": "#d55181"}
+
+
+def ramp(t: float) -> str:
+    a, b = (0x0d, 0x36, 0x6b), (0xcd, 0xe2, 0xfb)
+    return "#" + "".join(f"{round(x + (y - x) * t):02x}" for x, y in zip(a, b))
+
+
+def wikidata_html(w: dict) -> dict:
+    keys = ["wd_heat", "wd_dec", "wd_top", "wd_n", "wd_since1800", "wd_life", "wd_life_q1", "wd_life_q3", "wd_life_n", "wd_old"]
+    if not w:
+        return {k: "" for k in keys}
+    cents, kinds = w["cents"], list(w["kinds"])
+    L, W, row_h, top = 210, 1000, 18, 4
+    cw = (W - L - 10) / len(cents)
+    mx = max(max(v["cent"]) for v in w["kinds"].values())
+    parts = []
+    for i, k in enumerate(kinds):
+        y = top + i * row_h
+        en, ru = WD_NAMES[k]
+        parts.append(f'<text class="lane lbl-en" x="{L - 8}" y="{y + 12}" text-anchor="end">{en}</text>'
+                     f'<text class="lane lbl-ru" x="{L - 8}" y="{y + 12}" text-anchor="end">{ru}</text>')
+        for j, (c, n) in enumerate(zip(cents, w["kinds"][k]["cent"])):
+            if not n:
+                continue
+            ye, yr = year_txt(c)
+            fill = ramp(math.log1p(n) / math.log1p(mx))
+            parts.append(f'<rect x="{L + j * cw:.1f}" y="{y + 1}" width="{cw - 1.5:.1f}" height="{row_h - 3}" rx="2" fill="{fill}" '
+                         f'data-k="{en}" data-kr="{ru}" data-ye="{ye}" data-yr="{yr}" data-n="{n}"/>')
+    ax = top + len(kinds) * row_h + 4
+    for c in [-3000, -2000, -1000, 0, 1000, 1500, 2000]:
+        j = cents.index(c)
+        x = L + j * cw + cw / 2
+        te, tr = (f"{-c} BCE", f"{-c} до н.э.") if c < 0 else (str(c), str(c))
+        parts.append(f'<text class="axis lbl-en" x="{x:.1f}" y="{ax + 12}" text-anchor="middle">{te}</text>'
+                     f'<text class="axis lbl-ru" x="{x:.1f}" y="{ax + 12}" text-anchor="middle">{tr}</text>')
+    stops = "".join(f'<i style="background:{ramp(k / 6)}"></i>' for k in range(7))
+    heat = f"""
+<figure class="chron">
+  <div class="chron-wrap">
+    <svg viewBox="0 0 {W} {ax + 20}" role="img" aria-label="Wikidata events per century by kind, 3000 BCE to today">{"".join(parts)}</svg>
+    <div class="map-tip" hidden></div>
+  </div>
+  <figcaption class="map-legend">{T("Events per century:", "Событий за век:")} <span class="ramp">1 {stops} {mx}</span>
+    <span class="lg-note">{T("log scale; empty = none recorded", "логарифмическая шкала; пусто — ничего не записано")}</span></figcaption>
+  <script>
+  (function () {{
+    var wrap = document.currentScript.parentNode.querySelector('.chron-wrap'), tip = wrap.querySelector('.map-tip');
+    wrap.addEventListener('mousemove', function (e) {{
+      var c = e.target.closest('rect');
+      if (!c) {{ tip.hidden = true; return; }}
+      var ru = document.documentElement.dataset.lang === 'ru', r = wrap.getBoundingClientRect();
+      tip.innerHTML = '<b>' + (ru ? c.dataset.kr : c.dataset.k) + '</b><br>' + (ru ? 'век с ' + c.dataset.yr : 'century from ' + c.dataset.ye)
+        + ': <b>' + c.dataset.n + '</b>';
+      tip.style.left = Math.min(e.clientX - r.left + 14, r.width - 220) + 'px';
+      tip.style.top = (e.clientY - r.top + 14) + 'px';
+      tip.hidden = false;
+    }});
+    wrap.addEventListener('mouseleave', function () {{ tip.hidden = true; }});
+  }})();
+  </script>
+</figure>"""
+    dec = w["decades"]
+    series = [{"name_en": WD_NAMES[k][0], "name_ru": WD_NAMES[k][1], "colour": WD_COLOURS[k],
+               "pts": [[y, v] for y, v in zip(dec, w["dec"][k])]} for k in WD_COLOURS]
+    dchart = svg_lines(series, (1700, 2020), (0, 100), [1700, 1750, 1800, 1850, 1900, 1950, 2000], [0, 20, 40, 60, 80, 100],
+                       h=280, w=1000)
+    legend = "".join(f'<span><i class="sw" style="background:{WD_COLOURS[k]}"></i>{T(*WD_NAMES[k])}</span> ' for k in WD_COLOURS)
+    dchart = f'<p class="map-legend">{legend}</p>' + dchart
+    dchart = dchart.replace("x.toFixed(1) + (ru ? ' г.' : ' y')", "x.toFixed(1)")
+    rows = []
+    for k in kinds:
+        tops = ", ".join(f'{html.escape(e["en"])} ({year_txt(int(e["year"]))[0]})' for e in w["kinds"][k]["top"][:3])
+        tops_ru = ", ".join(f'{html.escape(e["ru"] or e["en"])} ({year_txt(int(e["year"]))[1]})' for e in w["kinds"][k]["top"][:3])
+        rows.append(f'<tr><td>{T(*WD_NAMES[k])}</td><td>{w["kinds"][k]["n"]}</td><td class="list">{T(tops, tops_ru)}</td></tr>')
+    l = w["life"]
+    return {"wd_heat": heat, "wd_dec": dchart, "wd_top": "\n".join(rows), "wd_n": f'{w["n"]:,}'.replace(",", " "),
+            "wd_since1800": w["since1800"], "wd_life": l["median"], "wd_life_q1": l["q1"], "wd_life_q3": l["q3"],
+            "wd_life_n": l["n"], "wd_old": w["life_pre1500"]["median"]}
+
+
 # --- Then & Now #1: bubbles ---------------------------------------------------------------------------------------
 TN = ROOT / "results" / "then_now" / "bubbles.json"
 TN_COLOURS = {"1929": "#3987e5", "1966": "#d95926", "2000": "#199e70", "2021": "#c98500", "now": "#e6f0f8"}
@@ -1289,6 +1378,7 @@ def build() -> str:
     chron = chronicle_data() or snap.get("chronicle", {})
     chron_svg, then_now, chron_list = chronicle_html(chron)
     soc = json.loads(SOC.read_text(encoding="utf-8")) if SOC.exists() else snap.get("societies", {})
+    wdc = json.loads(WD.read_text(encoding="utf-8")) if WD.exists() else snap.get("wikidata", {})
     tn = json.loads(TN.read_text(encoding="utf-8")) if TN.exists() else snap.get("then_now", {})
     tn2 = json.loads(TN2.read_text(encoding="utf-8")) if TN2.exists() else snap.get("then_now_inflation", {})
     enrg = energy_data() or snap.get("energy", {})
@@ -1297,7 +1387,7 @@ def build() -> str:
     wmap = map_data() or snap.get("map", {})
     trade_table, links_table = trade_html(trd)
     SNAP.write_text(json.dumps({**{k: int(s[k]) for k in ["facts", "companies", "filings", "news", "news_tickers"]},
-                                "backtest": bt, "zones": zones, "countries": ctry, "energy": enrg, "trade": trd, "map": wmap, "industry": indu, "chain": chain, "inside": inside, "people": ppl, "dynamics": dyn, "chronicle": chron, "societies": soc, "then_now": tn, "then_now_inflation": tn2}, ensure_ascii=False, indent=1), encoding="utf-8")
+                                "backtest": bt, "zones": zones, "countries": ctry, "energy": enrg, "trade": trd, "map": wmap, "industry": indu, "chain": chain, "inside": inside, "people": ppl, "dynamics": dyn, "chronicle": chron, "societies": soc, "then_now": tn, "then_now_inflation": tn2, "wikidata": wdc}, ensure_ascii=False, indent=1), encoding="utf-8")
     zone_table, fwd_table = zones_html(zones)
     ns = zones.get("new_summary", {"market": {"n": 0, "drawdown": 0, "return": 0}, "crypto": {"n": 0, "drawdown": 0, "return": 0}})
     tiles = [
@@ -1326,7 +1416,7 @@ def build() -> str:
         mix_head=mix_head, mix_table=mix_table, energy_table=energy_table, elast=enrg.get("last", ""),
         eprev=(enrg.get("last") or 10) - 10,
         sector_table=sector_table, sector_legend=sector_legend, makers_table=makers_table,
-        dyn_table=dynamics_html(dyn), chron_svg=chron_svg, then_now=then_now, chron_list=chron_list, chron_n=len(chron.get("events", [])), **societies_html(soc), **then_now_html(tn), **inflation_html(tn2), corr_bars=corr_bars, people_table=people_table, ppy=ppl.get("pc_year", ""), ppn=ppl.get("n", 0),
+        dyn_table=dynamics_html(dyn), chron_svg=chron_svg, then_now=then_now, chron_list=chron_list, chron_n=len(chron.get("events", [])), **societies_html(soc), **wikidata_html(wdc), **then_now_html(tn), **inflation_html(tn2), corr_bars=corr_bars, people_table=people_table, ppy=ppl.get("pc_year", ""), ppn=ppl.get("n", 0),
         inside_table=inside_table, inside_legend=inside_legend, sy1=inside.get("year", ""), sy0=inside.get("y0", ""),
         chain_head=chain_head, chain_table=chain_table, cy1=chain.get("year", ""), cy0=chain.get("y0", ""),
         iy0=indu.get("y0", ""), iy1=indu.get("y1", ""), world_map=map_html(wmap), trade_table=trade_table, links_table=links_table, t_exp=trd.get("exporters", 0), t_links=fmt(trd.get("links_n", 0)),
@@ -1499,6 +1589,7 @@ tr.world td {{ background: rgba(56,189,248,.08); font-weight: 700; }}
 html[data-lang="ru"] .chron .lbl-en, html:not([data-lang="ru"]) .chron .lbl-ru {{ display: none; }}
 .ramp i {{ display: inline-block; width: 16px; height: 10px; margin: 0 1px; vertical-align: -1px; }}
 .soc svg {{ min-width: 820px; }}
+h4 {{ margin: 28px 0 8px; font-size: 16px; color: #c3d4e2; }}
 .tn-chart {{ margin: 8px 0 20px; }}
 .tn-chart svg {{ min-width: 640px; }}
 .tn-chart text.axis {{ fill: var(--muted); font-size: 11px; }}
@@ -1912,6 +2003,33 @@ footer {{ padding-block: 36px; color: var(--muted); font-size: 14px; }}
       And nothing lasts: a large state typically holds for about one and a half centuries, and in {falls_areas} of the {big_areas} areas that ever had one, the state lost half of its people at least once. Rise and fall is the rule, not the exception — the "secular cycles" that Peter Turchin's cliodynamics studies.||<b>Что строит государство.</b> Лучшее оружие и лучшие урожаи идут <i>перед</i> ростом государств — тот же ответ, что получила команда Seshat с гораздо более сложной моделью: земледелие кормит больше людей, а военное соперничество заставляет мелкие общества объединяться или быть поглощёнными. Больше уровней управления — тоже сначала. Чиновники, суды, письменность и деньги в основном приходят <i>после</i> размера: большому государству они нужны, чтобы считать и держать порядок.
       И ничто не вечно: крупное государство обычно держится около полутора веков, и в {falls_areas} из {big_areas} районов, где оно было, государство хотя бы раз теряло половину людей. Подъём и падение — правило, а не исключение; это «вековые циклы», которые изучает клиодинамика Питера Турчина.]]</p>
 
+
+    <h3 id="wikidata">[[Thousands more events — Wikidata||Тысячи событий — Wikidata]]</h3>
+    <p class="intro">[[Beyond our 68 turning points: {wd_n} dated events from Wikidata, the open database behind Wikipedia — wars, revolutions, states, epidemics, famines, earthquakes, eruptions, financial crises, discoveries. Only events described in several Wikipedia languages are kept (the more languages, the better known).||Сверх наших 68 поворотных точек: {wd_n} датированных событий из Wikidata — открытой базы, на которой стоит Википедия: войны, революции, государства, эпидемии, голод, землетрясения, извержения, финансовые кризисы, открытия. Оставлены только события, описанные в нескольких языковых Википедиях (чем больше языков, тем известнее).]]</p>
+    <div class="findings">
+      <div><p class="num">{wd_life}</p><p class="sub">[[years — median life of {wd_life_n} historical states with both dates in Wikidata. Seshat, a different source and method, gives {life_med}||лет — медианная жизнь {wd_life_n} исторических государств, у которых в Wikidata есть обе даты. Seshat, другой источник и метод, даёт {life_med}]]</p></div>
+      <div><p class="num">{wd_life_q1}–{wd_life_q3}</p><p class="sub">[[years — the middle half of state lifespans: most states are short-lived, a few last many centuries||лет — средняя половина сроков жизни государств: большинство живут недолго, немногие — много веков]]</p></div>
+      <div><p class="num">{wd_since1800}%</p><p class="sub">[[of all recorded events fall after 1800 — the record is thick for recent times and thin for the past||всех записанных событий приходятся на время после 1800 года — летопись густая для недавнего и тонкая для прошлого]]</p></div>
+    </div>
+    <h4>[[What is recorded, century by century||Что записано, век за веком]]</h4>
+{wd_heat}
+    <h4>[[Since 1700, decade by decade||С 1700 года, по десятилетиям]]</h4>
+{wd_dec}
+    <details class="soc-more">
+      <summary>[[The most-described event of each kind||Самые описанные события каждого вида]]</summary>
+      <div class="table-wrap">
+        <table class="ctry">
+          <thead><tr><th>[[Kind||Вид]]</th><th>[[Events||Событий]]</th><th>[[Described in the most Wikipedia languages||Описаны в наибольшем числе Википедий]]</th></tr></thead>
+          <tbody>
+{wd_top}
+          </tbody>
+        </table>
+      </div>
+    </details>
+    <p class="honest">[[<b>Recorded is not the same as happened.</b> These counts show what the world's encyclopedias describe — recent times, Europe and big wars are far better covered, so the rise over time is mostly a rise in records. Still, the peaks stand out and match known history: the 1910s and 1940s (world wars, empires falling apart) and the 1990s (the USSR and Yugoslavia break up); the 2020s have only seven years so far. States founded before 1500 show a median life of {wd_old} years — mostly because short-lived ancient states were never recorded. And the two sources agree: a typical state lasts about one and a half centuries.
+      Wikidata is CC0 (free for any use). Some noise remains — class coverage is uneven and a few items are mis-tagged.||<b>Записано — не то же, что случилось.</b> Эти числа показывают, что описывают энциклопедии мира: недавнее время, Европа и большие войны описаны гораздо лучше, поэтому рост со временем — это в основном рост записей. Но пики заметны и совпадают с известной историей: 1910-е и 1940-е (мировые войны, распад империй) и 1990-е (распад СССР и Югославии); у 2020-х пока только семь лет. У государств, возникших до 1500 года, медианная жизнь {wd_old} лет — в основном потому, что недолгие древние государства просто не попали в записи. И два источника сходятся: типичное государство живёт около полутора веков.
+      Wikidata — CC0 (свободно для любого использования). Немного шума остаётся: охват классов неровный, часть записей размечена неточно.]]</p>
+
   </div>
 </section>
 
@@ -2146,7 +2264,7 @@ footer {{ padding-block: 36px; color: var(--muted); font-size: 14px; }}
 
 <footer>
   <div class="wrap">
-    <p>[[Built with Python, pandas, DuckDB, LightGBM and parquet. Data: Binance, Yahoo Finance, SEC EDGAR, FRED, Google News, CoinGecko (live), IMF, World Bank, OECD, UN Comtrade, Our World in Data, Maddison Project, HYDE, Seshat, Natural Earth.||Сделано на Python, pandas, DuckDB, LightGBM и parquet. Данные: Binance, Yahoo Finance, SEC EDGAR, FRED, Google News, CoinGecko (вживую), МВФ, Всемирный банк, OECD, UN Comtrade, Our World in Data, Maddison Project, HYDE, Seshat, Natural Earth.]]</p>
+    <p>[[Built with Python, pandas, DuckDB, LightGBM and parquet. Data: Binance, Yahoo Finance, SEC EDGAR, FRED, Google News, CoinGecko (live), IMF, World Bank, OECD, UN Comtrade, Our World in Data, Maddison Project, HYDE, Seshat, Wikidata, Natural Earth.||Сделано на Python, pandas, DuckDB, LightGBM и parquet. Данные: Binance, Yahoo Finance, SEC EDGAR, FRED, Google News, CoinGecko (вживую), МВФ, Всемирный банк, OECD, UN Comtrade, Our World in Data, Maddison Project, HYDE, Seshat, Natural Earth.]]</p>
     <p>[[Research project, not investment advice.||Исследовательский проект, не инвестиционный совет.]] · <a href="{repo}">GitHub</a> · [[Page built||Страница собрана]] {built}</p>
   </div>
 </footer>

@@ -25,6 +25,7 @@ HOST_INTERVAL = {
     "comtradeapi.un.org": 1.6,  # public preview: ~1 request per second or it answers 429
     "ourworldindata.org": 1.0,
     "sdmx.oecd.org": 7.0,  # OECD SDMX: answers 429 above ~10 requests a minute
+    "query.wikidata.org": 2.0,  # Wikidata SPARQL: be gentle, queries are heavy
 }
 
 

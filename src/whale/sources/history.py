@@ -150,3 +150,74 @@ def run_seshat(ctx: Context) -> pd.DataFrame:
     d = d.dropna(subset=["value"]).drop_duplicates(["nga", "pol_id", "time", "var"])
     print(f"  {d.nga.nunique()} areas, {d.time.min()}..{d.time.max()}, {d['var'].nunique()} variables, {len(d)} values")
     return d
+
+
+# --- Wikidata: thousands of dated events, ranked by how many Wikipedias describe them --------------------------------
+# "Notability" = number of Wikipedia language editions with an article (sitelinks). Classes are the item's own
+# "instance of" (P31), no subclass walk - simple, fast, and the gaps are visible. Dates: start (P580), point in time
+# (P585), inception (P571), discovery/invention (P575); BCE years follow Wikidata's export (may be off by one).
+# Licence: CC0.
+WD_SPARQL = "https://query.wikidata.org/sparql?format=json&query="
+WD_GROUPS = {  # kind -> (layer, classes, date properties, minimum sitelinks)
+    "war": ("power", ["Q198", "Q103495", "Q8465"], ["P580", "P585"], 10),
+    "revolution": ("power", ["Q10931", "Q124734", "Q45382"], ["P580", "P585", "P571"], 10),
+    "state_founded": ("power", ["Q3024240"], ["P571"], 15),
+    "state_ended": ("power", ["Q3024240"], ["P576"], 15),
+    "epidemic": ("people", ["Q12184", "Q44512"], ["P580", "P585"], 5),
+    "famine": ("people", ["Q168247"], ["P580", "P585"], 5),
+    "eruption": ("nature", ["Q7692360"], ["P585", "P580"], 5),
+    "earthquake": ("nature", ["Q7944"], ["P585", "P580"], 10),
+    "financial_crisis": ("finance", ["Q114380", "Q290178", "Q1020018", "Q806663", "Q185565", "Q207781", "Q1092023"],
+                         ["P580", "P585", "P571"], 3),
+    "invention": ("science", [], ["P575"], 40),
+}
+
+
+# for "discoveries": drop places and sky objects (continents, islands, asteroids, galaxies also carry a discovery date)
+NOT_PLACES = ("FILTER NOT EXISTS { ?i wdt:P625 [] } FILTER NOT EXISTS { ?i wdt:P59 [] } "
+              "FILTER NOT EXISTS { ?i wdt:P2045 [] } FILTER NOT EXISTS { ?i wdt:P376 [] }")
+
+
+def _wd_query(kind: str, classes: list[str], props: list[str], min_sl: int, prop: str | None = None) -> str:
+    cls = f"VALUES ?c {{ {' '.join('wd:' + c for c in classes)} }} ?i wdt:P31 ?c ." if classes else ""
+    return f"""SELECT ?i ?sl (SAMPLE(?d) AS ?date) (SAMPLE(?en) AS ?en_) (SAMPLE(?ru) AS ?ru_) WHERE {{
+  {cls}
+  ?i wdt:{prop} ?d ; wikibase:sitelinks ?sl . FILTER(?sl >= {min_sl})
+  {"" if classes else NOT_PLACES}
+  OPTIONAL {{ ?i rdfs:label ?en FILTER(lang(?en) = "en") }}
+  OPTIONAL {{ ?i rdfs:label ?ru FILTER(lang(?ru) = "ru") }}
+}} GROUP BY ?i ?sl"""
+
+
+@source("history.wikidata", "Chronicle: dated events from Wikidata - wars, revolutions, states, epidemics, famines, "
+        "eruptions, earthquakes, financial crises, inventions", "wikidata_events", ["qid", "kind"],
+        note="ranked by number of Wikipedia editions (sitelinks); class coverage is uneven; CC0")
+def run_wikidata(ctx: Context) -> pd.DataFrame:
+    import json
+    from urllib.parse import quote
+    f = ctx.fetcher()
+    rows = []
+    for kind, (layer, classes, props, min_sl) in WD_GROUPS.items():
+        got: dict = {}
+        for prop in props:  # first property that has a date wins
+            q = _wd_query(kind, classes, props, min_sl, prop)
+            try:
+                data = json.loads(f.get(WD_SPARQL + quote(q), ttl_hours=24 * 30,
+                                        headers={"Accept": "application/sparql-results+json"}))
+            except Exception as e:
+                print(f"  ! {kind}/{prop}: {e}")
+                continue
+            for b in data["results"]["bindings"]:
+                qid = b["i"]["value"].rsplit("/", 1)[-1]
+                m = re.match(r"(-?)(\d+)-", b.get("date", {}).get("value", ""))
+                if qid in got or not m:
+                    continue
+                got[qid] = {"qid": qid, "kind": kind, "layer": layer, "year": int(m.group(2)) * (-1 if m.group(1) else 1),
+                            "sitelinks": int(b["sl"]["value"]), "en": b.get("en_", {}).get("value", ""),
+                            "ru": b.get("ru_", {}).get("value", "")}
+        rows += got.values()
+        print(f"  {kind}: {len(got)}")
+    d = pd.DataFrame(rows)
+    d = d[(d.year <= pd.Timestamp.now().year) & (d.en != "")]
+    print(f"  {len(d)} events, {d.year.min()}..{d.year.max()}")
+    return d
