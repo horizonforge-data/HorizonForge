@@ -1101,6 +1101,135 @@ def cycles_html(c: dict) -> dict:
             "cy_pow3": c["power"]["third"], "cy_pow2": c["power"]["half"], "cy_reps": f'{c["reps"]:,}'.replace(",", " ")}
 
 
+# --- Dynamics: regimes of the economy -----------------------------------------------------------------------------
+RGM = ROOT / "results" / "regimes" / "summary.json"
+RG_NAMES = {"recovery": ("Recovery", "Восстановление", "growth ↑ inflation ↓", "рост ↑ инфляция ↓"),
+            "overheating": ("Overheating", "Перегрев", "growth ↑ inflation ↑", "рост ↑ инфляция ↑"),
+            "stagflation": ("Stagflation", "Стагфляция", "growth ↓ inflation ↑", "рост ↓ инфляция ↑"),
+            "slowdown": ("Slowdown", "Спад", "growth ↓ inflation ↓", "рост ↓ инфляция ↓")}
+RG_COLOURS = {"recovery": "#199e70", "overheating": "#d95926", "stagflation": "#c98500", "slowdown": "#3987e5"}
+RG_TIP_JS = """
+  <script>
+  (function () {{
+    var wrap = document.currentScript.parentNode.querySelector('.chron-wrap'), tip = wrap.querySelector('.map-tip');
+    wrap.addEventListener('mousemove', function (e) {{
+      var c = e.target.closest('rect[data-e]');
+      if (!c) {{ tip.hidden = true; return; }}
+      var ru = document.documentElement.dataset.lang === 'ru', r = wrap.getBoundingClientRect();
+      tip.innerHTML = ru ? c.dataset.r : c.dataset.e;
+      tip.style.left = Math.min(e.clientX - r.left + 14, r.width - 240) + 'px';
+      tip.style.top = (e.clientY - r.top + 14) + 'px';
+      tip.hidden = false;
+    }});
+    wrap.addEventListener('mouseleave', function () {{ tip.hidden = true; }});
+  }})();
+  </script>"""
+
+
+def rg_legend() -> str:
+    return "".join(f'<span><i class="sw" style="background:{RG_COLOURS[k]}"></i>{T(v[0], v[1])} <span class="lg-note">{T(v[2], v[3])}</span></span> '
+                   for k, v in RG_NAMES.items())
+
+
+def regimes_html(r: dict) -> dict:
+    keys = ["rg_strip", "rg_table", "rg_test", "rg_world", "rg_ctry", "rg_ctry_head", "rg_now", "rg_now_ru", "rg_since", "rg_g", "rg_g6",
+            "rg_i", "rg_i6", "rg_st_stag", "rg_st_best", "rg_wf", "rg_buy", "rg_wf_from", "rg_picks", "rg_fc", "rg_fc_stag", "rg_to"]
+    if not r:
+        return {k: "" for k in keys}
+    u, w = r["us"], r["world"]
+    # 1. US strip, one cell per month
+    strip = u["strip"]
+    W, L, Rr, H = 1000, 10, 10, 46
+    to_x = lambda ym: int(ym[:4]) + (int(ym[5:7]) - 1) / 12
+    x0, x1 = to_x(strip[0][0]), to_x(strip[-1][0]) + 1 / 12
+    tx = lambda x: L + (x - x0) / (x1 - x0) * (W - L - Rr)
+    parts, k0 = [], 0
+    for k in range(1, len(strip) + 1):  # merge runs
+        if k == len(strip) or strip[k][1] != strip[k0][1]:
+            reg = strip[k0][1]
+            a, b = strip[k0][0], strip[k - 1][0]
+            en, ru = RG_NAMES[reg][:2]
+            parts.append(f'<rect x="{tx(to_x(a)):.2f}" y="4" width="{max(0.6, tx(to_x(b) + 1 / 12) - tx(to_x(a))):.2f}" height="26" '
+                         f'fill="{RG_COLOURS[reg]}" data-e="<b>{en}</b><br>{a} – {b}" data-r="<b>{ru}</b><br>{a} – {b}"/>')
+            k0 = k
+    for y in range(1920, 2030, 10):
+        if x0 <= y <= x1:
+            parts.append(f'<text class="axis" x="{tx(y):.1f}" y="{H - 2}" text-anchor="middle">{y}</text>')
+    strip_svg = f"""
+<figure class="chron rg">
+  <div class="chron-wrap">
+    <svg viewBox="0 0 {W} {H}" role="img" aria-label="US economic regime month by month since 1920">{"".join(parts)}</svg>
+    <div class="map-tip" hidden></div>
+  </div>
+  <figcaption class="map-legend">{rg_legend()}</figcaption>{RG_TIP_JS}
+</figure>"""
+    # 2. table by regime
+    rows = []
+    for k, v in u["regimes"].items():
+        en, ru, hen, hru = RG_NAMES[k]
+        kn, hs = v["known"], v["hindsight"]
+        home = ' class="home"' if k == u["now"] else ""
+        rows.append(f'<tr{home}><td><i class="sw" style="background:{RG_COLOURS[k]}"></i>{T(en, ru)}{" ◀ " + T("now", "сейчас") if k == u["now"] else ""}'
+                    f'<br><span class="lg-note">{T(hen, hru)}</span></td><td>{v["share"]}%</td><td>{v["median_months"]}</td>'
+                    f'<td>{kn["stocks"]:+.1f}%</td><td>{kn["bonds"]:+.1f}%</td><td>{kn["cash"]:+.1f}%</td><td>{hs["stocks"]:+.1f}%</td></tr>')
+    t = u["test"]
+    trows = []
+    for key, en, ru in [("regime", "Regime rule: hold what did best in this regime before", "Правило режимов: держать то, что раньше было лучше в этом режиме"),
+                        ("stocks", "Just hold stocks", "Просто держать акции"), ("mix", "60% stocks, 40% bonds", "60% акций, 40% облигаций"),
+                        ("bonds", "Just hold bonds", "Просто держать облигации"), ("cash", "Cash (3-month bills)", "Наличные (3-месячные векселя)")]:
+        trows.append(f'<tr class="{"home" if key == "regime" else ""}"><td>{T(en, ru)}</td><td>{t[key]["cagr"]:+.1f}%</td><td>{t[key]["maxdd"]}%</td></tr>')
+    # 3. world: stacked columns, share of world GDP by regime
+    sh = [x for x in w["share"] if x["year"] <= w["first_forecast"]]
+    W2, H2, L2, B2 = 1000, 200, 40, 22
+    cw = (W2 - L2 - 10) / len(sh)
+    ty = lambda v: 6 + (100 - v) / 100 * (H2 - 6 - B2)
+    p2 = [f'<line class="grid" x1="{L2}" x2="{W2 - 10}" y1="{ty(v):.1f}" y2="{ty(v):.1f}"/><text class="axis" x="{L2 - 6}" y="{ty(v) + 4:.1f}" text-anchor="end">{v}%</text>'
+          for v in (0, 50, 100)]
+    for j, x in enumerate(sh):
+        acc = 0
+        tip_e = f'<b>{x["year"]}{" (IMF forecast)" if x["forecast"] else ""}</b>' + "".join(f'<br>{RG_NAMES[k][0]}: {x[k]:.0f}%' for k in RG_NAMES)
+        tip_r = f'<b>{x["year"]}{" (прогноз МВФ)" if x["forecast"] else ""}</b>' + "".join(f'<br>{RG_NAMES[k][1]}: {x[k]:.0f}%' for k in RG_NAMES)
+        for k in RG_NAMES:
+            v = x[k]
+            if v > 0:
+                p2.append(f'<rect x="{L2 + j * cw + 1:.1f}" y="{ty(acc + v):.1f}" width="{cw - 2:.1f}" height="{max(0.5, ty(acc) - ty(acc + v) - 1):.1f}" '
+                          f'fill="{RG_COLOURS[k]}" fill-opacity="{0.55 if x["forecast"] else 1}" data-e="{html.escape(tip_e)}" data-r="{html.escape(tip_r)}"/>')
+            acc += v
+        if (x["year"] % 5 == 0 and x["year"] < w["first_forecast"] - 2) or x["forecast"]:
+            p2.append(f'<text class="axis" x="{L2 + j * cw + cw / 2:.1f}" y="{H2 - 6}" text-anchor="middle">{x["year"]}{"*" if x["forecast"] else ""}</text>')
+    world_svg = f"""
+<figure class="chron rg">
+  <div class="chron-wrap">
+    <svg viewBox="0 0 {W2} {H2}" role="img" aria-label="Share of world GDP in each regime, by year">{"".join(p2)}</svg>
+    <div class="map-tip" hidden></div>
+  </div>
+  <figcaption class="map-legend">{rg_legend()} <span class="lg-note">* {T("IMF forecast, paler", "прогноз МВФ, бледнее")}</span></figcaption>{RG_TIP_JS}
+</figure>"""
+    # 4. countries
+    show = w["show"]
+    head = "".join(f'<th>{y}{"*" if y >= w["first_forecast"] else ""}</th>' for y in show)
+    crow = []
+    for c in w["rows"]:
+        en, ru = NAMES.get(c["iso3"], (c["iso3"], c["iso3"]))
+        cells = []
+        for reg, g, i in zip(c["regs"], c["g"], c["i"]):
+            if not reg:
+                cells.append("<td>—</td>")
+                continue
+            ren, rru = RG_NAMES[reg][:2]
+            cells.append(f'<td class="list"><i class="sw" style="background:{RG_COLOURS[reg]}"></i>{T(ren, rru)}'
+                         f'<br><span class="lg-note">{T("growth", "рост")} {g:+.1f}% · {T("infl.", "инфл.")} {i:.1f}%</span></td>')
+        crow.append(f'<tr class="{"home" if c["iso3"] in HOME else ""}"><td>{T(en, ru)}</td>{"".join(cells)}</tr>')
+    best = max((v["known"]["stocks"], k) for k, v in u["regimes"].items())
+    fc = next(x for x in w["share"] if x["year"] == w["first_forecast"])
+    return {"rg_strip": strip_svg, "rg_table": "\n".join(rows), "rg_test": "\n".join(trows), "rg_world": world_svg,
+            "rg_ctry": "\n".join(crow), "rg_ctry_head": head, "rg_now": RG_NAMES[u["now"]][0].lower(), "rg_now_ru": RG_NAMES[u["now"]][1].lower(),
+            "rg_since": u["now_since"], "rg_g": u["now_g"], "rg_g6": u["now_g6"], "rg_i": u["now_i"], "rg_i6": u["now_i6"],
+            "rg_st_stag": f'{u["regimes"]["stagflation"]["known"]["stocks"]:+.1f}', "rg_st_best": f'{best[0]:+.1f}',
+            "rg_wf": f'{t["regime"]["cagr"]:.1f}', "rg_buy": f'{t["stocks"]["cagr"]:.1f}', "rg_wf_from": t["from"][:4],
+            "rg_picks": t["picks"]["stocks"], "rg_fc": w["first_forecast"], "rg_fc_stag": f'{fc["stagflation"]:.0f}', "rg_to": u["to"]}
+
+
 # --- Then & Now #1: bubbles ---------------------------------------------------------------------------------------
 TN = ROOT / "results" / "then_now" / "bubbles.json"
 TN_COLOURS = {"1929": "#3987e5", "1966": "#d95926", "2000": "#199e70", "2021": "#c98500", "now": "#e6f0f8"}
@@ -1421,6 +1550,7 @@ def build() -> str:
     soc = json.loads(SOC.read_text(encoding="utf-8")) if SOC.exists() else snap.get("societies", {})
     wdc = json.loads(WD.read_text(encoding="utf-8")) if WD.exists() else snap.get("wikidata", {})
     cyc = json.loads(CYC.read_text(encoding="utf-8")) if CYC.exists() else snap.get("cycles", {})
+    rgm = json.loads(RGM.read_text(encoding="utf-8")) if RGM.exists() else snap.get("regimes", {})
     tn = json.loads(TN.read_text(encoding="utf-8")) if TN.exists() else snap.get("then_now", {})
     tn2 = json.loads(TN2.read_text(encoding="utf-8")) if TN2.exists() else snap.get("then_now_inflation", {})
     enrg = energy_data() or snap.get("energy", {})
@@ -1429,7 +1559,7 @@ def build() -> str:
     wmap = map_data() or snap.get("map", {})
     trade_table, links_table = trade_html(trd)
     SNAP.write_text(json.dumps({**{k: int(s[k]) for k in ["facts", "companies", "filings", "news", "news_tickers"]},
-                                "backtest": bt, "zones": zones, "countries": ctry, "energy": enrg, "trade": trd, "map": wmap, "industry": indu, "chain": chain, "inside": inside, "people": ppl, "dynamics": dyn, "chronicle": chron, "societies": soc, "then_now": tn, "then_now_inflation": tn2, "wikidata": wdc, "cycles": cyc}, ensure_ascii=False, indent=1), encoding="utf-8")
+                                "backtest": bt, "zones": zones, "countries": ctry, "energy": enrg, "trade": trd, "map": wmap, "industry": indu, "chain": chain, "inside": inside, "people": ppl, "dynamics": dyn, "chronicle": chron, "societies": soc, "then_now": tn, "then_now_inflation": tn2, "wikidata": wdc, "cycles": cyc, "regimes": rgm}, ensure_ascii=False, indent=1), encoding="utf-8")
     zone_table, fwd_table = zones_html(zones)
     ns = zones.get("new_summary", {"market": {"n": 0, "drawdown": 0, "return": 0}, "crypto": {"n": 0, "drawdown": 0, "return": 0}})
     tiles = [
@@ -1458,7 +1588,7 @@ def build() -> str:
         mix_head=mix_head, mix_table=mix_table, energy_table=energy_table, elast=enrg.get("last", ""),
         eprev=(enrg.get("last") or 10) - 10,
         sector_table=sector_table, sector_legend=sector_legend, makers_table=makers_table,
-        dyn_table=dynamics_html(dyn), chron_svg=chron_svg, then_now=then_now, chron_list=chron_list, chron_n=len(chron.get("events", [])), **societies_html(soc), **wikidata_html(wdc), **cycles_html(cyc), **then_now_html(tn), **inflation_html(tn2), corr_bars=corr_bars, people_table=people_table, ppy=ppl.get("pc_year", ""), ppn=ppl.get("n", 0),
+        dyn_table=dynamics_html(dyn), chron_svg=chron_svg, then_now=then_now, chron_list=chron_list, chron_n=len(chron.get("events", [])), **societies_html(soc), **wikidata_html(wdc), **cycles_html(cyc), **regimes_html(rgm), **then_now_html(tn), **inflation_html(tn2), corr_bars=corr_bars, people_table=people_table, ppy=ppl.get("pc_year", ""), ppn=ppl.get("n", 0),
         inside_table=inside_table, inside_legend=inside_legend, sy1=inside.get("year", ""), sy0=inside.get("y0", ""),
         chain_head=chain_head, chain_table=chain_table, cy1=chain.get("year", ""), cy0=chain.get("y0", ""),
         iy0=indu.get("y0", ""), iy1=indu.get("y1", ""), world_map=map_html(wmap), trade_table=trade_table, links_table=links_table, t_exp=trd.get("exporters", 0), t_links=fmt(trd.get("links_n", 0)),
@@ -1635,6 +1765,7 @@ h4 {{ margin: 28px 0 8px; font-size: 16px; color: #c3d4e2; }}
 .cyc-grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 8px 24px; }}
 .cy-title {{ margin: 16px 0 0; font-size: 14px; color: #c3d4e2; }}
 .cyc-grid .tn-chart svg {{ min-width: 0; }}
+.rg svg {{ min-width: 640px; }}
 .tn-chart {{ margin: 8px 0 20px; }}
 .tn-chart svg {{ min-width: 640px; }}
 .tn-chart text.axis {{ fill: var(--muted); font-size: 11px; }}
@@ -1982,6 +2113,47 @@ footer {{ padding-block: 36px; color: var(--muted); font-size: 14px; }}
       Schools and health go with growth in both directions, weakly; democracy shows no order within a decade. This is a Granger-style test — "comes first" is not the same as "causes".||<b>Что идёт первым — насколько могут сказать данные:</b> когда детей на женщину становится меньше, экономика в следующем десятилетии растёт быстрее — меньше иждивенцев, больше работающих («демографический дивиденд»); рост же рождаемость так не предсказывает.
       Инвестиции и энергия <i>идут за</i> ростом: сначала приходят деньги, потом строят заводы и сжигают больше энергии — энергия кровь экономики, но сердце бьётся первым. Десятилетие, когда энергия растёт быстрее дохода, обычно сменяется более медленным ростом.
       Школы и здоровье связаны с ростом в обе стороны, слабо; у демократии порядка в пределах десятилетия не видно. Это тест в духе Грейнджера — «идёт первым» не то же самое, что «вызывает».]]</p>
+
+    <h3 id="regimes">[[Regimes of the economy — where are we in the cycle?||Режимы экономики — где мы в цикле?]]</h3>
+    <p class="intro">[[The "investment clock": is growth speeding up or slowing down, and is inflation rising or falling? Four combinations, four regimes. Growth: US industrial production over 12 months; inflation: consumer prices over 12 months; "up" means higher than six months earlier. Data: FRED and Shiller, monthly, last month {rg_to}.||«Инвестиционные часы»: рост ускоряется или замедляется, инфляция растёт или падает? Четыре сочетания — четыре режима. Рост — промышленное производство США за 12 месяцев; инфляция — потребительские цены за 12 месяцев; «вверх» — выше, чем полгода назад. Данные: FRED и Шиллер, помесячно, последний месяц {rg_to}.]]</p>
+    <div class="findings">
+      <div><p class="num">[[{rg_now}||{rg_now_ru}]]</p><p class="sub">[[the US regime now, since {rg_since}: growth {rg_g6}% → {rg_g}%, inflation {rg_i6}% → {rg_i}% (over six months)||режим США сейчас, с {rg_since}: рост {rg_g6}% → {rg_g}%, инфляция {rg_i6}% → {rg_i}% (за полгода)]]</p></div>
+      <div><p class="num">{rg_st_stag}%</p><p class="sub">[[a year for stocks after inflation in stagflation, the worst regime — against {rg_st_best}% in the best one||в год для акций после инфляции при стагфляции, худшем режиме, — против {rg_st_best}% в лучшем]]</p></div>
+      <div><p class="num">{rg_wf}% / {rg_buy}%</p><p class="sub">[[a year since {rg_wf_from}: switching by regime vs simply holding stocks. Knowing the regime did not pay||в год с {rg_wf_from}: переключение по режимам против простого удержания акций. Знание режима не окупилось]]</p></div>
+    </div>
+    <h4>[[The US, month by month||США, месяц за месяцем]]</h4>
+{rg_strip}
+    <div class="table-wrap">
+      <table class="ctry">
+        <thead><tr><th>[[Regime||Режим]]</th><th>[[Share of months||Доля месяцев]]</th><th>[[Typical length, months||Обычная длина, мес.]]</th><th>[[Stocks, real, a year||Акции, реально, в год]]</th><th>[[Bonds||Облигации]]</th><th>[[Cash||Наличные]]</th><th>[[Stocks with hindsight||Акции, задним числом]]</th></tr></thead>
+        <tbody>
+{rg_table}
+        </tbody>
+      </table>
+    </div>
+    <p class="updated">[[Returns after inflation, 1935–{rg_to}, in the month after the regime could be KNOWN (the data come out about a month late, so we wait two months). "With hindsight" uses no wait — the gap shows how much of the regime's effect is gone by the time you can see it.||Доходность после инфляции, 1935–{rg_to}, в месяц после того, как режим можно было УЗНАТЬ (данные выходят примерно через месяц, поэтому ждём два месяца). «Задним числом» — без ожидания: разница показывает, сколько эффекта режима исчезает к моменту, когда его видно.]]</p>
+    <div class="table-wrap">
+      <table class="ctry">
+        <thead><tr><th>[[Honest test since {rg_wf_from}: each month, decide with the past only||Честная проверка с {rg_wf_from}: каждый месяц решаем только по прошлому]]</th><th>[[A year, real||В год, реально]]</th><th>[[Worst fall||Худшее падение]]</th></tr></thead>
+        <tbody>
+{rg_test}
+        </tbody>
+      </table>
+    </div>
+    <h4>[[The world: share of world GDP in each regime||Мир: доля мирового ВВП в каждом режиме]]</h4>
+{rg_world}
+    <div class="table-wrap">
+      <table class="ctry">
+        <thead><tr><th>[[Country||Страна]]</th>{rg_ctry_head}</tr></thead>
+        <tbody>
+{rg_ctry}
+        </tbody>
+      </table>
+    </div>
+    <p class="updated">[[Countries: real GDP growth and inflation for the year compared with the year before (IMF World Economic Outlook). * IMF forecast. The yearly view can differ from the monthly US one above: it compares a whole year with the year before, the monthly one the last months with six months earlier.||Страны: рост реального ВВП и инфляция за год по сравнению с предыдущим годом (МВФ, World Economic Outlook). * прогноз МВФ. Годовой взгляд может отличаться от месячного по США выше: он сравнивает весь год с предыдущим, а месячный — последние месяцы с полугодом раньше.]]</p>
+    <p class="honest">[[<b>The clock tells the time, not the future.</b> Stagflation — growth slowing while prices speed up — has been the bad regime for every saver: stocks barely beat inflation, bonds and cash did not. In recovery and slowdown stocks did best. But regimes are short (a few months), the data arrive late, and by the time a regime is visible much of its effect is already in prices: switching by regime since {rg_wf_from} ended up holding stocks {rg_picks}% of the time and earned no more than simply holding them, with the same worst fall.
+      Today the US is in overheating, and the IMF expects about {rg_fc_stag}% of world GDP to be in stagflation in {rg_fc} — worth knowing, not a reason to trade. Limit: FRED gives today's revised numbers, not what was known at the time.||<b>Часы показывают время, а не будущее.</b> Стагфляция — рост замедляется, а цены ускоряются — была плохим режимом для любых сбережений: акции едва обгоняли инфляцию, облигации и наличные — нет. При восстановлении и спаде акции были лучше всего. Но режимы короткие (несколько месяцев), данные приходят поздно, и к моменту, когда режим виден, большая часть эффекта уже в ценах: переключение по режимам с {rg_wf_from} года {rg_picks}% времени держало акции и заработало не больше простого удержания, с тем же худшим падением.
+      Сейчас США в перегреве, а МВФ ожидает, что в {rg_fc} году около {rg_fc_stag}% мирового ВВП будет в стагфляции, — это стоит знать, но не повод торговать. Ограничение: FRED даёт сегодняшние пересмотренные цифры, а не то, что было известно тогда.]]</p>
   </div>
 </section>
 
