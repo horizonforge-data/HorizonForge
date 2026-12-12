@@ -33,6 +33,9 @@ SERIES = {
     "IR3TIB01CHM156N": "3-month interbank rate, Switzerland",
     "IRSTCI01JPM156N": "Call money rate, Japan",
     "INTDSRJPM193N": "Discount rate, Japan",
+    # moods: what people feel and how uncertain the news sounds
+    "UMCSENT": "Consumer sentiment (University of Michigan)",
+    "USEPUINDXM": "Economic policy uncertainty, US newspapers (Baker-Bloom-Davis)",
 }
 
 

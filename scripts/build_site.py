@@ -1230,6 +1230,61 @@ def regimes_html(r: dict) -> dict:
             "rg_picks": t["picks"]["stocks"], "rg_fc": w["first_forecast"], "rg_fc_stag": f'{fc["stagflation"]:.0f}', "rg_to": u["to"]}
 
 
+# --- People: moods ------------------------------------------------------------------------------------------------
+MOOD = ROOT / "results" / "moods" / "summary.json"
+
+
+def moods_html(m: dict) -> dict:
+    keys = ["md_charts", "md_news", "md_tests", "md_fifths", "md_sent", "md_sent_asof", "md_sent_med", "md_sent_min", "md_sent_min_d",
+            "md_epu", "md_epu_pct", "md_epu_max", "md_epu_max_d", "md_ml", "md_tl", "md_tone_pct", "md_g_from", "md_fifths_to",
+            "md_low5", "md_rest_lo", "md_rest_hi", "md_low5_ep"]
+    if not m:
+        return {k: "" for k in keys}
+    to_x = lambda ym: int(ym[:4]) + (int(ym[5:7]) - 1) / 12 + (int(ym[8:10]) / 365 if len(ym) > 7 else 0)
+    se, ep, g = m["sent"], m["epu"], m["gdelt"]
+    c1 = svg_lines([{"name_en": "consumer sentiment", "name_ru": "настроение потребителей", "colour": "#3987e5",
+                     "pts": [[round(to_x(t), 3), v] for t, v in se["series"]]},
+                    {"name_en": "median", "name_ru": "медиана", "colour": "#8ba3b8", "width": 1,
+                     "pts": [[1952.8, se["median"]], [to_x(se["asof"]), se["median"]]]}],
+                   (1952, 2028), (40, 120), [1960, 1980, 2000, 2020], [40, 60, 80, 100, 120], w=520, h=220)
+    c2 = svg_lines([{"name_en": "uncertainty", "name_ru": "неопределённость", "colour": "#d95926",
+                     "pts": [[round(to_x(t), 3), v] for t, v in ep["series"]]}],
+                   (1985, 2028), (0, 500), [1990, 2000, 2010, 2020], [0, 100, 200, 300, 400, 500], w=520, h=220)
+    charts = (f'<div class="cyc-grid"><div><p class="cy-title">{T("US consumer sentiment (University of Michigan), 1966 = 100", "Настроение потребителей США (Мичиганский университет), 1966 = 100")}</p>{c1}</div>'
+              f'<div><p class="cy-title">{T("Economic policy uncertainty in US newspapers (1985–2009 average = 100)", "Экономическая неопределённость в газетах США (среднее 1985–2009 = 100)")}</p>{c2}</div></div>')
+    c3 = svg_lines([{"name_en": "tone", "name_ru": "тон", "colour": "#199e70", "pts": [[round(to_x(t), 3), v] for t, v in g["tone"]]},
+                    {"name_en": "zero", "name_ru": "ноль", "colour": "#8ba3b8", "width": 1, "pts": [[2017, 0], [2027, 0]]}],
+                   (2017, 2027), (-3, 2), [2017, 2019, 2021, 2023, 2025, 2027], [-3, -2, -1, 0, 1, 2], w=520, h=220)
+    ymax = max(1, math.ceil(max(v for _, v in g["rec"] + g["inf"])))
+    c4 = svg_lines([{"name_en": "recession", "name_ru": "рецессия", "colour": "#c98500", "pts": [[round(to_x(t), 3), v] for t, v in g["rec"]]},
+                    {"name_en": "inflation", "name_ru": "инфляция", "colour": "#d55181", "pts": [[round(to_x(t), 3), v] for t, v in g["inf"]]}],
+                   (2017, 2027), (0, ymax), [2017, 2019, 2021, 2023, 2025, 2027], list(range(0, ymax + 1)), w=520, h=220, unit=("%", "%"))
+    leg = (f'<span><i class="sw" style="background:#c98500"></i>{T("recession", "рецессия")}</span> '
+           f'<span><i class="sw" style="background:#d55181"></i>{T("inflation", "инфляция")}</span>')
+    news = (f'<div class="cyc-grid"><div><p class="cy-title">{T("Tone of world news about the economy, weekly (below zero = gloomy)", "Тон мировых новостей об экономике, по неделям (ниже нуля — мрачно)")}</p>{c3}</div>'
+            f'<div><p class="cy-title">{T("Share of world news mentioning…", "Доля мировых новостей, где упоминается…")} <span class="map-legend">{leg}</span></p>{c4}</div></div>')
+    t, gg = m["tests"], m["gdelt"]
+    rows = []
+    for en, ru, x, col in [("Stock returns → sentiment, next 12 months", "Доходность акций → настроение, следующие 12 мес.", t["stocks_lead"], "#3987e5"),
+                           ("Sentiment → stock returns, next 12 months", "Настроение → доходность акций, следующие 12 мес.", t["sent_leads_stocks"], "#d95926"),
+                           ("Economy (industry) → sentiment, next 12 months", "Экономика (промышленность) → настроение, следующие 12 мес.", t["economy_leads_sent"], "#3987e5"),
+                           ("Sentiment → economy (industry), next 12 months", "Настроение → экономика (промышленность), следующие 12 мес.", t["sent_leads_economy"], "#d95926"),
+                           ("Market week → news tone next week", "Неделя рынка → тон новостей на следующей неделе", gg["market_leads"], "#3987e5"),
+                           ("News tone week → market next week", "Тон новостей за неделю → рынок на следующей неделе", gg["tone_leads"], "#d95926")]:
+        rows.append(f'<tr><td class="list">{T(en, ru)}</td><td class="dyn">{lead_bar(x, col)}</td><td>{x["n"]}</td></tr>')
+    fr = []
+    for k, f in enumerate(m["fifths"]):
+        lab = [T("gloomiest", "самые мрачные"), "", "", "", T("happiest", "самые радостные")][k]
+        fr.append(f'<tr><td>{f["lo"]:.0f}–{f["hi"]:.0f} {("· " + lab) if lab else ""}</td><td>{f["median"]:+.1f}%</td><td>{f["neg"]}%</td><td>{f["episodes"]}</td></tr>')
+    rest = [f["median"] for f in m["fifths"][1:]]
+    return {"md_charts": charts, "md_news": news, "md_tests": "\n".join(rows), "md_fifths": "\n".join(fr),
+            "md_sent": se["now"], "md_sent_asof": se["asof"], "md_sent_med": se["median"], "md_sent_min": se["min"], "md_sent_min_d": se["min_date"],
+            "md_epu": f'{ep["now"]:.0f}', "md_epu_pct": ep["pct"], "md_epu_max": f'{ep["max"]:.0f}', "md_epu_max_d": ep["max_date"],
+            "md_ml": f'{gg["market_leads"]["beta"]:+.2f}', "md_tl": f'{gg["tone_leads"]["beta"]:+.2f}', "md_tone_pct": gg["tone_pct"],
+            "md_g_from": gg["from"][:4], "md_fifths_to": m["fifths_to"], "md_low5": f'{m["fifths"][0]["median"]:+.1f}',
+            "md_rest_lo": f'{min(rest):+.1f}', "md_rest_hi": f'{max(rest):+.1f}', "md_low5_ep": m["fifths"][0]["episodes"]}
+
+
 # --- Then & Now #1: bubbles ---------------------------------------------------------------------------------------
 TN = ROOT / "results" / "then_now" / "bubbles.json"
 TN_COLOURS = {"1929": "#3987e5", "1966": "#d95926", "2000": "#199e70", "2021": "#c98500", "now": "#e6f0f8"}
@@ -1551,6 +1606,7 @@ def build() -> str:
     wdc = json.loads(WD.read_text(encoding="utf-8")) if WD.exists() else snap.get("wikidata", {})
     cyc = json.loads(CYC.read_text(encoding="utf-8")) if CYC.exists() else snap.get("cycles", {})
     rgm = json.loads(RGM.read_text(encoding="utf-8")) if RGM.exists() else snap.get("regimes", {})
+    mood = json.loads(MOOD.read_text(encoding="utf-8")) if MOOD.exists() else snap.get("moods", {})
     tn = json.loads(TN.read_text(encoding="utf-8")) if TN.exists() else snap.get("then_now", {})
     tn2 = json.loads(TN2.read_text(encoding="utf-8")) if TN2.exists() else snap.get("then_now_inflation", {})
     enrg = energy_data() or snap.get("energy", {})
@@ -1559,7 +1615,7 @@ def build() -> str:
     wmap = map_data() or snap.get("map", {})
     trade_table, links_table = trade_html(trd)
     SNAP.write_text(json.dumps({**{k: int(s[k]) for k in ["facts", "companies", "filings", "news", "news_tickers"]},
-                                "backtest": bt, "zones": zones, "countries": ctry, "energy": enrg, "trade": trd, "map": wmap, "industry": indu, "chain": chain, "inside": inside, "people": ppl, "dynamics": dyn, "chronicle": chron, "societies": soc, "then_now": tn, "then_now_inflation": tn2, "wikidata": wdc, "cycles": cyc, "regimes": rgm}, ensure_ascii=False, indent=1), encoding="utf-8")
+                                "backtest": bt, "zones": zones, "countries": ctry, "energy": enrg, "trade": trd, "map": wmap, "industry": indu, "chain": chain, "inside": inside, "people": ppl, "dynamics": dyn, "chronicle": chron, "societies": soc, "then_now": tn, "then_now_inflation": tn2, "wikidata": wdc, "cycles": cyc, "regimes": rgm, "moods": mood}, ensure_ascii=False, indent=1), encoding="utf-8")
     zone_table, fwd_table = zones_html(zones)
     ns = zones.get("new_summary", {"market": {"n": 0, "drawdown": 0, "return": 0}, "crypto": {"n": 0, "drawdown": 0, "return": 0}})
     tiles = [
@@ -1588,7 +1644,7 @@ def build() -> str:
         mix_head=mix_head, mix_table=mix_table, energy_table=energy_table, elast=enrg.get("last", ""),
         eprev=(enrg.get("last") or 10) - 10,
         sector_table=sector_table, sector_legend=sector_legend, makers_table=makers_table,
-        dyn_table=dynamics_html(dyn), chron_svg=chron_svg, then_now=then_now, chron_list=chron_list, chron_n=len(chron.get("events", [])), **societies_html(soc), **wikidata_html(wdc), **cycles_html(cyc), **regimes_html(rgm), **then_now_html(tn), **inflation_html(tn2), corr_bars=corr_bars, people_table=people_table, ppy=ppl.get("pc_year", ""), ppn=ppl.get("n", 0),
+        dyn_table=dynamics_html(dyn), chron_svg=chron_svg, then_now=then_now, chron_list=chron_list, chron_n=len(chron.get("events", [])), **societies_html(soc), **wikidata_html(wdc), **cycles_html(cyc), **regimes_html(rgm), **moods_html(mood), **then_now_html(tn), **inflation_html(tn2), corr_bars=corr_bars, people_table=people_table, ppy=ppl.get("pc_year", ""), ppn=ppl.get("n", 0),
         inside_table=inside_table, inside_legend=inside_legend, sy1=inside.get("year", ""), sy0=inside.get("y0", ""),
         chain_head=chain_head, chain_table=chain_table, cy1=chain.get("year", ""), cy0=chain.get("y0", ""),
         iy0=indu.get("y0", ""), iy1=indu.get("y1", ""), world_map=map_html(wmap), trade_table=trade_table, links_table=links_table, t_exp=trd.get("exporters", 0), t_links=fmt(trd.get("links_n", 0)),
@@ -2089,6 +2145,38 @@ footer {{ padding-block: 36px; color: var(--muted); font-size: 14px; }}
       </table>
     </div>
     <p class="updated">[[Latest year since 2010 for each figure. * Share who say "most people can be trusted" (World Values Survey). Religion: self-identification, Pew Research Center 2020. Children per woman below 2.1 means each generation is smaller than the last.||Последний год с 2010 по каждому показателю. * Доля тех, кто говорит «большинству людей можно доверять» (World Values Survey). Религия: самоопределение, Pew Research Center 2020. Меньше 2,1 детей на женщину — каждое поколение меньше предыдущего.]]</p>
+
+    <h3 id="moods">[[Moods — do feelings lead, or follow?||Настроения — чувства ведут или следуют?]]</h3>
+    <p class="intro">[[Markets are made by people, and people have moods. Three measures: how US households feel about money (University of Michigan survey, since 1952), how uncertain US newspapers sound about the economy (EPU index, since 1985), and the tone of the world's online news in 65 languages (GDELT, since {md_g_from}).||Рынки делают люди, а у людей есть настроение. Три мерки: как американские семьи оценивают свои деньги (опрос Мичиганского университета, с 1952 года), насколько неуверенно газеты США пишут об экономике (индекс EPU, с 1985 года) и тон мировых онлайн-новостей на 65 языках (GDELT, с {md_g_from} года).]]</p>
+    <div class="findings">
+      <div><p class="num">{md_sent}</p><p class="sub">[[US consumer sentiment ({md_sent_asof}) — near the lowest ever ({md_sent_min} in {md_sent_min_d}); the median since 1952 is {md_sent_med}||настроение потребителей США ({md_sent_asof}) — у самого низкого уровня за всё время ({md_sent_min} в {md_sent_min_d}); медиана с 1952 года — {md_sent_med}]]</p></div>
+      <div><p class="num">{md_epu}</p><p class="sub">[[economic uncertainty in US newspapers — higher than in {md_epu_pct}% of months since 1985; the record, {md_epu_max}, was in {md_epu_max_d}||экономическая неопределённость в газетах США — выше, чем в {md_epu_pct}% месяцев с 1985 года; рекорд {md_epu_max} был в {md_epu_max_d}]]</p></div>
+      <div><p class="num">{md_ml} / {md_tl}</p><p class="sub">[[news follows the market: a bad week for stocks makes next week's news gloomier ({md_ml}, reliable), gloomy news does not move next week's market ({md_tl})||новости идут за рынком: плохая неделя на бирже делает новости следующей недели мрачнее ({md_ml}, надёжно), а мрачные новости рынок следующей недели не двигают ({md_tl})]]</p></div>
+    </div>
+{md_charts}
+{md_news}
+    <p class="updated">[[News tone: GDELT's word-based score of each article, averaged by week — a measure of wording, not a survey. Share of news: the percentage of all monitored articles that mention the word.||Тон новостей — оценка GDELT по словам каждой статьи, средняя за неделю: мерка формулировок, а не опрос. Доля новостей — процент всех отслеживаемых статей, где встречается слово.]]</p>
+    <h4>[[What comes first?||Что идёт первым?]]</h4>
+    <div class="table-wrap">
+      <table class="ctry dyntab">
+        <thead><tr><th>[[Link||Связь]]</th><th>[[Effect (line: 95% range)||Эффект (линия: 95% диапазон)]]</th><th>[[Observations||Наблюдений]]</th></tr></thead>
+        <tbody>
+{md_tests}
+        </tbody>
+      </table>
+    </div>
+    <p class="updated">[[Standardised effect, holding the past of the other series fixed; 95% range from 1,000 resamples of blocks (24 months, or 8 weeks) because the windows overlap; * = the range does not cross zero. Stocks: S&amp;P 500 with dividends after inflation; economy: US industrial production.||Стандартизированный эффект при фиксированном прошлом другого ряда; 95% диапазон из 1 000 пересэмплирований блоками (24 месяца или 8 недель), потому что окна перекрываются; * — диапазон не пересекает ноль. Акции — S&amp;P 500 с дивидендами после инфляции; экономика — промышленное производство США.]]</p>
+    <div class="table-wrap">
+      <table class="ctry">
+        <thead><tr><th>[[Consumer sentiment at the start||Настроение потребителей на старте]]</th><th>[[Stocks over the next 12 months, real, median||Акции за следующие 12 месяцев, реально, медиана]]</th><th>[[Below zero||Ниже нуля]]</th><th>[[Separate episodes (5-year periods)||Отдельных эпизодов (пятилетки)]]</th></tr></thead>
+        <tbody>
+{md_fifths}
+        </tbody>
+      </table>
+    </div>
+    <p class="honest">[[<b>Moods follow more than they lead.</b> Week by week, the news reacts to the market, not the other way round. Over a year, neither feelings nor markets reliably come first; the hint that consumer mood comes before industry is just short of reliable. After the gloomiest fifth of months since 1978, stocks did a little better over the next year ({md_low5}% against {md_rest_lo}…{md_rest_hi}%) — the old "buy when others are fearful" — but that rests on about {md_low5_ep} episodes and is not a rule.
+      Today is an unusual mix: households are about as gloomy as ever and newspapers sound uncertain, while the tone of world economic news is milder than usual (above {md_tone_pct}% of weeks since 2017). Feelings tell us how people experience prices and jobs — useful context, not a timer.||<b>Настроения скорее следуют, чем ведут.</b> Неделя за неделей новости реагируют на рынок, а не наоборот. На горизонте года ни чувства, ни рынки надёжно не идут первыми; намёк, что настроение потребителей идёт перед промышленностью, чуть-чуть не дотягивает до надёжного. После самой мрачной пятой части месяцев с 1978 года акции за следующий год дали немного больше ({md_low5}% против {md_rest_lo}…{md_rest_hi}%) — старое «покупай, когда другие боятся», — но это всего около {md_low5_ep} эпизодов, а не правило.
+      Сегодня необычное сочетание: семьи мрачны почти как никогда, газеты звучат неуверенно, а тон мировых новостей об экономике мягче обычного (выше {md_tone_pct}% недель с 2017 года). Чувства показывают, как люди переживают цены и работу, — полезный контекст, а не таймер.]]</p>
   </div>
 </section>
 
@@ -2503,7 +2591,7 @@ footer {{ padding-block: 36px; color: var(--muted); font-size: 14px; }}
 
 <footer>
   <div class="wrap">
-    <p>[[Built with Python, pandas, DuckDB, LightGBM and parquet. Data: Binance, Yahoo Finance, SEC EDGAR, FRED, Google News, CoinGecko (live), IMF, World Bank, OECD, UN Comtrade, Our World in Data, Maddison Project, HYDE, Seshat, Wikidata, Natural Earth.||Сделано на Python, pandas, DuckDB, LightGBM и parquet. Данные: Binance, Yahoo Finance, SEC EDGAR, FRED, Google News, CoinGecko (вживую), МВФ, Всемирный банк, OECD, UN Comtrade, Our World in Data, Maddison Project, HYDE, Seshat, Natural Earth.]]</p>
+    <p>[[Built with Python, pandas, DuckDB, LightGBM and parquet. Data: Binance, Yahoo Finance, SEC EDGAR, FRED, Google News, CoinGecko (live), IMF, World Bank, OECD, UN Comtrade, Our World in Data, Maddison Project, HYDE, Seshat, Wikidata, GDELT, University of Michigan, EPU, Natural Earth.||Сделано на Python, pandas, DuckDB, LightGBM и parquet. Данные: Binance, Yahoo Finance, SEC EDGAR, FRED, Google News, CoinGecko (вживую), МВФ, Всемирный банк, OECD, UN Comtrade, Our World in Data, Maddison Project, HYDE, Seshat, Natural Earth.]]</p>
     <p>[[Research project, not investment advice.||Исследовательский проект, не инвестиционный совет.]] · <a href="{repo}">GitHub</a> · [[Page built||Страница собрана]] {built}</p>
   </div>
 </footer>

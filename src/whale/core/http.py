@@ -17,7 +17,7 @@ HOST_INTERVAL = {
     "fred.stlouisfed.org": 0.5,
     "feeds.finance.yahoo.com": 1.0,
     "news.google.com": 1.5,
-    "api.gdeltproject.org": 5.5,  # GDELT: one request every 5 seconds
+    "api.gdeltproject.org": 8.0,  # GDELT: one request every 5 seconds (keep a margin)
     "data-api.binance.vision": 0.2,
     "query1.finance.yahoo.com": 1.0,
     "api.worldbank.org": 0.5,
