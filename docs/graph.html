@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HorizonForge — graph of links</title>
+<meta name="description" content="Countries, industries and companies as one network: who sells to whom, whose work is inside whose exports, which industries carry each economy, and where the companies sit.">
+<script>
+(function () {
+  var l = null;
+  try { l = localStorage.getItem("hf-lang"); } catch (e) {}
+  if (!l) l = (navigator.language || "").toLowerCase().indexOf("ru") === 0 ? "bridge" : "en";
+  document.documentElement.setAttribute("data-lang", l);
+})();
+</script>
+<style>
+:root {
+  --bg: #04101c; --bg2: #071a2c; --card: rgba(255,255,255,.04); --line: rgba(255,255,255,.10);
+  --text: #e6f0f8; --muted: #8ba3b8; --accent: #38bdf8; --accent2: #f5b14c;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+a { color: var(--accent); }
+.wrap { max-width: 1180px; margin: 0 auto; padding-inline: 16px; }
+html[data-lang="en"] .t > .ru, html[data-lang="ru"] .t > .en { display: none; }
+html[data-lang="bridge"] .t > .ru { display: block; font-size: .8em; font-weight: 400; color: var(--muted); line-height: 1.45; margin-top: 2px; }
+html[data-lang="bridge"] .inl .t > .ru, html[data-lang="bridge"] li .t > .ru, html[data-lang="bridge"] .toggles .t > .ru { display: inline; margin-left: 4px; }
+nav.top { position: sticky; top: 0; z-index: 10; background: rgba(4,16,28,.88); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+nav.top .wrap { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding-block: 10px; }
+nav.top .brand { font-weight: 800; letter-spacing: .2em; color: var(--text); text-decoration: none; margin-right: auto; }
+nav.top .back { font-size: 13px; color: #c3d4e2; text-decoration: none; }
+html[data-lang="bridge"] nav.top .back .ru { display: none; }
+.lang { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+.lang button { background: none; border: 0; color: var(--muted); padding: 5px 12px; font: inherit; font-size: 13px; cursor: pointer; }
+.lang button[aria-pressed="true"] { background: var(--accent); color: #032033; font-weight: 700; }
+header.hero { background: radial-gradient(ellipse at 70% 0%, #0e4a73 0%, transparent 60%), linear-gradient(180deg, var(--bg2), var(--bg));
+  padding-block: 36px 24px; border-bottom: 1px solid var(--line); }
+.eyebrow { text-transform: uppercase; letter-spacing: .3em; font-size: 13px; color: var(--accent); margin: 0; }
+h1 { font-size: clamp(32px, 5.5vw, 54px); line-height: 1.05; margin: 10px 0 10px; letter-spacing: -.02em; }
+.lead { color: #c3d4e2; max-width: 800px; margin: 0; }
+section { padding-block: 32px; border-bottom: 1px solid var(--line); }
+h2 { font-size: clamp(22px, 3.2vw, 28px); margin: 0 0 8px; }
+h3 { margin: 0 0 6px; font-size: 17px; }
+.intro { color: var(--muted); max-width: 800px; margin: 0 0 14px; }
+.findings { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 14px; }
+.findings > div { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 18px; }
+.findings .num { font-size: 28px; font-weight: 800; color: var(--accent); margin: 0; font-variant-numeric: tabular-nums; }
+.findings p { margin: 6px 0 0; color: #c3d4e2; font-size: 15px; }
+.findings ol, .findings ul { margin: 6px 0 0; padding-left: 20px; color: #c3d4e2; font-size: 15px; }
+.toggles { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin: 0 0 10px; font-size: 14px; color: #c3d4e2; }
+.toggles label { cursor: pointer; white-space: nowrap; }
+.toggles i { display: inline-block; width: 18px; height: 3px; border-radius: 2px; vertical-align: 4px; margin: 0 4px 0 2px; }
+.toggles i.dash { height: 0; border-top: 2px dashed; background: none !important; }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; align-items: start; }
+@media (max-width: 980px) { .layout { grid-template-columns: 1fr; } }
+.graph-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; background: var(--bg2); }
+.graph-wrap svg { display: block; width: 100%; min-width: 760px; height: auto; }
+svg .col { fill: var(--muted); font-size: 12px; letter-spacing: .15em; text-transform: uppercase; }
+svg .e { fill: none; stroke-linecap: round; transition: stroke-opacity .15s; }
+svg .n circle { stroke: var(--bg2); stroke-width: 1.5; cursor: pointer; }
+svg .n text { fill: #c3d4e2; font-size: 12.5px; cursor: pointer; paint-order: stroke; stroke: var(--bg2); stroke-width: 3px; }
+svg .n.on text { fill: var(--text); font-weight: 700; }
+svg .n.on circle { stroke: var(--text); stroke-width: 2; }
+svg.dim .e { stroke-opacity: .04 !important; }
+svg.dim .e.lit { stroke-opacity: .9 !important; }
+svg.dim .n { opacity: .25; }
+svg.dim .n.lit, svg.dim .n.on { opacity: 1; }
+html[data-lang="ru"] svg .lbl-en, html:not([data-lang="ru"]) svg .lbl-ru { display: none; }
+.panel { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; font-size: 14px; position: sticky; top: 64px; max-height: calc(100vh - 80px); overflow: auto; }
+.panel h3 { font-size: 18px; margin: 0; }
+.panel .k { color: var(--muted); margin: 2px 0 10px; }
+.panel h4 { margin: 12px 0 4px; font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+.panel ul { margin: 0; padding-left: 18px; }
+.panel li { margin: 1px 0; }
+.panel .v { color: var(--muted); font-variant-numeric: tabular-nums; }
+.panel button.lk { background: none; border: 0; padding: 0; color: var(--accent); font: inherit; cursor: pointer; text-align: left; }
+.honest { border-left: 3px solid var(--accent2); padding: 4px 0 4px 16px; color: #c3d4e2; margin: 18px 0 0; max-width: 860px; }
+footer { padding-block: 28px; color: var(--muted); font-size: 14px; }
+</style>
+</head>
+<body>
+<nav class="top">
+  <div class="wrap">
+    <a class="brand" href="index.html">HORIZONFORGE</a>
+    <a class="back" href="country.html"><span class="t"><span class="en">Country page</span><span class="ru">Страница страны</span></span></a>
+    <a class="back" href="index.html"><span class="t"><span class="en">← Main page</span><span class="ru">← Главная</span></span></a>
+    <span class="lang" role="group" aria-label="Language">
+      <button data-set="ru">RU</button><button data-set="bridge" title="English with Russian hints">RU→EN</button><button data-set="en">EN</button>
+    </span>
+  </div>
+</nav>
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow"><span class="t"><span class="en">Graph of links</span><span class="ru">Граф связей</span></span></p>
+    <h1><span class="t"><span class="en">Countries · industries · companies</span><span class="ru">Страны · отрасли · компании</span></span></h1>
+    <p class="lead"><span class="t"><span class="en">One network instead of separate tables: who sells to whom, whose work sits inside whose exports, which industries carry each economy, and where the companies the whale follows are at home. Point at a node to see its links; click to pin it.</span><span class="ru">Одна сеть вместо отдельных таблиц: кто кому продаёт, чья работа сидит внутри чужого экспорта, какие отрасли несут каждую экономику и где дома компании, за которыми следит кит. Наведите на узел, чтобы увидеть его связи; нажмите, чтобы закрепить.</span></span></p>
+  </div>
+</header>
+<main>
+  <section id="findings"><div class="wrap"><h2><span class="t"><span class="en">What the whole network shows</span><span class="ru">Что показывает вся сеть</span></span></h2><div id="find"></div></div></section>
+  <section id="net"><div class="wrap">
+    <h2><span class="t"><span class="en">The network</span><span class="ru">Сеть</span></span></h2>
+    <p class="intro" id="netintro"></p>
+    <div class="toggles" id="toggles"></div>
+    <div class="layout">
+      <div class="graph-wrap" id="gw"></div>
+      <aside class="panel" id="panel"></aside>
+    </div>
+    <p class="honest"><span class="t"><span class="en"><b>Honest limits:</b> only the strongest links are drawn (3 biggest buyers, 2 biggest foreign sources, 3 biggest industries per country), so small but real ties are missing. The companies are the whale's US-listed sample — mostly American, biased to big and famous names; Europe is the next step. A company's industry comes from its single SEC code, mapped by hand to OECD industries; its "home" is the business address, not where it makes or sells. Trade and value chains are country totals for 2023 (Comtrade) and the latest OECD TiVA year.</span><span class="ru"><b>Честные ограничения:</b> нарисованы только самые сильные связи (3 главных покупателя, 2 главных иностранных источника, 3 главные отрасли у каждой страны), поэтому небольшие, но настоящие связи не видны. Компании — выборка кита из бирж США: в основном американские, с перекосом к крупным и известным; Европа — следующий шаг. Отрасль компании взята из её одного кода SEC и вручную сопоставлена отраслям OECD; «дом» — адрес штаб-квартиры, а не место, где она производит или продаёт. Торговля и цепочки — итоги по странам за 2023 год (Comtrade) и последний год OECD TiVA.</span></span></p>
+  </div></section>
+</main>
+<footer><div class="wrap"><span class="t"><span class="en">Sources: UN Comtrade, OECD Trade in Value Added, SEC EDGAR (company profiles and reports), FRED (exchange rates). Built by the HorizonForge whale —</span><span class="ru">Источники: UN Comtrade, OECD TiVA, SEC EDGAR (профили и отчёты компаний), FRED (курсы валют). Собрано китом HorizonForge —</span></span> <a href="https://github.com/horizonforge-data/HorizonForge">GitHub</a></div></footer>
+<script>
+(function () {
+  var COL = { trade: "#d95926", chain: "#9085e9", makes: "#3987e5", in: "#199e70", home: "#c98500" };
+  var ETXT = { trade: ["sells to (3 biggest buyers)", "продаёт (3 главных покупателя)"], chain: ["value inside its exports from (2 biggest)", "чья стоимость внутри экспорта (2 главных)"],
+               makes: ["industries carrying its exports (3 biggest)", "отрасли, несущие экспорт (3 главные)"], in: ["company in industry", "компания в отрасли"], home: ["company's home country", "страна штаб-квартиры"] };
+  var SHOW = { trade: false, chain: false, makes: true, in: true, home: false };
+  var MAXCO = 60;
+  var G = null, pinned = null;
+  function T(en, ru) { return '<span class="t"><span class="en">' + en + '</span><span class="ru">' + ru + '</span></span>'; }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function n(v, d) { return v == null ? "—" : Number(v).toLocaleString("en-US", { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); }
+  function bn(v) { return v == null ? "—" : v >= 1000 ? "$" + n(v / 1000, 2) + T(" tn", " трлн") : "$" + n(v, v < 10 ? 1 : 0) + T(" bn", " млрд"); }
+  function nm(x) { return x.type === "company" ? esc(x.en) : T(esc(x.en), esc(x.ru)); }
+
+  function findings(F) {
+    var fb = F.first_buyer, li = function (a) { return '<li>' + T(esc(a[1]), esc(a[2])) + ': <b>' + a[3] + '</b></li>'; };
+    return '<div class="findings">' +
+      '<div><p class="num">' + fb[0][3] + ' · ' + fb[1][3] + '</p><p>' + T("countries have <b>" + esc(fb[0][1]) + "</b> as their No.1 buyer; <b>" + esc(fb[1][1]) + "</b> is No.1 for " + fb[1][3] + " (of " + F.reporters + " reporting, " + F.year + ").",
+        "стран имеют <b>" + esc(fb[0][2]) + "</b> главным покупателем; <b>" + esc(fb[1][2]) + "</b> — главный для " + fb[1][3] + " (из " + F.reporters + " отчитавшихся, " + F.year + ").") + '</p><ol>' + fb.slice(2, 6).map(li).join("") + '</ol><p style="font-size:13px;color:var(--muted)">' + T(F.hidden.length + " countries name \"areas not specified\" as their biggest destination (oil states of the Gulf among them); for them the biggest named buyer is used.",
+        "У " + F.hidden.length + " стран крупнейшее направление — «районы не указаны» (среди них нефтяные страны Залива); для них взят крупнейший названный покупатель.") + '</p></div>' +
+      '<div><p class="num">' + F.share1_median + '%</p><p>' + T("of exports go to the single biggest buyer in the typical country (median). For " + F.share1_over50 + " countries it is more than half. Most tied (exports over $5 bn):",
+        "экспорта уходит одному главному покупателю в типичной стране (медиана). У " + F.share1_over50 + " стран — больше половины. Сильнее всех привязаны (экспорт больше $5 млрд):") + '</p><ul>' +
+        F.most_dependent.map(function (a) { return '<li>' + T(esc(a[1]) + " → " + esc(a[4]), esc(a[2]) + " → " + esc(a[5])) + ' <b>' + a[6] + '%</b></li>'; }).join("") + '</ul></div>' +
+      '<div><p class="num">' + F.top3_buyer[0][3] + '</p><p>' + T("countries have " + esc(F.top3_buyer[0][1]) + " among their 3 biggest buyers. Next:", "стран имеют " + esc(F.top3_buyer[0][2]) + " среди трёх главных покупателей. Дальше:") + '</p><ol>' + F.top3_buyer.slice(1, 6).map(li).join("") + '</ol></div>' +
+      '<div><p class="num">$' + n(F.revenue_total, 1) + T(" tn", " трлн") + '</p><p>' + T("a year of revenue of " + F.sized + " of the whale's " + F.companies + " companies (" + F.companies_us + " American). By industry:", "годовая выручка " + F.sized + " из " + F.companies + " компаний кита (" + F.companies_us + " американских). По отраслям:") + '</p><ol>' +
+        F.revenue_by_industry.map(function (a) { return '<li>' + T(a[1], a[2]) + ': <b>$' + n(a[3], 2) + T(" tn", " трлн") + '</b></li>'; }).join("") + '</ol></div>' +
+      '</div>';
+  }
+
+  function build() {
+    var nodes = G.nodes, byId = {};
+    nodes.forEach(function (x) { byId[x.id] = x; x.links = []; });
+    G.edges.forEach(function (e) { if (byId[e.s] && byId[e.t]) { byId[e.s].links.push(e); byId[e.t].links.push(e); } });
+    var inds = nodes.filter(function (x) { return x.type === "industry"; });
+    inds.forEach(function (x, i) { x.order = i; });
+    var cos = nodes.filter(function (x) { return x.type === "company"; });
+    var keep = cos.slice().sort(function (a, b) { return (b.size || 0) - (a.size || 0); }).slice(0, MAXCO);
+    cos.forEach(function (c) { var h = c.links.find(function (e) { return e.type === "home"; }); if (h && h.t !== "USA" && keep.indexOf(c) < 0) keep.push(c); });
+    cos.forEach(function (c) { c.drawn = keep.indexOf(c) >= 0; c.ind = byId[c.links.find(function (e) { return e.type === "in"; }).t]; });
+    var drawnCo = cos.filter(function (c) { return c.drawn; }).sort(function (a, b) { return a.ind.order - b.ind.order || (b.size || 0) - (a.size || 0); });
+    var ctry = nodes.filter(function (x) { return x.type === "country"; });
+    ctry.forEach(function (c) {
+      var m = c.links.filter(function (e) { return e.type === "makes"; }).map(function (e) { return byId[e.t].order; });
+      var h = c.links.filter(function (e) { return e.type === "home"; }).map(function (e) { return byId[e.s].ind.order; });
+      var all = m.length ? m : h;
+      c.bary = all.length ? all.reduce(function (a, b) { return a + b; }, 0) / all.length : 99;
+    });
+    ctry.sort(function (a, b) { return a.bary - b.bary; });
+    // only industries with a drawn link
+    var indsUsed = inds.filter(function (i) { return i.links.some(function (e) { return e.type === "makes" || (e.type === "in" && byId[e.s].drawn); }); });
+    var W = 1000, Tp = 40, B = 16, H = Math.max(ctry.length * 26, indsUsed.length * 30, drawnCo.length * 16) + Tp + B;
+    var X = { country: 250, industry: 520, company: 760 };
+    function place(arr, x) { var st = (H - Tp - B) / arr.length; arr.forEach(function (v, i) { v.x = x; v.y = Tp + st * (i + .5); }); }
+    place(ctry, X.country); place(indsUsed, X.industry); place(drawnCo, X.company);
+    function rad(v, mx, lo, hi) { return v == null ? lo : lo + (hi - lo) * Math.sqrt(v / mx); }
+    var mxC = Math.max.apply(null, ctry.map(function (c) { return c.size || 0; })), mxI = Math.max.apply(null, indsUsed.map(function (c) { return c.size || 0; })),
+        mxP = Math.max.apply(null, drawnCo.map(function (c) { return c.size || 0; }));
+    ctry.forEach(function (c) { c.r = rad(c.size, mxC, 3, 11); });
+    indsUsed.forEach(function (c) { c.r = rad(c.size, mxI, 4, 12); });
+    drawnCo.forEach(function (c) { c.r = rad(c.size, mxP, 2.5, 7); });
+    var p = ['<text class="col" x="' + X.country + '" y="18" text-anchor="middle">' + T("countries", "страны").replace(/<[^>]+>/g, function (t) { return t; }) + '</text>'];
+    p = ['<text class="col lbl-en" x="' + X.country + '" y="20" text-anchor="middle">countries</text><text class="col lbl-ru" x="' + X.country + '" y="20" text-anchor="middle">страны</text>',
+         '<text class="col lbl-en" x="' + X.industry + '" y="20" text-anchor="middle">industries</text><text class="col lbl-ru" x="' + X.industry + '" y="20" text-anchor="middle">отрасли</text>',
+         '<text class="col lbl-en" x="' + X.company + '" y="20" text-anchor="middle">companies</text><text class="col lbl-ru" x="' + X.company + '" y="20" text-anchor="middle">компании</text>'];
+    var eid = 0;
+    G.edges.forEach(function (e) {
+      var a = byId[e.s], b = byId[e.t]; if (!a || !b || a.x == null || b.x == null) { e.el = null; return; }
+      var d;
+      if (e.type === "trade" || e.type === "chain") { // arcs on the left of the country column
+        var bulge = Math.min(200, 30 + Math.abs(a.y - b.y) * .35);
+        d = "M" + (a.x - a.r) + "," + a.y + " C" + (a.x - bulge) + "," + a.y + " " + (b.x - bulge) + "," + b.y + " " + (b.x - b.r) + "," + b.y;
+      } else {
+        var mx = (a.x + b.x) / 2;
+        d = "M" + a.x + "," + a.y + " C" + mx + "," + a.y + " " + mx + "," + b.y + " " + b.x + "," + b.y;
+      }
+      var w = e.type === "makes" ? 0.8 + Math.min(4, (e.pct || 0) / 8) : e.type === "trade" || e.type === "chain" ? 0.8 + Math.min(4, (e.pct || 0) / 8) : 1;
+      e.el = "e" + (eid++);
+      p.push('<path id="' + e.el + '" class="e t-' + e.type + '" d="' + d + '" style="stroke:' + COL[e.type] + ';stroke-width:' + w.toFixed(1) + ';stroke-opacity:' + (e.type === "in" ? .35 : .3) + (e.type === "chain" ? ';stroke-dasharray:4 3' : '') + (SHOW[e.type] ? '' : ';display:none') + '"/>');
+    });
+    function nodeSvg(v, anchor, dx) {
+      var col = v.type === "country" ? "#e6f0f8" : v.type === "industry" ? "#3987e5" : "#199e70";
+      var lab = function (t, cls) { return '<text class="' + cls + '" x="' + (v.x + dx) + '" y="' + (v.y + 4) + '" text-anchor="' + anchor + '">' + esc(t) + '</text>'; };
+      var txt = v.type === "company" ? lab(v.ticker + " · " + v.en.slice(0, 24), "") : lab(v.en, "lbl-en") + lab(v.ru, "lbl-ru");
+      return '<g class="n" data-id="' + v.id + '"><circle cx="' + v.x + '" cy="' + v.y + '" r="' + v.r.toFixed(1) + '" style="fill:' + col + '"/>' + txt + '</g>';
+    }
+    ctry.forEach(function (v) { p.push(nodeSvg(v, "end", -v.r - 5)); });
+    indsUsed.forEach(function (v) { p.push(nodeSvg(v, "start", v.r + 5)); });
+    drawnCo.forEach(function (v) { p.push(nodeSvg(v, "start", v.r + 5)); });
+    document.getElementById("gw").innerHTML = '<svg id="g" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Network of countries, industries and companies">' + p.join("") + '</svg>';
+    var svg = document.getElementById("g");
+    function light(id) {
+      svg.querySelectorAll(".lit").forEach(function (x) { x.classList.remove("lit"); });
+      svg.querySelectorAll(".n.on").forEach(function (x) { x.classList.remove("on"); });
+      if (!id) { svg.classList.remove("dim"); return; }
+      svg.classList.add("dim");
+      var v = byId[id];
+      svg.querySelector('.n[data-id="' + id + '"]').classList.add("on");
+      v.links.forEach(function (e) {
+        if (!e.el) return;
+        var el = document.getElementById(e.el); el.classList.add("lit"); el.style.display = "";
+        [e.s, e.t].forEach(function (k) { var g = svg.querySelector('.n[data-id="' + k + '"]'); if (g) g.classList.add("lit"); });
+      });
+    }
+    function reset() { G.edges.forEach(function (e) { if (e.el) document.getElementById(e.el).style.display = SHOW[e.type] ? "" : "none"; }); }
+    svg.addEventListener("mouseover", function (ev) { var g = ev.target.closest(".n"); if (g && !pinned) { reset(); light(g.dataset.id); panel(byId[g.dataset.id]); } });
+    svg.addEventListener("mouseout", function (ev) { var g = ev.target.closest(".n"); if (g && !pinned) { reset(); light(null); } });
+    svg.addEventListener("click", function (ev) {
+      var g = ev.target.closest(".n");
+      if (!g) { pinned = null; reset(); light(null); return; }
+      pinned = pinned === g.dataset.id ? null : g.dataset.id; reset(); light(pinned); if (pinned) panel(byId[pinned]);
+    });
+    document.getElementById("panel").addEventListener("click", function (ev) {
+      var b = ev.target.closest("button.lk"); if (!b) return;
+      var v = byId[b.dataset.id]; pinned = v.x != null ? v.id : null; reset(); light(pinned); panel(v);
+    });
+    window.__select = function (id) { pinned = id; reset(); light(id); panel(byId[id]); };
+    G.byId = byId;
+  }
+
+  function lk(v) { return '<button class="lk" data-id="' + v.id + '">' + nm(v) + '</button>'; }
+  function panel(v) {
+    var B = G.byId, h = '<h3>' + nm(v) + '</h3>', L = v.links;
+    var out = function (type, dir) { return L.filter(function (e) { return e.type === type && (dir ? e[dir] === v.id : true); }); };
+    if (v.type === "country") {
+      h += '<p class="k">' + (v.reported ? T("Exports " + "$" + n(v.size) + " bn", "Экспорт $" + n(v.size) + " млрд") : T("No Comtrade report", "Нет отчёта в Comtrade")) + ' · <a href="country.html#' + v.id + '">' + T("country page →", "страница страны →") + '</a></p>';
+      var tr = out("trade", "s"); if (tr.length) h += '<h4>' + T("Sells most to", "Больше всего продаёт") + '</h4><ul>' + tr.map(function (e) { return '<li>' + lk(B[e.t]) + ' <span class="v">' + n(e.pct, 1) + '%</span></li>'; }).join("") + '</ul>';
+      var bu = out("trade", "t"); if (bu.length) h += '<h4>' + T("Is a top-3 buyer for", "Входит в тройку покупателей у") + '</h4><ul>' + bu.map(function (e) { return '<li>' + lk(B[e.s]) + ' <span class="v">' + n(e.pct, 1) + '%</span></li>'; }).join("") + '</ul>';
+      var ch = out("chain", "t"); if (ch.length) h += '<h4>' + T("Foreign value inside its exports", "Чужая стоимость в его экспорте") + '</h4><ul>' + ch.map(function (e) { return '<li>' + lk(B[e.s]) + ' <span class="v">' + n(e.pct, 1) + '%</span></li>'; }).join("") + '</ul>';
+      var ch2 = out("chain", "s"); if (ch2.length) h += '<h4>' + T("Its value sits inside exports of", "Его стоимость сидит в экспорте") + '</h4><ul>' + ch2.map(function (e) { return '<li>' + lk(B[e.t]) + ' <span class="v">' + n(e.pct, 1) + '%</span></li>'; }).join("") + '</ul>';
+      var mk = out("makes"); if (mk.length) h += '<h4>' + T("Industries carrying its exports", "Отрасли, несущие экспорт") + '</h4><ul>' + mk.map(function (e) { return '<li>' + lk(B[e.t]) + ' <span class="v">' + n(e.pct, 1) + '%</span></li>'; }).join("") + '</ul>';
+      var hm = out("home"); if (hm.length) h += '<h4>' + T("Companies at home here", "Компании со штаб-квартирой здесь") + ' (' + hm.length + ')</h4><ul>' + hm.map(function (e) { return B[e.s]; }).sort(function (a, b) { return (b.size || 0) - (a.size || 0); }).slice(0, 25).map(function (c) { return '<li>' + lk(c) + ' <span class="v">' + (c.size ? bn(c.size) : "") + '</span></li>'; }).join("") + '</ul>';
+    } else if (v.type === "industry") {
+      h += '<p class="k">' + T("Value inside world exports (TiVA countries): " + "$" + n(v.size / 1000, 2) + " tn", "Стоимость внутри мирового экспорта (страны TiVA): $" + n(v.size / 1000, 2) + " трлн") + '</p>';
+      var cs = out("makes").sort(function (a, b) { return b.pct - a.pct; });
+      if (cs.length) h += '<h4>' + T("A top-3 industry for", "Входит в тройку отраслей у") + ' (' + cs.length + ')</h4><ul>' + cs.map(function (e) { return '<li>' + lk(B[e.s]) + ' <span class="v">' + n(e.pct, 1) + '%</span></li>'; }).join("") + '</ul>';
+      var co = out("in").map(function (e) { return B[e.s]; }).sort(function (a, b) { return (b.size || 0) - (a.size || 0); });
+      if (co.length) h += '<h4>' + T("Companies", "Компании") + ' (' + co.length + ')</h4><ul>' + co.map(function (c) { return '<li>' + lk(c) + ' <span class="v">' + (c.size ? bn(c.size) : "") + '</span></li>'; }).join("") + '</ul>';
+    } else {
+      var ind = B[out("in")[0].t], home = B[out("home")[0].t];
+      h += '<p class="k">' + esc(v.ticker) + ' · ' + esc(v.sic || "") + '</p><ul><li>' + T("Industry: ", "Отрасль: ") + lk(ind) + '</li><li>' + T("Home: ", "Дом: ") + lk(home) + '</li>' +
+        (v.size ? '<li>' + T("Revenue", "Выручка") + ' ' + (v.fy || "") + ': <b>' + bn(v.size) + '</b></li>' : '') + '</ul>' +
+        (v.drawn ? "" : '<p class="k">' + T("Not drawn (only the 60 biggest + all non-US companies are drawn).", "Не нарисована (на графе 60 крупнейших + все неамериканские).") + '</p>');
+    }
+    document.getElementById("panel").innerHTML = h;
+  }
+
+  function toggles() {
+    document.getElementById("toggles").innerHTML = Object.keys(COL).map(function (k) {
+      return '<label><input type="checkbox" data-k="' + k + '"' + (SHOW[k] ? " checked" : "") + '><i class="' + (k === "chain" ? "dash" : "") + '" style="background:' + COL[k] + ';border-color:' + COL[k] + '"></i>' + T(ETXT[k][0], ETXT[k][1]) + '</label>';
+    }).join("");
+    document.getElementById("toggles").addEventListener("change", function (ev) {
+      var k = ev.target.dataset.k; SHOW[k] = ev.target.checked;
+      G.edges.forEach(function (e) { if (e.el && e.type === k) document.getElementById(e.el).style.display = SHOW[k] ? "" : "none"; });
+    });
+  }
+  function setLang(l) {
+    document.documentElement.setAttribute("data-lang", l);
+    try { localStorage.setItem("hf-lang", l); } catch (e) {}
+    document.querySelectorAll(".lang button").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.set === l ? "true" : "false"); });
+  }
+  document.querySelectorAll(".lang button").forEach(function (b) { b.addEventListener("click", function () { setLang(b.dataset.set); }); });
+  setLang(document.documentElement.dataset.lang);
+  fetch("graph/data.json").then(function (r) { return r.json(); }).then(function (g) {
+    G = g;
+    document.getElementById("find").innerHTML = findings(g.findings);
+    var c = g.counts;
+    document.getElementById("netintro").innerHTML = T(c.country + " countries, " + c.industry + " industries, " + c.company + " companies. Countries are ordered so that those leaning on the same industries sit together; circle size = exports, value in world exports, or company revenue.",
+      c.country + " стран, " + c.industry + " отраслей, " + c.company + " компаний. Страны упорядочены так, что опирающиеся на одни отрасли стоят рядом; размер круга — экспорт, стоимость в мировом экспорте или выручка компании.");
+    toggles(); build();
+    var start = (location.hash || "#CHE").slice(1);
+    if (G.byId[start]) window.__select(start);
+  }).catch(function (e) { document.getElementById("find").textContent = "Could not load the graph (" + e.message + ")"; });
+})();
+</script>
+</body>
+</html>

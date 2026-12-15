@@ -36,6 +36,10 @@ SERIES = {
     # moods: what people feel and how uncertain the news sounds
     "UMCSENT": "Consumer sentiment (University of Michigan)",
     "USEPUINDXM": "Economic policy uncertainty, US newspapers (Baker-Bloom-Davis)",
+    "AEXCAUS": "Canadian dollars per US dollar, yearly average",
+    "AEXMXUS": "Mexican pesos per US dollar, yearly average",
+    "AEXUSEU": "US dollars per euro, yearly average",
+    "AEXTAUS": "Taiwan dollars per US dollar, yearly average",
 }
 
 

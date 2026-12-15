@@ -1887,7 +1887,7 @@ footer {{ padding-block: 36px; color: var(--muted); font-size: 14px; }}
   <div class="wrap">
     <a class="brand" href="#">HORIZONFORGE</a>
     <span class="links">
-      <a href="#markets">[[Markets||Рынки]]</a><a href="#test">[[Test||Проверка]]</a><a href="#countries">[[Countries||Страны]]</a><a href="country.html">[[Country page||Страница страны]]</a><a href="#industry">[[Industries||Отрасли]]</a><a href="#people">[[People||Люди]]</a><a href="#dynamics">[[Dynamics||Динамика]]</a><a href="#chronicle">[[Chronicle||Летопись]]</a><a href="#thennow">[[Then &amp; Now||Тогда и сейчас]]</a><a href="#energy">[[Energy||Энергия]]</a><a href="#trade">[[Trade||Торговля]]</a><a href="#results">[[Results||Результаты]]</a><a href="#next">[[Roadmap||План]]</a>
+      <a href="#markets">[[Markets||Рынки]]</a><a href="#test">[[Test||Проверка]]</a><a href="#countries">[[Countries||Страны]]</a><a href="country.html">[[Country page||Страница страны]]</a><a href="graph.html">[[Graph of links||Граф связей]]</a><a href="#industry">[[Industries||Отрасли]]</a><a href="#people">[[People||Люди]]</a><a href="#dynamics">[[Dynamics||Динамика]]</a><a href="#chronicle">[[Chronicle||Летопись]]</a><a href="#thennow">[[Then &amp; Now||Тогда и сейчас]]</a><a href="#energy">[[Energy||Энергия]]</a><a href="#trade">[[Trade||Торговля]]</a><a href="#results">[[Results||Результаты]]</a><a href="#next">[[Roadmap||План]]</a>
     </span>
     <span class="lang" role="group" aria-label="Language">
       <button data-set="ru">RU</button><button data-set="bridge" title="English with Russian hints">RU→EN</button><button data-set="en">EN</button>
@@ -2057,6 +2057,7 @@ footer {{ padding-block: 36px; color: var(--muted); font-size: 14px; }}
     <p class="intro">[[Every economy is a mix of three big parts: farming, industry (factories, mines, energy, construction) and services (trade, finance, health, IT, state).
       How the mix changes shows where a country is on its path. Data: World Bank national accounts.||Каждая экономика — смесь трёх больших частей: сельское хозяйство, промышленность (заводы, шахты, энергетика, стройка) и услуги (торговля, финансы, медицина, IT, государство).
       По тому, как меняется смесь, видно, где страна находится на своём пути. Данные: национальные счета Всемирного банка.]]</p>
+    <p class="cta" style="margin:0 0 8px"><a class="btn primary" href="graph.html">[[Graph: countries · industries · companies →||Граф: страны · отрасли · компании →]]</a></p>
 
     <h3>[[What the economy is made of — share of GDP||Из чего состоит экономика — доля в ВВП]]</h3>
     <div class="map-legend sector-legend">{sector_legend}</div>

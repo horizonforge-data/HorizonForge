@@ -153,3 +153,28 @@ def run_filings(ctx: Context) -> pd.DataFrame:
     out["period"] = pd.to_datetime(out["period"], errors="coerce")
     out["accepted"] = pd.to_datetime(out["accepted"], errors="coerce", utc=True)
     return out
+
+
+@source("sec.profiles", "company profile: industry code (SIC), home country/state, exchange", "sec_profiles",
+        ["ticker"], needs_env=(UA_ENV,), depends=("sec.tickers",), per_ticker=True)
+def run_profiles(ctx: Context) -> pd.DataFrame:
+    """One row per company from the same submissions file as sec.filings (cached, so it costs no extra requests)."""
+    ciks = _cik_map(ctx)
+    f = _sec_fetcher(ctx)
+    rows = []
+    for t in ctx.tickers:
+        cik = ciks.get(_norm(t))
+        if cik is None:
+            continue
+        try:
+            d = json.loads(f.get(f"https://data.sec.gov/submissions/CIK{int(cik):010d}.json", ttl_hours=24 * 30))
+        except Exception as e:
+            print(f"  ! {t}: {e}")
+            continue
+        biz = (d.get("addresses") or {}).get("business") or {}
+        rows.append({"ticker": _norm(t), "cik": int(cik), "name": d.get("name"), "sic": d.get("sic") or None,
+                     "sic_desc": d.get("sicDescription") or None, "state_inc": d.get("stateOfIncorporation") or None,
+                     "biz_code": biz.get("stateOrCountry"), "biz_place": biz.get("stateOrCountryDescription"),
+                     "biz_city": biz.get("city"), "exchanges": ",".join(x for x in (d.get("exchanges") or []) if x),
+                     "category": d.get("category"), "fy_end": d.get("fiscalYearEnd")})
+    return pd.DataFrame(rows)
