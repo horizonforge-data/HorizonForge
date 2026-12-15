@@ -40,6 +40,11 @@ SERIES = {
     "AEXMXUS": "Mexican pesos per US dollar, yearly average",
     "AEXUSEU": "US dollars per euro, yearly average",
     "AEXTAUS": "Taiwan dollars per US dollar, yearly average",
+    "AEXUSUK": "US dollars per British pound, yearly average",
+    "AEXSDUS": "Swedish kronor per US dollar, yearly average",
+    "AEXDNUS": "Danish kroner per US dollar, yearly average",
+    "AEXNOUS": "Norwegian kroner per US dollar, yearly average",
+    "AEXSZUS": "Swiss francs per US dollar, yearly average",
 }
 
 

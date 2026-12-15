@@ -1,0 +1,67 @@
+# European companies read from their official ESEF annual reports (filings.xbrl.org). name_like = SQL ILIKE pattern
+# on the filer's name; country = ISO2 of the regulator; industry = OECD TiVA code (set by hand); short = display name.
+country	name_like	industry	short
+FR	%LVMH%	C13T15	LVMH
+FR	L'OR_AL%	C20_21	L'Oréal
+FR	HERM%S INTERNATIONAL%	C13T15	Hermès
+FR	SCHNEIDER ELECTRIC%	C26_27	Schneider Electric
+FR	AIR LIQUIDE%	C20_21	Air Liquide
+FR	BNP PARIBAS%	K	BNP Paribas
+FR	AXA%	K	AXA
+FR	SAFRAN%	C29_30	Safran
+FR	VINCI%	F	Vinci
+FR	DANONE%	C10T12	Danone
+FR	KERING%	C13T15	Kering
+FR	ESSILORLUXOTTICA%	C31T33	EssilorLuxottica
+FR	ORANGE%	J	Orange
+FR	ENGIE%	D_E	Engie
+FR	CARREFOUR%	G	Carrefour
+FR	CAPGEMINI%	J	Capgemini
+FR	COMPAGNIE DE SAINT%GOBAIN%	C23	Saint-Gobain
+NL	AIRBUS%	C29_30	Airbus
+NL	ADYEN%	K	Adyen
+NL	PROSUS%	J	Prosus
+NL	HEINEKEN N%	C10T12	Heineken
+NL	KONINKLIJKE AHOLD%	G	Ahold Delhaize
+NL	WOLTERS KLUWER%	J	Wolters Kluwer
+ES	INDUSTRIA DE DISE%	G	Inditex
+ES	IBERDROLA%	D_E	Iberdrola
+ES	REPSOL%	C19	Repsol
+ES	TELEF%NICA, S.A.%	J	Telefónica
+ES	AENA%	H	Aena
+IT	ENEL S%	D_E	Enel
+IT	INTESA SANPAOLO%	K	Intesa Sanpaolo
+IT	UNICREDIT%	K	UniCredit
+IT	ASSICURAZIONI GENERALI%	K	Generali
+IT	LEONARDO%	C29_30	Leonardo
+IT	PRYSMIAN%	C26_27	Prysmian
+BE	KBC GROE%	K	KBC
+BE	UCB%	C20_21	UCB
+SE	AB VOLVO%	C29_30	Volvo
+SE	ATLAS COPCO%	C28	Atlas Copco
+SE	H & M%	G	H&M
+SE	SANDVIK%	C28	Sandvik
+DK	A.P. M%LLER%	H	Maersk
+DK	DSV%	H	DSV
+DK	VESTAS%	C28	Vestas
+DK	CARLSBERG%	C10T12	Carlsberg
+FI	KONE%	C28	Kone
+FI	NESTE%	C19	Neste
+FI	UPM%	C16T18	UPM
+FI	NORDEA%	K	Nordea
+NO	DNB BANK%	K	DNB
+NO	TELENOR%	J	Telenor
+NO	NORSK HYDRO%	C24_25	Norsk Hydro
+NO	YARA%	C20_21	Yara
+AT	OMV%	B05_06	OMV
+AT	ERSTE GROUP%	K	Erste
+PT	GALP%	C19	Galp
+PT	EDP%ENERGIAS DE PORTUGAL%	D_E	EDP
+GB	RIO TINTO PLC%	B07_08	Rio Tinto
+GB	ROLLS%ROYCE HOLDINGS%	C29_30	Rolls-Royce
+GB	BAE SYSTEMS%	C29_30	BAE Systems
+GB	LONDON STOCK EXCHANGE GROUP%	K	LSEG
+GB	TESCO%	G	Tesco
+GB	COMPASS GROUP%	I	Compass
+GB	NATIONAL GRID%	D_E	National Grid
+GB	ANGLO AMERICAN%	B07_08	Anglo American

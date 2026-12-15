@@ -48,9 +48,11 @@ def source(key, title, table, keys, needs_env=(), depends=(), per_ticker=False, 
 
 
 def default_universe() -> list[str]:
-    """Tickers we already have prices for (data/raw/stocks/sp500/*_1d.csv)."""
+    """Tickers we already have prices for (data/raw/stocks/sp500/*_1d.csv) + European/Swiss SEC filers (curated)."""
     folder = REPO / "data" / "raw" / "stocks" / "sp500"
-    return sorted(p.name[:-7] for p in folder.glob("*_1d.csv"))
+    eu = Path(__file__).resolve().parents[1] / "curated" / "europe_sec.txt"
+    extra = [t for line in eu.read_text(encoding="utf-8").splitlines() if not line.startswith("#") for t in line.split()] if eu.exists() else []
+    return sorted({p.name[:-7] for p in folder.glob("*_1d.csv")} | set(extra))
 
 
 @dataclass

@@ -119,6 +119,9 @@ def main() -> None:
     ta_now = ta[ta.year == ta_year].pivot(index="exporter", columns="activity", values="value_usd")
     to_now = to[to.year == int(to.year.max())]
 
+    eci = rd("complexity_eci") if (LAKE / "complexity_eci.parquet").exists() else pd.DataFrame()
+    eci_c = {k: g.sort_values("year") for k, g in eci.dropna(subset=["eci_rank_hs92"]).groupby("iso3")} if len(eci) else {}
+    eci_n = eci[eci.year == eci.year.max()].eci_rank_hs92.notna().sum() if len(eci) else 0
     idx = []
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "data").mkdir(exist_ok=True)
@@ -204,6 +207,13 @@ def main() -> None:
                              "home": r(100 * o.get(iso, np.nan) / wld) if pd.notna(wld) and wld else None,
                              "sources": [[k, name_en(k), name_ru(k), r(100 * v / wld)] for k, v in src.items()]
                              if pd.notna(wld) and wld else []}
+        # know-how (Atlas of Economic Complexity)
+        if iso in eci_c:
+            g = eci_c[iso]
+            last_row = g.iloc[-1]
+            d["eci"] = {"year": int(last_row.year), "rank": int(last_row.eci_rank_hs92), "of": int(eci_n),
+                        "value": r(last_row.eci_hs92, 2), "proj": r(last_row.growth_proj),
+                        "rank_series": [[int(y), int(v)] for y, v in zip(g.year, g.eci_rank_hs92)]}
         # people
         if iso in p_last.index:
             pl, py = p_last.loc[iso], p_year.loc[iso]

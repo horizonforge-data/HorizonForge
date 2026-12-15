@@ -3,7 +3,8 @@
 Nodes:
   country  - the 25 biggest exporters + Switzerland, Ukraine + home countries of the companies (UN Comtrade);
   industry - the 27 industries of OECD TiVA (value added anywhere in the chain);
-  company  - the companies the whale follows in SEC EDGAR (US-listed, incl. foreign filers).
+  company  - the companies the whale follows: SEC EDGAR (US-listed, incl. European and Swiss 20-F filers) and large
+             European companies from their ESEF annual reports (europe.esef; industry set by hand in the curated list).
 Edges:
   trade    - country -> country, its 3 biggest buyers (exports, Comtrade 2023);
   chain    - country -> country, the 2 biggest foreign sources of value inside its exports (TiVA);
@@ -13,7 +14,7 @@ Edges:
 Findings over the WHOLE trade network (all reporters, not only the drawn nodes):
   - whose biggest buyer is whom (count of countries with China / US / ... as the No.1 destination);
   - how concentrated exports are (share of the biggest buyer, median over countries).
-Company size = last annual revenue in US dollars (FRED yearly exchange rates for CAD, MXN, EUR, TWD).
+Company size = last annual revenue in US dollars (FRED yearly exchange rates: CAD, MXN, EUR, TWD, GBP, SEK, DKK, NOK, CHF).
 Writes results/graph/graph.json and docs/graph/data.json (the static page docs/graph.html loads it).
 """
 from __future__ import annotations
@@ -39,9 +40,17 @@ RU_FIX = {"KOR": "Южная Корея", "COD": "ДР Конго", "MSR": "Мо
 US_STATES = set("AL AK AZ AR CA CO CT DE FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK "
                 "OR PA RI SC SD TN TX UT VT VA WA WV WI WY DC PR".split())
 EDGAR_CODES = {"X0": "GBR", "P7": "NLD", "V8": "CHE", "L2": "IRL", "C3": "CHN", "M5": "JPN", "2M": "DEU", "I0": "FRA",
-               "L6": "ISR", "F4": "TWN", "K3": "HKG", "M3": "KOR", "N4": "MEX", "D0": "BMU", "E9": "CYM"}
-HOME_FIX = {"AMX": "MEX", "BCE": "CAN", "BLDP": "CAN", "CWCO": "CYM", "MDT": "IRL", "SEDG": "ISR", "TSM": "TWN"}
-FX = {"CAD": ("AEXCAUS", False), "MXN": ("AEXMXUS", False), "EUR": ("AEXUSEU", True), "TWD": ("AEXTAUS", False)}
+               "L6": "ITA", "L3": "ISR", "G7": "DNK", "Q8": "NOR", "V7": "SWE", "H9": "FIN", "U3": "ESP", "C9": "BEL", "F4": "TWN", "K3": "HKG", "M3": "KOR", "N4": "MEX", "D0": "BMU", "E9": "CYM"}
+HOME_FIX = {"AMX": "MEX", "BCE": "CAN", "BLDP": "CAN", "CWCO": "CYM", "MDT": "IRL", "SEDG": "ISR", "TSM": "TWN",
+            # SEC address empty or a US office of a European group -> home country of the head office
+            "UBS": "CHE", "ALC": "CHE", "LOGI": "CHE", "GRMN": "CHE", "TEL": "IRL", "DB": "DEU", "SHEL": "GBR", "UL": "GBR",
+            "AZN": "GBR", "GSK": "GBR", "BTI": "GBR", "VOD": "GBR", "HSBC": "GBR", "E": "ITA", "SPOT": "SWE", "PHG": "NLD",
+            "BUD": "BEL", "NXPI": "NLD", "ARGX": "NLD"}
+ISO2 = {"FR": "FRA", "NL": "NLD", "ES": "ESP", "IT": "ITA", "BE": "BEL", "SE": "SWE", "DK": "DNK", "FI": "FIN", "NO": "NOR",
+        "AT": "AUT", "PT": "PRT", "GB": "GBR", "IE": "IRL", "LU": "LUX", "GR": "GRC"}
+EUROPE = set(ISO2.values()) | {"CHE", "DEU", "IRL", "POL", "CZE"}
+FX = {"CAD": ("AEXCAUS", False), "MXN": ("AEXMXUS", False), "EUR": ("AEXUSEU", True), "TWD": ("AEXTAUS", False),
+      "GBP": ("AEXUSUK", True), "SEK": ("AEXSDUS", False), "DKK": ("AEXDNUS", False), "NOK": ("AEXNOUS", False), "CHF": ("AEXSZUS", False)}
 
 
 def sic_to_tiva(sic: str | None) -> str | None:
@@ -121,21 +130,32 @@ def main() -> None:
     rev = rev[rev.days.between(350, 380)].sort_values(["end", "filed"]).groupby("ticker").last()
     fx = {k: fred[fred.series == s].assign(y=lambda x: pd.to_datetime(x.date).dt.year).set_index("y").value for k, (s, _) in FX.items()}
 
-    def usd(row):
-        if row.unit == "USD":
-            return row.value
-        if row.unit not in FX:
+    def usd(value, unit, end):
+        if unit == "USD":
+            return value
+        if unit not in FX or fx[unit].empty:
             return np.nan
-        y = pd.Timestamp(row.end).year
-        s = fx[row.unit]
-        if s.empty:
-            return np.nan
-        rate = s.get(y, s.iloc[-1])
-        return row.value * rate if FX[row.unit][1] else row.value / rate
+        s = fx[unit]
+        rate = s.get(pd.Timestamp(end).year, s.iloc[-1])
+        return value * rate if FX[unit][1] else value / rate
 
-    rev = rev.assign(usd=[usd(r) for r in rev.itertuples()])
+    rev = rev.assign(usd=[usd(r.value, r.unit, r.end) for r in rev.itertuples()])
     pr = pr.join(rev[["usd", "end"]], on="ticker")
     pr.loc[pd.to_datetime(pr.end) < "2023-01-01", "usd"] = np.nan  # stale reports: no size
+    pr["source"] = "SEC"
+    # European companies from their ESEF annual reports
+    es = pd.read_parquet(LAKE / "esef_facts.parquet") if (LAKE / "esef_facts.parquet").exists() else pd.DataFrame()
+    if len(es):
+        er = es[es.metric == "revenue"].copy()
+        er = er[(pd.to_datetime(er.period_end) - pd.to_datetime(er.period_start)).dt.days.between(350, 380)]
+        er = er.sort_values("period_end").groupby("lei").last().reset_index()
+        er = er.assign(usd=[usd(r.value, r.unit, r.period_end) for r in er.itertuples()])
+        info = es.groupby("lei").first()
+        ep = pd.DataFrame({"ticker": info.short.values, "name": info.short.values, "sic_desc": None, "industry": info.industry.values,
+                           "home": info.country.map(ISO2).values, "lei": info.index})
+        ep = ep.merge(er[["lei", "usd", "period_end"]].rename(columns={"period_end": "end"}), on="lei", how="left")
+        ep["source"] = "ESEF"
+        pr = pd.concat([pr, ep.drop(columns="lei")], ignore_index=True)
     comp = pr.dropna(subset=["industry", "home"])
 
     # ---- nodes
@@ -154,7 +174,7 @@ def main() -> None:
                       "size": round(float(world_act[a]) / 1e9, 1)})
     for r in comp.itertuples():
         nodes.append({"id": "c:" + r.ticker, "type": "company", "en": r.name.split(" /")[0].title() if r.name.isupper() else r.name,
-                      "ticker": r.ticker, "sic": r.sic_desc, "size": None if pd.isna(r.usd) else round(float(r.usd) / 1e9, 1),
+                      "ticker": r.ticker if r.source == "SEC" else "", "sic": r.sic_desc, "src": r.source, "size": None if pd.isna(r.usd) else round(float(r.usd) / 1e9, 1),
                       "fy": None if pd.isna(r.end) else f"{pd.Timestamp(r.end):%Y}"})
     ids = {n["id"] for n in nodes}
 
@@ -193,6 +213,17 @@ def main() -> None:
     ind_co = comp.industry.value_counts()
     findings["industry_reach"] = [[a, *ACT_NAMES[a], int(ind_c.get("i:" + a, 0)), int(ind_co.get(a, 0))]
                                   for a in ind_c.index.str[2:][:8]]
+    reg = comp.home.map(lambda h: "US" if h == "USA" else "Europe" if h in EUROPE else "other")
+    findings["by_region"] = {k: {"n": int((reg == k).sum()), "rev": round(float(comp.usd[reg == k].sum()) / 1e12, 2)} for k in ["US", "Europe", "other"]}
+    findings["esef"] = int((comp.source == "ESEF").sum())
+    eu = comp[reg == "Europe"].dropna(subset=["usd"])
+    findings["europe_top"] = [[r.name.split(" /")[0].title() if r.name.isupper() else r.name, r.home, name_en(r.home), name_ru(r.home), round(float(r.usd) / 1e9)]
+                              for r in eu.nlargest(10, "usd").itertuples()]
+    eu_ind = eu.groupby("industry").usd.sum() / eu.usd.sum()
+    us_ = comp[reg == "US"].dropna(subset=["usd"])
+    us_ind = us_.groupby("industry").usd.sum() / us_.usd.sum()
+    mix = pd.DataFrame({"eu": eu_ind, "us": us_ind}).fillna(0).sort_values("eu", ascending=False)
+    findings["mix"] = [[a, *ACT_NAMES[a], round(100 * float(r.eu)), round(100 * float(r.us))] for a, r in mix.head(10).iterrows()]
     findings["companies"] = int(len(comp))
     findings["companies_us"] = int((comp.home == "USA").sum())
     findings["foreign_homes"] = [[k, name_en(k), name_ru(k), int(v)] for k, v in comp[comp.home != "USA"].home.value_counts().items()]
@@ -215,6 +246,9 @@ def main() -> None:
     print(f"  industry reach: {findings['industry_reach']}")
     print(f"  companies {findings['companies']} (US {findings['companies_us']}), foreign {findings['foreign_homes']}")
     print(f"  revenue {findings['revenue_total']} tn from {findings['sized']}: {findings['revenue_by_industry']}")
+    print(f"  by region {findings['by_region']}; esef {findings['esef']}")
+    print(f"  europe top {findings['europe_top']}")
+    print(f"  mix eu vs us {findings['mix']}")
     print("  no industry:", list(pr[pr.industry.isna()].ticker), " no home:", list(pr[pr.home.isna()].ticker))
 
 

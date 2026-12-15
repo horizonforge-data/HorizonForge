@@ -176,6 +176,7 @@ footer { padding-block: 28px; color: var(--muted); font-size: 14px; }
       p.push('<text class="fc-lbl" x="' + (tx(o.fc - 0.5) + 4).toFixed(1) + '" y="' + (Tp + 11) + '">' + (ru() ? "прогноз МВФ" : "IMF forecast") + '</text>');
     }
     ticks.forEach(function (t) {
+      if (o.neg) { p.push('<line class="grid" x1="' + L + '" x2="' + (W - R) + '" y1="' + ty(t).toFixed(1) + '" y2="' + ty(t).toFixed(1) + '"/><text class="axis" x="' + (L - 6) + '" y="' + (ty(t) + 4).toFixed(1) + '" text-anchor="end">' + Math.abs(t) + '</text>'); return; }
       var lab = o.log && t >= 1000 ? (t >= 1e6 ? n(t / 1e6) + "M" : n(t / 1000) + "k") : n(t, o.tdec || 0);
       p.push('<line class="grid" x1="' + L + '" x2="' + (W - R) + '" y1="' + ty(t).toFixed(1) + '" y2="' + ty(t).toFixed(1) + '"/>' +
              '<text class="axis" x="' + (L - 6) + '" y="' + (ty(t) + 4).toFixed(1) + '" text-anchor="end">' + lab + '</text>');
@@ -195,7 +196,7 @@ footer { padding-block: 28px; color: var(--muted); font-size: 14px; }
       });
     });
     var id = "c" + Math.random().toString(36).slice(2);
-    CH[id] = { s: series, L: L, R: R, W: W, x0: x0, x1: x1, u: o.unit || ["", ""], d: o.dec == null ? 1 : o.dec };
+    CH[id] = { s: series, L: L, R: R, W: W, x0: x0, x1: x1, u: o.unit || ["", ""], d: o.dec == null ? 1 : o.dec, neg: !!o.neg };
     var leg = series.length > 1 ? '<div class="legend">' + series.map(function (s) {
       return '<span><i class="sw" style="background:' + s.c + '"></i>' + T(s.en, s.ru) + '</span>'; }).join("") + '</div>' : "";
     return leg + '<div class="chart" data-id="' + id + '"><svg viewBox="0 0 ' + W + ' ' + H + '" role="img">' + p.join("") +
@@ -212,7 +213,7 @@ footer { padding-block: 28px; color: var(--muted); font-size: 14px; }
         var q = pt.matrixTransform(svg.getScreenCTM().inverse());
         if (q.x < D.L || q.x > D.W - D.R) { tip.hidden = true; xh.setAttribute("visibility", "hidden"); return; }
         var x = D.x0 + (q.x - D.L) / (D.W - D.L - D.R) * (D.x1 - D.x0), h = "", yr = null;
-        D.s.forEach(function (s) { var b = near(s.pts, x); if (b) { yr = b[0]; h += '<br><i class="sw" style="background:' + s.c + '"></i>' + (ru() ? s.ru : s.en) + ": <b>" + n(b[1], D.d) + "</b>" + (ru() ? D.u[1] : D.u[0]); } });
+        D.s.forEach(function (s) { var b = near(s.pts, x); if (b) { yr = b[0]; h += '<br><i class="sw" style="background:' + s.c + '"></i>' + (ru() ? s.ru : s.en) + ": <b>" + n(D.neg ? Math.abs(b[1]) : b[1], D.d) + "</b>" + (ru() ? D.u[1] : D.u[0]); } });
         if (!h) { tip.hidden = true; return; }
         xh.setAttribute("x1", q.x); xh.setAttribute("x2", q.x); xh.setAttribute("visibility", "visible");
         tip.innerHTML = "<b>" + yr + "</b>" + h;
@@ -332,6 +333,13 @@ footer { padding-block: 28px; color: var(--muted); font-size: 14px; }
         tile(d.wb.rnd == null ? "—" : n(d.wb.rnd, 1) + "%", "Research spending, % GDP", "Расходы на науку, % ВВП", "") +
         tile(d.wb.exports_gdp == null ? "—" : n(d.wb.exports_gdp) + "%", "Exports, % of GDP", "Экспорт, % ВВП", "") +
         tile(d.wb.co2_pc == null ? "—" : n(d.wb.co2_pc, 1) + " t", "CO₂ per person", "CO₂ на человека", "") + '</div>';
+      if (d.eci) {
+        var X = d.eci;
+        b3 += '<div class="grid2" style="margin-top:8px"><div>' + h3("Know-how: place in the complexity ranking (1 = most complex)", "Знания: место в рейтинге сложности (1 — самая сложная)") +
+          chart([{ en: "Place", ru: "Место", c: C.violet, pts: X.rank_series.map(function (q) { return [q[0], -q[1]]; }) }], { unit: ["", ""], dec: 0, h: 180, neg: true }) + '</div><div>' +
+          '<div class="tiles" style="margin-top:34px">' + tile("№" + X.rank, "Complexity rank " + X.year, "Место по сложности " + X.year, T("of " + X.of + " countries (Atlas of Economic Complexity)", "из " + X.of + " стран (Атлас сложности экономик)")) +
+          (X.proj != null ? tile((X.proj > 0 ? "+" : "") + n(X.proj, 1) + "%", "Harvard projection, % a year", "Прогноз Гарварда, % в год", T("growth per person, next 10 years — in our test such projections were no better than simple rules (<a href=\"index.html#complexity\">see</a>)", "рост на человека, следующие 10 лет — в нашей проверке такие прогнозы были не лучше простых правил (<a href=\"index.html#complexity\">см.</a>)")) : "") + '</div></div></div>';
+      }
       out.push(sec("makes", "What it makes and burns", "Что производит и сжигает", "", "", b3));
     }
     // 5. trade

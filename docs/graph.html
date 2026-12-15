@@ -107,17 +107,17 @@ footer { padding-block: 28px; color: var(--muted); font-size: 14px; }
       <div class="graph-wrap" id="gw"></div>
       <aside class="panel" id="panel"></aside>
     </div>
-    <p class="honest"><span class="t"><span class="en"><b>Honest limits:</b> only the strongest links are drawn (3 biggest buyers, 2 biggest foreign sources, 3 biggest industries per country), so small but real ties are missing. The companies are the whale's US-listed sample — mostly American, biased to big and famous names; Europe is the next step. A company's industry comes from its single SEC code, mapped by hand to OECD industries; its "home" is the business address, not where it makes or sells. Trade and value chains are country totals for 2023 (Comtrade) and the latest OECD TiVA year.</span><span class="ru"><b>Честные ограничения:</b> нарисованы только самые сильные связи (3 главных покупателя, 2 главных иностранных источника, 3 главные отрасли у каждой страны), поэтому небольшие, но настоящие связи не видны. Компании — выборка кита из бирж США: в основном американские, с перекосом к крупным и известным; Европа — следующий шаг. Отрасль компании взята из её одного кода SEC и вручную сопоставлена отраслям OECD; «дом» — адрес штаб-квартиры, а не место, где она производит или продаёт. Торговля и цепочки — итоги по странам за 2023 год (Comtrade) и последний год OECD TiVA.</span></span></p>
+    <p class="honest"><span class="t"><span class="en"><b>Honest limits:</b> only the strongest links are drawn (3 biggest buyers, 2 biggest foreign sources, 3 biggest industries per country), so small but real ties are missing. The companies are a hand-picked sample of big names: US-listed ones from SEC (incl. European and Swiss firms that report there) and large EU, UK and Nordic firms from their ESEF annual reports. German and Swiss firms without SEC reports (Siemens, Nestlé, Roche…) are missing: their reports are not in an open feed. A company's industry comes from its single SEC code, mapped by hand to OECD industries; its "home" is the business address, not where it makes or sells. Trade and value chains are country totals for 2023 (Comtrade) and the latest OECD TiVA year.</span><span class="ru"><b>Честные ограничения:</b> нарисованы только самые сильные связи (3 главных покупателя, 2 главных иностранных источника, 3 главные отрасли у каждой страны), поэтому небольшие, но настоящие связи не видны. Компании — отобранные вручную крупные имена: с бирж США из SEC (включая европейские и швейцарские, которые отчитываются там) и крупные компании ЕС, Великобритании и Северной Европы из их годовых отчётов ESEF. Немецких и швейцарских компаний без отчётов в SEC (Siemens, Nestlé, Roche…) нет: их отчётов нет в открытом доступе. Отрасль компании взята из её одного кода SEC и вручную сопоставлена отраслям OECD; «дом» — адрес штаб-квартиры, а не место, где она производит или продаёт. Торговля и цепочки — итоги по странам за 2023 год (Comtrade) и последний год OECD TiVA.</span></span></p>
   </div></section>
 </main>
-<footer><div class="wrap"><span class="t"><span class="en">Sources: UN Comtrade, OECD Trade in Value Added, SEC EDGAR (company profiles and reports), FRED (exchange rates). Built by the HorizonForge whale —</span><span class="ru">Источники: UN Comtrade, OECD TiVA, SEC EDGAR (профили и отчёты компаний), FRED (курсы валют). Собрано китом HorizonForge —</span></span> <a href="https://github.com/horizonforge-data/HorizonForge">GitHub</a></div></footer>
+<footer><div class="wrap"><span class="t"><span class="en">Sources: UN Comtrade, OECD Trade in Value Added, SEC EDGAR (company profiles and reports), ESEF annual reports via filings.xbrl.org (XBRL International), FRED (exchange rates). Built by the HorizonForge whale —</span><span class="ru">Источники: UN Comtrade, OECD TiVA, SEC EDGAR (профили и отчёты компаний), годовые отчёты ESEF через filings.xbrl.org (XBRL International), FRED (курсы валют). Собрано китом HorizonForge —</span></span> <a href="https://github.com/horizonforge-data/HorizonForge">GitHub</a></div></footer>
 <script>
 (function () {
   var COL = { trade: "#d95926", chain: "#9085e9", makes: "#3987e5", in: "#199e70", home: "#c98500" };
   var ETXT = { trade: ["sells to (3 biggest buyers)", "продаёт (3 главных покупателя)"], chain: ["value inside its exports from (2 biggest)", "чья стоимость внутри экспорта (2 главных)"],
                makes: ["industries carrying its exports (3 biggest)", "отрасли, несущие экспорт (3 главные)"], in: ["company in industry", "компания в отрасли"], home: ["company's home country", "страна штаб-квартиры"] };
   var SHOW = { trade: false, chain: false, makes: true, in: true, home: false };
-  var MAXCO = 60;
+  var MAXCO = 70;
   var G = null, pinned = null;
   function T(en, ru) { return '<span class="t"><span class="en">' + en + '</span><span class="ru">' + ru + '</span></span>'; }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
@@ -137,6 +137,9 @@ footer { padding-block: 28px; color: var(--muted); font-size: 14px; }
       '<div><p class="num">' + F.top3_buyer[0][3] + '</p><p>' + T("countries have " + esc(F.top3_buyer[0][1]) + " among their 3 biggest buyers. Next:", "стран имеют " + esc(F.top3_buyer[0][2]) + " среди трёх главных покупателей. Дальше:") + '</p><ol>' + F.top3_buyer.slice(1, 6).map(li).join("") + '</ol></div>' +
       '<div><p class="num">$' + n(F.revenue_total, 1) + T(" tn", " трлн") + '</p><p>' + T("a year of revenue of " + F.sized + " of the whale's " + F.companies + " companies (" + F.companies_us + " American). By industry:", "годовая выручка " + F.sized + " из " + F.companies + " компаний кита (" + F.companies_us + " американских). По отраслям:") + '</p><ol>' +
         F.revenue_by_industry.map(function (a) { return '<li>' + T(a[1], a[2]) + ': <b>$' + n(a[3], 2) + T(" tn", " трлн") + '</b></li>'; }).join("") + '</ol></div>' +
+      (F.by_region ? '<div><p class="num">' + F.by_region.Europe.n + ' · ' + F.by_region.US.n + '</p><p>' + T("European and American companies in the whale (" + (F.esef ? F.esef + " Europeans read from their official ESEF reports, the rest from SEC" : "from SEC reports, incl. European firms that file there") + "). Revenue: Europe $" + n(F.by_region.Europe.rev, 1) + " tn, US $" + n(F.by_region.US.rev, 1) + " tn. Share of revenue by industry, Europe vs US:",
+        "европейских и американских компаний в ките (" + (F.esef ? F.esef + " европейских прочитаны из официальных отчётов ESEF, остальные — из SEC" : "из отчётов SEC, включая европейские компании, которые отчитываются там") + "). Выручка: Европа $" + n(F.by_region.Europe.rev, 1) + " трлн, США $" + n(F.by_region.US.rev, 1) + " трлн. Доля выручки по отраслям, Европа и США:") + '</p><ul>' +
+        F.mix.slice(0, 6).map(function (a) { return '<li>' + T(a[1], a[2]) + ': <b>' + a[3] + '%</b> · ' + a[4] + '%</li>'; }).join("") + '</ul></div>' : "") +
       '</div>';
   }
 
@@ -148,7 +151,6 @@ footer { padding-block: 28px; color: var(--muted); font-size: 14px; }
     inds.forEach(function (x, i) { x.order = i; });
     var cos = nodes.filter(function (x) { return x.type === "company"; });
     var keep = cos.slice().sort(function (a, b) { return (b.size || 0) - (a.size || 0); }).slice(0, MAXCO);
-    cos.forEach(function (c) { var h = c.links.find(function (e) { return e.type === "home"; }); if (h && h.t !== "USA" && keep.indexOf(c) < 0) keep.push(c); });
     cos.forEach(function (c) { c.drawn = keep.indexOf(c) >= 0; c.ind = byId[c.links.find(function (e) { return e.type === "in"; }).t]; });
     var drawnCo = cos.filter(function (c) { return c.drawn; }).sort(function (a, b) { return a.ind.order - b.ind.order || (b.size || 0) - (a.size || 0); });
     var ctry = nodes.filter(function (x) { return x.type === "country"; });
@@ -193,7 +195,7 @@ footer { padding-block: 28px; color: var(--muted); font-size: 14px; }
     function nodeSvg(v, anchor, dx) {
       var col = v.type === "country" ? "#e6f0f8" : v.type === "industry" ? "#3987e5" : "#199e70";
       var lab = function (t, cls) { return '<text class="' + cls + '" x="' + (v.x + dx) + '" y="' + (v.y + 4) + '" text-anchor="' + anchor + '">' + esc(t) + '</text>'; };
-      var txt = v.type === "company" ? lab(v.ticker + " · " + v.en.slice(0, 24), "") : lab(v.en, "lbl-en") + lab(v.ru, "lbl-ru");
+      var txt = v.type === "company" ? lab((v.ticker ? v.ticker + " · " : "") + v.en.slice(0, 24), "") : lab(v.en, "lbl-en") + lab(v.ru, "lbl-ru");
       return '<g class="n" data-id="' + v.id + '"><circle cx="' + v.x + '" cy="' + v.y + '" r="' + v.r.toFixed(1) + '" style="fill:' + col + '"/>' + txt + '</g>';
     }
     ctry.forEach(function (v) { p.push(nodeSvg(v, "end", -v.r - 5)); });
@@ -250,9 +252,9 @@ footer { padding-block: 28px; color: var(--muted); font-size: 14px; }
       if (co.length) h += '<h4>' + T("Companies", "Компании") + ' (' + co.length + ')</h4><ul>' + co.map(function (c) { return '<li>' + lk(c) + ' <span class="v">' + (c.size ? bn(c.size) : "") + '</span></li>'; }).join("") + '</ul>';
     } else {
       var ind = B[out("in")[0].t], home = B[out("home")[0].t];
-      h += '<p class="k">' + esc(v.ticker) + ' · ' + esc(v.sic || "") + '</p><ul><li>' + T("Industry: ", "Отрасль: ") + lk(ind) + '</li><li>' + T("Home: ", "Дом: ") + lk(home) + '</li>' +
+      h += '<p class="k">' + (v.src === "ESEF" ? T("ESEF annual report (EU)", "Годовой отчёт ESEF (ЕС)") : esc(v.ticker) + ' · ' + esc(v.sic || "") + ' · SEC') + '</p><ul><li>' + T("Industry: ", "Отрасль: ") + lk(ind) + '</li><li>' + T("Home: ", "Дом: ") + lk(home) + '</li>' +
         (v.size ? '<li>' + T("Revenue", "Выручка") + ' ' + (v.fy || "") + ': <b>' + bn(v.size) + '</b></li>' : '') + '</ul>' +
-        (v.drawn ? "" : '<p class="k">' + T("Not drawn (only the 60 biggest + all non-US companies are drawn).", "Не нарисована (на графе 60 крупнейших + все неамериканские).") + '</p>');
+        (v.drawn ? "" : '<p class="k">' + T("Not drawn (only the 70 biggest by revenue are drawn).", "Не нарисована (на графе 70 крупнейших по выручке).") + '</p>');
     }
     document.getElementById("panel").innerHTML = h;
   }

@@ -1285,6 +1285,50 @@ def moods_html(m: dict) -> dict:
             "md_rest_lo": f'{min(rest):+.1f}', "md_rest_hi": f'{max(rest):+.1f}', "md_low5_ep": m["fifths"][0]["episodes"]}
 
 
+# --- Industries: economic complexity (Atlas) --------------------------------------------------------------------------
+CPX = ROOT / "results" / "complexity" / "summary.json"
+CPX_HOME = {"CHE": "#3987e5", "UKR": "#c98500", "CHN": "#d95926", "RUS": "#d55181", "USA": "#199e70", "DEU": "#9085e9"}
+
+
+def complexity_html(c: dict) -> dict:
+    keys = ["cx_chart", "cx_test", "cx_top", "cx_moves", "cx_behind", "cx_rho", "cx_mom", "cx_cu", "cx_bias", "cx_mae", "cx_y0",
+            "cx_y1", "cx_n", "cx_nc", "cx_year", "cx_ncountries", "cx_beat", "cx_miss", "cx_home"]
+    if not c:
+        return {k: "" for k in keys}
+    N = c["names"]
+    nm = lambda i: T(*N.get(i, [i, i]))
+    now = c["now"]
+    series = [{"name_en": N[k][0], "name_ru": N[k][1], "colour": col, "pts": v["series"]} for k, col in CPX_HOME.items()
+              if (v := now["home"].get(k))]
+    chart = svg_lines(series, (1995, 2024), (1, 80), [1995, 2000, 2005, 2010, 2015, 2020, 2024], [1, 20, 40, 60, 80],
+                      w=1000, h=260, rev=True, label_x=True)
+    sc, ci = c["score"], c["ci"]
+    rows = []
+    for k, en, ru, col in [("projection", "Harvard projection (know-how vs income)", "Прогноз Гарварда (знания против дохода)", "#d95926"),
+                           ("momentum", "Momentum: the last 10 years go on", "Инерция: последние 10 лет продолжаются", "#3987e5"),
+                           ("catch_up", "Catch-up: poorer countries grow faster", "Догоняние: бедные растут быстрее", "#3987e5"),
+                           ("eci", "Complexity alone (ECI)", "Одна сложность (ECI)", "#3987e5")]:
+        x = {"beta": sc[k], "lo": ci[k][0], "hi": ci[k][1], "sig": ci[k][0] > 0 or ci[k][1] < 0}
+        rows.append(f'<tr><td class="list">{T(en, ru)}</td><td class="dyn">{lead_bar(x, col, 0.6)}</td></tr>')
+    top = ", ".join(f'{r[1]}. {nm(r[0])}' for r in now["top"][:10])
+    mv = []
+    for r in now["climb"][:5]:
+        mv.append(f'<tr><td>{nm(r[0])}</td><td>{r[1]}</td><td>{r[2]}</td><td class="pos">+{r[1] - r[2]}</td></tr>')
+    for r in now["fall"][:5]:
+        mv.append(f'<tr><td>{nm(r[0])}</td><td>{r[1]}</td><td>{r[2]}</td><td class="neg">{r[1] - r[2]}</td></tr>')
+    behind = ", ".join(nm(i) for i, _ in c["behind"][:7])
+    fmt3 = lambda r: f'{nm(r[0])} ({r[1]:+.1f} → {r[2]:+.1f})'
+    h = now["home"]
+    home = T(f'Switzerland is No.{h["CHE"]["rank"]} (No.{h["CHE"]["rank2000"]} in 2000); Ukraine No.{h["UKR"]["rank"]} (No.{h["UKR"]["rank2000"]}); Russia fell from No.{h["RUS"]["rank2000"]} to No.{h["RUS"]["rank"]}; China rose from No.{h["CHN"]["rank2000"]} to No.{h["CHN"]["rank"]}.',
+             f'Швейцария — №{h["CHE"]["rank"]} (в 2000 году №{h["CHE"]["rank2000"]}); Украина — №{h["UKR"]["rank"]} (№{h["UKR"]["rank2000"]}); Россия упала с №{h["RUS"]["rank2000"]} до №{h["RUS"]["rank"]}; Китай поднялся с №{h["CHN"]["rank2000"]} до №{h["CHN"]["rank"]}.')
+    return {"cx_chart": chart, "cx_test": "\n".join(rows), "cx_top": top, "cx_moves": "\n".join(mv), "cx_behind": behind,
+            "cx_rho": f'{sc["projection"]:.2f}', "cx_mom": f'{sc["momentum"]:.2f}', "cx_cu": f'{sc["catch_up"]:.2f}',
+            "cx_bias": f'{c["bias"]:+.1f}', "cx_mae": f'{c["mae"]:.1f}', "cx_y0": c["start_years"][0], "cx_y1": c["start_years"][1],
+            "cx_n": c["n"], "cx_nc": c["countries"], "cx_year": now["year"], "cx_ncountries": now["n"],
+            "cx_beat": ", ".join(fmt3(r) for r in c["scatter"]["beat"][:4]), "cx_miss": ", ".join(fmt3(r) for r in c["scatter"]["miss"][:4]),
+            "cx_home": home}
+
+
 # --- Then & Now #1: bubbles ---------------------------------------------------------------------------------------
 TN = ROOT / "results" / "then_now" / "bubbles.json"
 TN_COLOURS = {"1929": "#3987e5", "1966": "#d95926", "2000": "#199e70", "2021": "#c98500", "now": "#e6f0f8"}
@@ -1292,12 +1336,14 @@ TN_COLOURS.update({str(y): "#e6f0f8" for y in range(2023, 2100)})  # the recent 
 
 
 def svg_lines(series: list[dict], xr: tuple, yr: tuple, xticks: list, yticks: list, log: bool = False,
-              w: int = 1000, h: int = 300, x_fmt=lambda v: str(v), unit: tuple = ("", ""), label_x=None) -> str:
+              w: int = 1000, h: int = 300, x_fmt=lambda v: str(v), unit: tuple = ("", ""), label_x=None, rev: bool = False) -> str:
     """Small line chart: series = [{key, name_en, name_ru, colour, pts:[[x, y]], width}], crosshair tooltip with all values."""
     L, R, Tp, B = 52, 70, 12, 26
     tx = lambda x: L + (x - xr[0]) / (xr[1] - xr[0]) * (w - L - R)
     f = (lambda v: math.log10(v)) if log else (lambda v: v)
     ty = lambda y: Tp + (f(yr[1]) - f(max(y, yr[0]))) / (f(yr[1]) - f(yr[0])) * (h - Tp - B)
+    if rev:  # rank charts: 1 at the top
+        ty = lambda y: Tp + (f(max(y, yr[0])) - f(yr[0])) / (f(yr[1]) - f(yr[0])) * (h - Tp - B)
     p = []
     for y in yticks:
         p.append(f'<line class="grid" x1="{L}" x2="{w - R}" y1="{ty(y):.1f}" y2="{ty(y):.1f}"/>'
@@ -1607,6 +1653,7 @@ def build() -> str:
     cyc = json.loads(CYC.read_text(encoding="utf-8")) if CYC.exists() else snap.get("cycles", {})
     rgm = json.loads(RGM.read_text(encoding="utf-8")) if RGM.exists() else snap.get("regimes", {})
     mood = json.loads(MOOD.read_text(encoding="utf-8")) if MOOD.exists() else snap.get("moods", {})
+    cpx = json.loads(CPX.read_text(encoding="utf-8")) if CPX.exists() else snap.get("complexity", {})
     tn = json.loads(TN.read_text(encoding="utf-8")) if TN.exists() else snap.get("then_now", {})
     tn2 = json.loads(TN2.read_text(encoding="utf-8")) if TN2.exists() else snap.get("then_now_inflation", {})
     enrg = energy_data() or snap.get("energy", {})
@@ -1615,7 +1662,7 @@ def build() -> str:
     wmap = map_data() or snap.get("map", {})
     trade_table, links_table = trade_html(trd)
     SNAP.write_text(json.dumps({**{k: int(s[k]) for k in ["facts", "companies", "filings", "news", "news_tickers"]},
-                                "backtest": bt, "zones": zones, "countries": ctry, "energy": enrg, "trade": trd, "map": wmap, "industry": indu, "chain": chain, "inside": inside, "people": ppl, "dynamics": dyn, "chronicle": chron, "societies": soc, "then_now": tn, "then_now_inflation": tn2, "wikidata": wdc, "cycles": cyc, "regimes": rgm, "moods": mood}, ensure_ascii=False, indent=1), encoding="utf-8")
+                                "backtest": bt, "zones": zones, "countries": ctry, "energy": enrg, "trade": trd, "map": wmap, "industry": indu, "chain": chain, "inside": inside, "people": ppl, "dynamics": dyn, "chronicle": chron, "societies": soc, "then_now": tn, "then_now_inflation": tn2, "wikidata": wdc, "cycles": cyc, "regimes": rgm, "moods": mood, "complexity": cpx}, ensure_ascii=False, indent=1), encoding="utf-8")
     zone_table, fwd_table = zones_html(zones)
     ns = zones.get("new_summary", {"market": {"n": 0, "drawdown": 0, "return": 0}, "crypto": {"n": 0, "drawdown": 0, "return": 0}})
     tiles = [
@@ -1644,7 +1691,7 @@ def build() -> str:
         mix_head=mix_head, mix_table=mix_table, energy_table=energy_table, elast=enrg.get("last", ""),
         eprev=(enrg.get("last") or 10) - 10,
         sector_table=sector_table, sector_legend=sector_legend, makers_table=makers_table,
-        dyn_table=dynamics_html(dyn), chron_svg=chron_svg, then_now=then_now, chron_list=chron_list, chron_n=len(chron.get("events", [])), **societies_html(soc), **wikidata_html(wdc), **cycles_html(cyc), **regimes_html(rgm), **moods_html(mood), **then_now_html(tn), **inflation_html(tn2), corr_bars=corr_bars, people_table=people_table, ppy=ppl.get("pc_year", ""), ppn=ppl.get("n", 0),
+        dyn_table=dynamics_html(dyn), chron_svg=chron_svg, then_now=then_now, chron_list=chron_list, chron_n=len(chron.get("events", [])), **societies_html(soc), **wikidata_html(wdc), **cycles_html(cyc), **regimes_html(rgm), **moods_html(mood), **complexity_html(cpx), **then_now_html(tn), **inflation_html(tn2), corr_bars=corr_bars, people_table=people_table, ppy=ppl.get("pc_year", ""), ppn=ppl.get("n", 0),
         inside_table=inside_table, inside_legend=inside_legend, sy1=inside.get("year", ""), sy0=inside.get("y0", ""),
         chain_head=chain_head, chain_table=chain_table, cy1=chain.get("year", ""), cy0=chain.get("y0", ""),
         iy0=indu.get("y0", ""), iy1=indu.get("y1", ""), world_map=map_html(wmap), trade_table=trade_table, links_table=links_table, t_exp=trd.get("exporters", 0), t_links=fmt(trd.get("links_n", 0)),
@@ -2115,6 +2162,29 @@ footer {{ padding-block: 36px; color: var(--muted); font-size: 14px; }}
     <p class="updated">[[Source: OECD Trade in Value Added (TiVA), 2026 edition. Cells: % of the exporter's gross exports whose value was created in that country. Darker = bigger.||Источник: OECD Trade in Value Added (TiVA), выпуск 2026 года. Клетки: % экспорта страны, стоимость которого создана в этой стране. Темнее — больше.]]</p>
     <p class="honest">[[<b>The chains:</b> the US and China make almost everything inside their exports themselves (94% and 83%). The most entangled are the hubs — in Singapore and Ireland only about half of the export value is made at home; in Ireland 14% is American (US pharma and tech firms ship from there). Mexico and Canada carry about 10% American value — North America works as one factory. Korea leans on China (7%). Since 2015 most of Europe and Asia make a slightly smaller part at home — the chains got longer. Switzerland went from 79% to 74%; its biggest supplier is Germany.||<b>Цепочки:</b> США и Китай почти всё внутри своего экспорта делают сами (94% и 83%). Сильнее всех переплетены хабы — в Сингапуре и Ирландии дома создана лишь половина стоимости экспорта; в Ирландии 14% — американские (оттуда отгружают американские фарма- и IT-компании). В экспорте Мексики и Канады около 10% американской стоимости — Северная Америка работает как один завод. Корея опирается на Китай (7%). С 2015 года большая часть Европы и Азии делает дома чуть меньше — цепочки стали длиннее. Швейцария: с 79% до 74%, главный поставщик — Германия.]]</p>
     <p class="honest">[[<b>The great move of the factories:</b> in 2005 the US made a fifth of the world's goods and China a tenth; by 2021 China made almost a third — twice as much as the US — while Japan's share halved. Rich countries drift to services: factories are only about a tenth of GDP in the US, UK, France and Canada. The exceptions hold on — Korea, Germany, Japan and Switzerland (medicines, machines, watches) still make goods worth about a fifth of GDP or more. In Ukraine the share of factories fell from 18% to 8% — the war and the loss of the industrial east.||<b>Великое переселение заводов:</b> в 2005 году США делали пятую часть товаров мира, Китай — десятую; к 2021 году Китай делает почти треть — вдвое больше США, а доля Японии упала вдвое. Богатые страны уходят в услуги: в США, Великобритании, Франции и Канаде заводы дают лишь около десятой части ВВП. Исключения держатся — Корея, Германия, Япония и Швейцария (лекарства, станки, часы) по-прежнему делают товаров на пятую часть ВВП и больше. На Украине доля заводов упала с 18% до 8% — война и потеря промышленного востока.]]</p>
+
+    <h3 id="complexity">[[Know-how — the Atlas of Economic Complexity||Знания — Атлас сложности экономик]]</h3>
+    <p class="intro">[[Harvard's Growth Lab reads a country's know-how from what it exports: many products, and products few others can make, mean much know-how (the Economic Complexity Index, ECI). Their claim is bold: a country whose know-how is ahead of its income will grow faster — and each year they publish a 10-year growth projection from it. {cx_ncountries} countries, {cx_year}.||Гарвардская Growth Lab читает знания страны по её экспорту: много товаров, и таких, которые мало кто умеет делать, — значит много знаний (индекс экономической сложности, ECI). Их утверждение смелое: страна, чьи знания опережают её доход, будет расти быстрее, — и каждый год они публикуют на этой основе прогноз роста на 10 лет. {cx_ncountries} стран, {cx_year} год.]]</p>
+    <p>[[<b>Most complex:</b>||<b>Самые сложные:</b>]] {cx_top}.</p>
+    <p class="cy-title">[[Place in the complexity ranking, 1995–{cx_year} (1 = most complex)||Место в рейтинге сложности, 1995–{cx_year} (1 — самая сложная)]]</p>
+{cx_chart}
+    <p class="sub">{cx_home}</p>
+    <div class="split">
+      <div>
+        <h4>[[Biggest moves since 2000 (place in the ranking)||Самые большие сдвиги с 2000 года (место в рейтинге)]]</h4>
+        <div class="table-wrap"><table class="chrontab"><tr><th>[[Country||Страна]]</th><th>2000</th><th>{cx_year}</th><th>[[Move||Сдвиг]]</th></tr>
+{cx_moves}
+        </table></div>
+      </div>
+      <div>
+        <h4>[[Did the projections come true?||Сбылись ли прогнозы?]]</h4>
+        <p class="sub">[[Projections for start years {cx_y0}–{cx_y1} vs real growth per person over the next 10 years ({cx_n} country-decades, {cx_nc} countries). Rank correlation, average over start years; line = 95% range (bootstrap by country).||Прогнозы на стартовые годы {cx_y0}–{cx_y1} против реального роста на человека за следующие 10 лет ({cx_n} пар «страна — десятилетие», {cx_nc} стран). Ранговая корреляция, среднее по стартовым годам; линия — 95% диапазон (бутстрап по странам).]]</p>
+        <div class="table-wrap"><table class="dyntab"><tr><th>[[Rule||Правило]]</th><th>[[How well it ranks the growers||Насколько верно упорядочивает растущих]]</th></tr>
+{cx_test}
+        </table></div>
+      </div>
+    </div>
+    <p class="honest">[[<b>Honest result:</b> the Harvard projection does order countries better than chance ({cx_rho}), but no better than two rules that need no complexity at all — "the last decade goes on" ({cx_mom}) and "poorer countries catch up" ({cx_cu}). It was also too hopeful: on average {cx_bias} percentage points a year above what happened (typical miss {cx_mae} points). Biggest surprises of the last window — grew more: {cx_beat}; grew less: {cx_miss} (projection → actual, % a year). Countries whose income runs far ahead of their know-how are mostly oil and mineral sellers: {cx_behind}. Limit: past projections are recomputed with today's method, not the numbers printed back then — if anything, that flatters them.||<b>Честный итог:</b> прогноз Гарварда упорядочивает страны лучше случайности ({cx_rho}), но не лучше двух правил, которым сложность не нужна вовсе: «последнее десятилетие продолжается» ({cx_mom}) и «бедные догоняют» ({cx_cu}). И он был слишком оптимистичным: в среднем на {cx_bias} процентного пункта в год выше того, что случилось (типичный промах {cx_mae} п.п.). Самые большие сюрпризы последнего окна — выросли больше: {cx_beat}; меньше: {cx_miss} (прогноз → факт, % в год). Страны, где доход сильно опережает знания, — в основном продавцы нефти и руды: {cx_behind}. Ограничение: прошлые прогнозы пересчитаны сегодняшним методом, а не взяты такими, какими их печатали тогда, — если это что-то и меняет, то в их пользу.]]</p>
   </div>
 </section>
 
@@ -2593,7 +2663,7 @@ footer {{ padding-block: 36px; color: var(--muted); font-size: 14px; }}
 
 <footer>
   <div class="wrap">
-    <p>[[Built with Python, pandas, DuckDB, LightGBM and parquet. Data: Binance, Yahoo Finance, SEC EDGAR, FRED, Google News, CoinGecko (live), IMF, World Bank, OECD, UN Comtrade, Our World in Data, Maddison Project, HYDE, Seshat, Wikidata, GDELT, University of Michigan, EPU, Natural Earth.||Сделано на Python, pandas, DuckDB, LightGBM и parquet. Данные: Binance, Yahoo Finance, SEC EDGAR, FRED, Google News, CoinGecko (вживую), МВФ, Всемирный банк, OECD, UN Comtrade, Our World in Data, Maddison Project, HYDE, Seshat, Natural Earth.]]</p>
+    <p>[[Built with Python, pandas, DuckDB, LightGBM and parquet. Data: Binance, Yahoo Finance, SEC EDGAR, FRED, Google News, CoinGecko (live), IMF, World Bank, OECD, UN Comtrade, Our World in Data, Maddison Project, HYDE, Seshat, Wikidata, GDELT, University of Michigan, EPU, Atlas of Economic Complexity (Harvard Growth Lab), Natural Earth.||Сделано на Python, pandas, DuckDB, LightGBM и parquet. Данные: Binance, Yahoo Finance, SEC EDGAR, FRED, Google News, CoinGecko (вживую), МВФ, Всемирный банк, OECD, UN Comtrade, Our World in Data, Maddison Project, HYDE, Seshat, Natural Earth.]]</p>
     <p>[[Research project, not investment advice.||Исследовательский проект, не инвестиционный совет.]] · <a href="{repo}">GitHub</a> · [[Page built||Страница собрана]] {built}</p>
   </div>
 </footer>

@@ -26,6 +26,7 @@ HOST_INTERVAL = {
     "ourworldindata.org": 1.0,
     "sdmx.oecd.org": 7.0,  # OECD SDMX: answers 429 above ~10 requests a minute
     "query.wikidata.org": 2.0,  # Wikidata SPARQL: be gentle, queries are heavy
+    "filings.xbrl.org": 2.0,  # XBRL International: free service, reports are large
 }
 
 

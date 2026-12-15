@@ -71,3 +71,21 @@ def run_activities(ctx: Context) -> pd.DataFrame:
                         "year": d.TIME_PERIOD.astype(int), "value_usd": d.OBS_VALUE * 10.0 ** d.UNIT_MULT})
     print(f"  {out.exporter.nunique()} exporters x {out.activity.nunique()} industries, years {out.year.min()}-{out.year.max()}")
     return out
+
+
+ECI_DOI = "doi:10.7910/DVN/XTAQMC"  # Harvard Growth Lab, "Growth Projections and Complexity Rankings", CC0
+
+
+@source("industry.complexity", "Economic Complexity Index (know-how in what a country exports) and 10-year growth "
+        "projection, Atlas of Economic Complexity, 1995-", "complexity_eci", ["iso3", "year"],
+        note="Harvard Growth Lab via Harvard Dataverse; licence CC0; cite the Atlas of Economic Complexity")
+def run_complexity(ctx: Context) -> pd.DataFrame:
+    import json
+    f = ctx.fetcher()
+    meta = json.loads(f.get(f"https://dataverse.harvard.edu/api/datasets/:persistentId/?persistentId={ECI_DOI}", ttl_hours=24 * 7))
+    fid = next(x["dataFile"]["id"] for x in meta["data"]["latestVersion"]["files"]
+               if x["dataFile"]["filename"].startswith("growth_proj_eci_rankings"))
+    d = pd.read_csv(io.BytesIO(f.get(f"https://dataverse.harvard.edu/api/access/datafile/{fid}", ttl_hours=24 * 7)))
+    d = d.rename(columns={"country_iso3_code": "iso3"}).drop(columns=["country_id"])
+    print(f"  {d.iso3.nunique()} countries, {d.year.min()}-{d.year.max()}, version {meta['data']['latestVersion'].get('versionNumber')}")
+    return d

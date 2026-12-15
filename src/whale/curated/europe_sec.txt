@@ -1,0 +1,9 @@
+# European and Swiss companies that report to the US SEC (20-F / 10-K) - added to the ticker universe.
+# Switzerland: Novartis, UBS, Alcon, Logitech, Garmin, Chubb, TE Connectivity, ABB (stopped SEC reporting in 2023)
+NVS UBS ALC LOGI GRMN CB TEL ABBNY
+# Germany: SAP, Deutsche Bank (most German companies have no SEC or open ESEF reports)
+SAP DB
+# United Kingdom
+SHEL BP UL AZN GSK DEO HSBC BTI RELX VOD NWG LYG BCS
+# EU and Nordics
+NVO SNY TTE EQNR ERIC NOK STLA RACE SPOT PHG ING SAN BBVA BUD E CRH ACN NXPI ARGX
