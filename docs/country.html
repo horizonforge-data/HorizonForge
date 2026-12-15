@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HorizonForge — country page</title>
+<meta name="description" content="Everything the HorizonForge data whale knows about one country: economy now and forecasts, the long run since 1820, what it makes, whom it sells to, and how people live.">
+<script>
+(function () {
+  var l = null;
+  try { l = localStorage.getItem("hf-lang"); } catch (e) {}
+  if (!l) l = (navigator.language || "").toLowerCase().indexOf("ru") === 0 ? "bridge" : "en";
+  document.documentElement.setAttribute("data-lang", l);
+})();
+</script>
+<style>
+:root {
+  --bg: #04101c; --bg2: #071a2c; --card: rgba(255,255,255,.04); --line: rgba(255,255,255,.10);
+  --text: #e6f0f8; --muted: #8ba3b8; --accent: #38bdf8; --accent2: #f5b14c; --neg: #f87171; --pos: #4ade80;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+a { color: var(--accent); }
+.wrap { max-width: 1080px; margin: 0 auto; padding-inline: 16px; }
+html[data-lang="en"] .t > .ru, html[data-lang="ru"] .t > .en { display: none; }
+html[data-lang="bridge"] .t > .ru { display: block; font-size: .8em; font-weight: 400; color: var(--muted); line-height: 1.45; margin-top: 2px; }
+html[data-lang="bridge"] .inl .t > .ru, html[data-lang="bridge"] .bar-name .t > .ru, html[data-lang="bridge"] .legend .t > .ru,
+html[data-lang="bridge"] option .ru { display: inline; margin-left: 4px; }
+nav.top { position: sticky; top: 0; z-index: 10; background: rgba(4,16,28,.88); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+nav.top .wrap { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding-block: 10px; }
+nav.top .brand { font-weight: 800; letter-spacing: .2em; color: var(--text); text-decoration: none; margin-right: auto; }
+nav.top .back { font-size: 13px; color: #c3d4e2; text-decoration: none; }
+html[data-lang="bridge"] nav.top .back .ru { display: none; }
+.lang { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+.lang button { background: none; border: 0; color: var(--muted); padding: 5px 12px; font: inherit; font-size: 13px; cursor: pointer; }
+.lang button[aria-pressed="true"] { background: var(--accent); color: #032033; font-weight: 700; }
+header.hero { background: radial-gradient(ellipse at 70% 0%, #0e4a73 0%, transparent 60%), linear-gradient(180deg, var(--bg2), var(--bg));
+  padding-block: 36px 28px; border-bottom: 1px solid var(--line); }
+.eyebrow { text-transform: uppercase; letter-spacing: .3em; font-size: 13px; color: var(--accent); margin: 0; }
+h1 { font-size: clamp(34px, 6vw, 60px); line-height: 1.05; margin: 10px 0 6px; letter-spacing: -.02em; }
+.meta { color: #c3d4e2; margin: 0; }
+.pick { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 20px; }
+.pick select { background: var(--bg2); color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; font: inherit; max-width: 100%; }
+.chip { background: var(--card); border: 1px solid var(--line); color: #c3d4e2; border-radius: 999px; padding: 4px 12px; font: inherit; font-size: 14px; cursor: pointer; }
+.chip:hover, .chip[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+section { padding-block: 36px; border-bottom: 1px solid var(--line); }
+h2 { font-size: clamp(24px, 3.4vw, 30px); margin: 0 0 6px; }
+h3 { margin: 24px 0 6px; font-size: 17px; color: #c3d4e2; }
+.intro { color: var(--muted); max-width: 760px; margin: 0 0 18px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: 12px; }
+.tile { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+.num { font-size: 26px; font-weight: 800; margin: 0; color: var(--accent); font-variant-numeric: tabular-nums; }
+.lbl { margin: 2px 0 0; font-weight: 600; font-size: 15px; }
+.sub { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)); gap: 8px 28px; }
+.chart { position: relative; margin: 4px 0 12px; }
+.chart svg { display: block; width: 100%; height: auto; }
+.chart .grid { stroke: var(--line); }
+.chart .axis { fill: var(--muted); font-size: 12px; }
+.chart .sline { fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.chart .fc { fill: rgba(255,255,255,.04); }
+.chart .fc-lbl { fill: var(--muted); font-size: 11px; }
+.chart .xhair { stroke: var(--muted); pointer-events: none; }
+.chart .zero { stroke: var(--muted); stroke-opacity: .6; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; color: #c3d4e2; margin: 2px 0 4px; }
+i.sw { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+i.sw.dash { height: 0; width: 16px; border-top: 2px dashed; border-radius: 0; vertical-align: 3px; }
+.tip { position: absolute; pointer-events: none; background: #0b2236; border: 1px solid var(--line); border-radius: 8px;
+  padding: 6px 10px; font-size: 13px; line-height: 1.45; white-space: nowrap; z-index: 2; }
+.regs { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 2px; margin: 8px 0 4px; }
+.reg { border-radius: 4px; padding: 6px 8px; font-size: 13px; color: #fff; line-height: 1.3; }
+.reg b { display: block; font-size: 14px; }
+.reg.fc { opacity: .6; }
+.reg small { display: block; opacity: .85; }
+.bars { display: grid; gap: 6px; margin: 6px 0 12px; }
+.bar-row { display: grid; grid-template-columns: minmax(110px, 200px) 1fr 48px; gap: 10px; align-items: center; font-size: 14px; }
+.bar-track { height: 14px; }
+.bar-track i { display: block; height: 100%; border-radius: 0 4px 4px 0; min-width: 2px; }
+.bar-val { text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+.stack { display: flex; gap: 2px; height: 26px; margin: 8px 0 6px; }
+.stack span { border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #fff; min-width: 2px; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; }
+th, td { text-align: right; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+th:first-child, td:first-child { text-align: left; }
+th { color: var(--muted); font-weight: 600; font-size: 14px; }
+tr:last-child td { border-bottom: 0; }
+td .rk { display: inline-block; width: 90px; height: 8px; border-radius: 99px; background: rgba(255,255,255,.08); position: relative; vertical-align: middle; margin-right: 8px; }
+td .rk i { position: absolute; top: -3px; width: 4px; height: 14px; margin-left: -2px; border-radius: 2px; background: var(--accent); }
+.none { color: var(--muted); font-style: italic; }
+.honest { border-left: 3px solid var(--accent2); padding: 4px 0 4px 16px; color: #c3d4e2; margin: 18px 0 0; max-width: 820px; }
+footer { padding-block: 28px; color: var(--muted); font-size: 14px; }
+#err { color: var(--neg); }
+</style>
+</head>
+<body>
+<nav class="top">
+  <div class="wrap">
+    <a class="brand" href="index.html">HORIZONFORGE</a>
+    <a class="back" href="index.html#countries"><span class="t"><span class="en">← All countries</span><span class="ru">← Все страны</span></span></a>
+    <span class="lang" role="group" aria-label="Language">
+      <button data-set="ru">RU</button><button data-set="bridge" title="English with Russian hints">RU→EN</button><button data-set="en">EN</button>
+    </span>
+  </div>
+</nav>
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow"><span class="t"><span class="en">Country page</span><span class="ru">Страница страны</span></span></p>
+    <h1 id="name">…</h1>
+    <p class="meta" id="meta"></p>
+    <div class="pick">
+      <select id="sel" aria-label="Country"></select>
+      <span id="quick"></span>
+    </div>
+    <p id="err"></p>
+  </div>
+</header>
+<main id="main"></main>
+<footer>
+  <div class="wrap">
+    <span class="t"><span class="en">Sources: IMF World Economic Outlook, World Bank, Maddison Project &amp; Our World in Data, Energy Institute, UN Comtrade, OECD TiVA, V-Dem, Transparency International, World Happiness Report, Pew. Country-level data only. Built by the HorizonForge whale —</span><span class="ru">Источники: МВФ (World Economic Outlook), Всемирный банк, Maddison Project и Our World in Data, Energy Institute, UN Comtrade, OECD TiVA, V-Dem, Transparency International, World Happiness Report, Pew. Только данные по странам целиком. Собрано китом HorizonForge —</span></span>
+    <a href="https://github.com/horizonforge-data/HorizonForge">GitHub</a>
+  </div>
+</footer>
+<script>
+(function () {
+  var QUICK = ["CHE", "UKR", "USA", "CHN", "DEU", "RUS", "IND", "JPN"];
+  var C = { blue: "#3987e5", orange: "#d95926", green: "#199e70", gold: "#c98500", pink: "#d55181", violet: "#9085e9", grey: "#8ba3b8", world: "#e6f0f8" };
+  var REG = { recovery: ["Recovery", "Восстановление", "#199e70"], overheating: ["Overheating", "Перегрев", "#d95926"],
+              stagflation: ["Stagflation", "Стагфляция", "#c98500"], slowdown: ["Slowdown", "Замедление", "#3987e5"] };
+  var MIX = { coal: ["coal", "уголь", C.grey], oil: ["oil", "нефть", C.orange], gas: ["gas", "газ", C.gold],
+              nuclear: ["nuclear", "атом", C.violet], hydro: ["hydro", "гидро", C.blue], ws: ["wind & solar", "ветер и солнце", C.green],
+              bio: ["bio & other", "биотопливо и прочее", C.pink] };
+  var REL = { christians: ["Christian", "христиане"], muslims: ["Muslim", "мусульмане"], hindus: ["Hindu", "индуисты"],
+              buddhists: ["Buddhist", "буддисты"], jews: ["Jewish", "иудеи"], religiously_unaffiliated: ["No religion", "без религии"] };
+  var idx = null, cur = null, data = null;
+
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function T(en, ru) { return '<span class="t"><span class="en">' + en + '</span><span class="ru">' + ru + '</span></span>'; }
+  function ru() { return document.documentElement.dataset.lang === "ru"; }
+  function n(v, d) { return v == null ? "—" : Number(v).toLocaleString("en-US", { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); }
+  function usd(bn) { return bn >= 1000 ? "$" + n(bn / 1000, 2) + T(" tn", " трлн") : "$" + n(bn, bn < 10 ? 1 : 0) + T(" bn", " млрд"); }
+  function rk(r) { return r ? T("#" + r[0] + " of " + r[1], "№" + r[0] + " из " + r[1]) : ""; }
+
+  // ---- line chart: series [{en, ru, c, pts, dashFrom, w}], opts {log, unit, fc, zero, h, ymin, ymax}
+  function chart(series, o) {
+    o = o || {};
+    series = series.filter(function (s) { return s.pts && s.pts.length > 1; });
+    if (!series.length) return '<p class="none">' + T("No data", "Нет данных") + '</p>';
+    var W = 520, H = o.h || 230, L = 46, R = 14, Tp = 12, B = 24;
+    var xs = [], ys = [];
+    series.forEach(function (s) { s.pts.forEach(function (p) { xs.push(p[0]); ys.push(p[1]); }); });
+    var x0 = o.x0 != null ? o.x0 : Math.min.apply(null, xs), x1 = Math.max.apply(null, xs);
+    var y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys);
+    if (o.ymin != null) y0 = Math.min(y0, o.ymin);
+    if (o.ymax != null) y1 = Math.max(y1, o.ymax);
+    var f = o.log ? function (v) { return Math.log10(Math.max(v, 1e-9)); } : function (v) { return v; };
+    var ticks = [];
+    if (o.log) {
+      var a = Math.floor(f(y0)), b = Math.ceil(f(y1));
+      y0 = Math.pow(10, a); y1 = Math.pow(10, b);
+      for (var e = a; e <= b; e++) ticks.push(Math.pow(10, e));
+      if (ticks.length <= 2) { ticks = []; [1, 2, 5].forEach(function (m) { for (var e2 = a; e2 <= b; e2++) { var v = m * Math.pow(10, e2); if (v >= y0 && v <= y1) ticks.push(v); } }); ticks.sort(function (p, q) { return p - q; }); }
+    } else {
+      var span = (y1 - y0) || 1, raw = span / 4, mag = Math.pow(10, Math.floor(Math.log10(raw))), st = [1, 2, 2.5, 5, 10].map(function (m) { return m * mag; }).find(function (s) { return s >= raw; });
+      y0 = Math.floor(y0 / st) * st; y1 = Math.ceil(y1 / st) * st;
+      for (var v = y0; v <= y1 + st / 2; v += st) ticks.push(+v.toFixed(6));
+      o.tdec = st % 1 ? (String(st).split(".")[1] || "").length : 0;
+    }
+    var tx = function (x) { return L + (x - x0) / ((x1 - x0) || 1) * (W - L - R); };
+    var ty = function (y) { return Tp + (f(y1) - f(y)) / ((f(y1) - f(y0)) || 1) * (H - Tp - B); };
+    var p = [];
+    if (o.fc && o.fc <= x1) {
+      p.push('<rect class="fc" x="' + tx(o.fc - 0.5).toFixed(1) + '" y="' + Tp + '" width="' + (tx(x1) - tx(o.fc - 0.5)).toFixed(1) + '" height="' + (H - Tp - B) + '"/>');
+      p.push('<text class="fc-lbl" x="' + (tx(o.fc - 0.5) + 4).toFixed(1) + '" y="' + (Tp + 11) + '">' + (ru() ? "прогноз МВФ" : "IMF forecast") + '</text>');
+    }
+    ticks.forEach(function (t) {
+      var lab = o.log && t >= 1000 ? (t >= 1e6 ? n(t / 1e6) + "M" : n(t / 1000) + "k") : n(t, o.tdec || 0);
+      p.push('<line class="grid" x1="' + L + '" x2="' + (W - R) + '" y1="' + ty(t).toFixed(1) + '" y2="' + ty(t).toFixed(1) + '"/>' +
+             '<text class="axis" x="' + (L - 6) + '" y="' + (ty(t) + 4).toFixed(1) + '" text-anchor="end">' + lab + '</text>');
+    });
+    if (o.zero && y0 < 0 && y1 > 0) p.push('<line class="zero" x1="' + L + '" x2="' + (W - R) + '" y1="' + ty(0).toFixed(1) + '" y2="' + ty(0).toFixed(1) + '"/>');
+    var span2 = x1 - x0, xst = span2 > 150 ? 50 : span2 > 60 ? 20 : span2 > 25 ? 10 : 5;
+    for (var xt = Math.ceil(x0 / xst) * xst; xt <= x1; xt += xst)
+      p.push('<text class="axis" x="' + tx(xt).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle">' + xt + '</text>');
+    series.forEach(function (s) {
+      var a1 = [], a2 = [];
+      s.pts.forEach(function (q) { (s.dashFrom && q[0] >= s.dashFrom - 1 ? a2 : a1).push(q); if (s.dashFrom && q[0] === s.dashFrom - 1) a1.push(q); });
+      [[a1, ""], [a2, "stroke-dasharray:5 4;"]].forEach(function (z) {
+        var pts = z[0]; if (pts.length < 2) return;
+        var d = "", gap = s.gap || o.gap || 3;
+        pts.forEach(function (q, i) { d += (i && q[0] - pts[i - 1][0] <= gap ? " L" : " M") + tx(q[0]).toFixed(1) + "," + ty(q[1]).toFixed(1); });
+        p.push('<path class="sline" d="' + d + '" style="stroke:' + s.c + ';stroke-width:' + (s.w || 2) + ';' + z[1] + '"/>');
+      });
+    });
+    var id = "c" + Math.random().toString(36).slice(2);
+    CH[id] = { s: series, L: L, R: R, W: W, x0: x0, x1: x1, u: o.unit || ["", ""], d: o.dec == null ? 1 : o.dec };
+    var leg = series.length > 1 ? '<div class="legend">' + series.map(function (s) {
+      return '<span><i class="sw" style="background:' + s.c + '"></i>' + T(s.en, s.ru) + '</span>'; }).join("") + '</div>' : "";
+    return leg + '<div class="chart" data-id="' + id + '"><svg viewBox="0 0 ' + W + ' ' + H + '" role="img">' + p.join("") +
+      '<line class="xhair" x1="0" x2="0" y1="' + Tp + '" y2="' + (H - B) + '" visibility="hidden"/></svg><div class="tip" hidden></div></div>';
+  }
+  var CH = {};
+  function wire() {
+    document.querySelectorAll(".chart").forEach(function (w) {
+      var D = CH[w.dataset.id]; if (!D) return;
+      var svg = w.querySelector("svg"), tip = w.querySelector(".tip"), xh = svg.querySelector(".xhair");
+      function near(pts, x) { var b = null, bd = 1e9; pts.forEach(function (q) { var d = Math.abs(q[0] - x); if (d < bd) { bd = d; b = q; } }); return bd <= Math.max(1, (D.x1 - D.x0) / 120) ? b : null; }
+      function move(e) {
+        var pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+        var q = pt.matrixTransform(svg.getScreenCTM().inverse());
+        if (q.x < D.L || q.x > D.W - D.R) { tip.hidden = true; xh.setAttribute("visibility", "hidden"); return; }
+        var x = D.x0 + (q.x - D.L) / (D.W - D.L - D.R) * (D.x1 - D.x0), h = "", yr = null;
+        D.s.forEach(function (s) { var b = near(s.pts, x); if (b) { yr = b[0]; h += '<br><i class="sw" style="background:' + s.c + '"></i>' + (ru() ? s.ru : s.en) + ": <b>" + n(b[1], D.d) + "</b>" + (ru() ? D.u[1] : D.u[0]); } });
+        if (!h) { tip.hidden = true; return; }
+        xh.setAttribute("x1", q.x); xh.setAttribute("x2", q.x); xh.setAttribute("visibility", "visible");
+        tip.innerHTML = "<b>" + yr + "</b>" + h;
+        var r = w.getBoundingClientRect();
+        tip.style.left = Math.max(0, Math.min(e.clientX - r.left + 12, r.width - 230)) + "px"; tip.style.top = (e.clientY - r.top + 12) + "px"; tip.hidden = false;
+      }
+      w.addEventListener("mousemove", move);
+      w.addEventListener("touchstart", function (e) { move(e.touches[0]); }, { passive: true });
+      w.addEventListener("mouseleave", function () { tip.hidden = true; xh.setAttribute("visibility", "hidden"); });
+    });
+  }
+  function bars(rows, colour) { // rows [[nameHtml, pct]]
+    var mx = Math.max.apply(null, rows.map(function (r) { return r[1] || 0; })) || 1;
+    return '<div class="bars">' + rows.map(function (r) {
+      return '<div class="bar-row"><span class="bar-name">' + r[0] + '</span><span class="bar-track"><i style="width:' + (100 * r[1] / mx).toFixed(1) + '%;background:' + colour + '"></i></span><span class="bar-val">' + n(r[1], 1) + '%</span></div>';
+    }).join("") + '</div>';
+  }
+  function tile(v, en, ru_, sub) { return '<div class="tile"><p class="num">' + v + '</p><p class="lbl">' + T(en, ru_) + '</p><p class="sub">' + (sub || "") + '</p></div>'; }
+  function sec(id, en, ru_, ien, iru, body) {
+    return '<section id="' + id + '"><div class="wrap"><h2>' + T(en, ru_) + '</h2>' + (ien ? '<p class="intro">' + T(ien, iru) + '</p>' : "") + body + '</div></section>';
+  }
+  function h3(en, ru_) { return '<h3>' + T(en, ru_) + '</h3>'; }
+
+  function render(d) {
+    CH = {};
+    data = d;
+    document.title = "HorizonForge — " + d.en;
+    document.getElementById("name").innerHTML = T(esc(d.en), esc(d.ru));
+    document.getElementById("meta").innerHTML = d.region ? T(esc(d.region) + " · " + esc(d.income) + (d.capital ? " · capital " + esc(d.capital) : ""),
+      esc(d.region_ru) + " · " + esc(d.income_ru)) : "";
+    var out = [];
+    // 1. snapshot
+    var s = d.snap || {};
+    if (d.snap) {
+      var g = function (k) { return s[k] || {}; };
+      out.push(sec("now", "In " + d.snap_year, "В " + d.snap_year + " году",
+        "Last full year (IMF). Rank: #1 = the highest value among all countries with data.",
+        "Последний полный год (МВФ). Место: №1 — самое высокое значение среди всех стран с данными.",
+        '<div class="tiles">' +
+        tile(g("pop").v == null ? "—" : n(g("pop").v, g("pop").v < 10 ? 1 : 0) + T(" m", " млн"), "People", "Население", rk(g("pop").rank)) +
+        tile(g("gdp").v == null ? "—" : usd(g("gdp").v), "Economy (GDP)", "Экономика (ВВП)", rk(g("gdp").rank) + (g("ppp_share").v != null ? T(" · " + n(g("ppp_share").v, 2) + "% of world (PPP)", " · " + n(g("ppp_share").v, 2) + "% мира (ППС)") : "")) +
+        tile(g("gdp_pc").v == null ? "—" : "$" + n(g("gdp_pc").v), "Income per person", "Доход на человека", rk(g("gdp_pc").rank)) +
+        tile(g("growth").v == null ? "—" : (g("growth").v > 0 ? "+" : "") + n(g("growth").v, 1) + "%", "Growth", "Рост", rk(g("growth").rank)) +
+        tile(g("infl").v == null ? "—" : n(g("infl").v, 1) + "%", "Inflation", "Инфляция", rk(g("infl").rank)) +
+        tile(g("unemp").v == null ? "—" : n(g("unemp").v, 1) + "%", "Unemployment", "Безработица", rk(g("unemp").rank)) +
+        tile(g("debt").v == null ? "—" : n(g("debt").v, 0) + "%", "State debt, % of GDP", "Госдолг, % ВВП", rk(g("debt").rank)) +
+        tile(g("ca").v == null ? "—" : (g("ca").v > 0 ? "+" : "") + n(g("ca").v, 1) + "%", "Current account, % of GDP", "Счёт текущих операций, % ВВП", rk(g("ca").rank)) +
+        '</div>'));
+    }
+    // 2. economy: growth, inflation, debt, regimes
+    if (d.macro) {
+      var M = d.macro, body = '<div class="grid2"><div>' + h3("Growth and inflation, % a year", "Рост и инфляция, % в год") +
+        chart([{ en: "Growth", ru: "Рост", c: C.blue, pts: M.growth, dashFrom: M.first_fc },
+               { en: "Inflation", ru: "Инфляция", c: C.orange, pts: (M.infl || []).filter(function (q) { return q[1] < 200; }), dashFrom: M.first_fc }],
+              { fc: M.first_fc, zero: true, unit: ["%", "%"] }) + '</div><div>' +
+        h3("State debt and current account, % of GDP", "Госдолг и счёт текущих операций, % ВВП") +
+        chart([{ en: "State debt", ru: "Госдолг", c: C.gold, pts: M.debt, dashFrom: M.first_fc },
+               { en: "Current account", ru: "Счёт текущих операций", c: C.green, pts: M.ca, dashFrom: M.first_fc }],
+              { fc: M.first_fc, zero: true, unit: ["%", "%"] }) + '</div></div>';
+      if (M.infl && M.infl.some(function (q) { return q[1] >= 200; }))
+        body += '<p class="sub">' + T("Years of inflation above 200% are left off the chart so the rest stays readable.", "Годы с инфляцией выше 200% убраны с графика, чтобы остальное было видно.") + '</p>';
+      if (d.regimes && d.regimes.length) {
+        body += h3("Regime of the economy by year", "Режим экономики по годам") +
+          '<div class="regs">' + d.regimes.map(function (r) {
+            var R = REG[r[1]];
+            return '<div class="reg' + (r[0] >= M.first_fc ? " fc" : "") + '" style="background:' + R[2] + '"><b>' + r[0] + (r[0] >= M.first_fc ? "*" : "") + '</b>' + T(R[0], R[1]) +
+              '<small>' + T("growth ", "рост ") + n(r[2], 1) + "% · " + T("infl. ", "инфл. ") + n(r[3], 1) + '%</small></div>';
+          }).join("") + '</div><p class="sub">' + T("Growth and inflation each compared with the year before: recovery = growth up, inflation down; overheating = both up; stagflation = growth down, inflation up; slowdown = both down. * IMF forecast. See <a href=\"index.html#regimes\">regimes</a>: in the US, knowing the regime did not beat simply holding stocks.",
+            "Рост и инфляция сравниваются с прошлым годом: восстановление — рост вверх, инфляция вниз; перегрев — оба вверх; стагфляция — рост вниз, инфляция вверх; замедление — оба вниз. * прогноз МВФ. См. <a href=\"index.html#regimes\">режимы</a>: в США знание режима не обыграло простое владение акциями.") + '</p>';
+      }
+      out.push(sec("economy", "Economy: past and IMF forecast", "Экономика: прошлое и прогноз МВФ", "", "", body));
+    }
+    // 3. long run
+    if (d.long) {
+      var Lg = d.long, b2 = '<div class="grid2"><div>' + h3("Income per person, 2011 dollars (log scale)", "Доход на человека, доллары 2011 года (лог. шкала)") +
+        chart([{ en: d.en, ru: d.ru, c: C.blue, pts: Lg.gdp_pc, w: 2.5 }, { en: "World", ru: "Мир", c: C.world, pts: Lg.world_gdp_pc, w: 1.5, gap: 60 }],
+              { log: true, unit: ["$", "$"], dec: 0, gap: 12 }) + '</div><div>' +
+        h3("Life expectancy, years", "Продолжительность жизни, лет") +
+        chart([{ en: d.en, ru: d.ru, c: C.green, pts: Lg.life_expectancy, w: 2.5 }, { en: "World", ru: "Мир", c: C.world, pts: Lg.world_life, w: 1.5, gap: 60 }],
+              { unit: [" y", " лет"], gap: 12 }) + '</div><div>' +
+        h3("Population, millions", "Население, млн") +
+        chart([{ en: d.en, ru: d.ru, c: C.gold, pts: (Lg.population || []).map(function (q) { return [q[0], q[1] / 1e6]; }) }],
+              { unit: [" m", " млн"], dec: 1, ymin: 0, gap: 12 }) + '</div>';
+      if (d.democracy_series) b2 += '<div>' + h3("Democracy (V-Dem electoral index, 0–1)", "Демократия (индекс выборной демократии V-Dem, 0–1)") +
+        chart([{ en: d.en, ru: d.ru, c: C.violet, pts: d.democracy_series }], { unit: ["", ""], dec: 2, ymin: 0, ymax: 1 }) + '</div>';
+      b2 += '</div><p class="honest">' + T("Old numbers are careful reconstructions (Maddison Project, historians' estimates), not measurements: treat the shape as more reliable than any single year. Borders change; the series follow today's territory.",
+        "Старые цифры — тщательные реконструкции (Maddison Project, оценки историков), а не измерения: форме кривой можно верить больше, чем отдельному году. Границы менялись; ряды даны для сегодняшней территории.") + '</p>';
+      out.push(sec("long", "The long run", "Длинная история", "Since 1800 where the data reach that far, with the world line for scale.", "С 1800 года, где данные доходят так далеко; линия мира — для масштаба.", b2));
+    }
+    // 4. what it makes: structure + energy
+    var b3 = "";
+    if (d.structure) {
+      b3 += '<div class="grid2"><div>' + h3("Share of the economy, % of GDP", "Доля в экономике, % ВВП") +
+        chart([{ en: "Services", ru: "Услуги", c: C.blue, pts: d.structure.srv }, { en: "Industry & construction", ru: "Промышленность и стройка", c: C.orange, pts: d.structure.ind },
+               { en: "of it factories", ru: "в т.ч. заводы", c: C.gold, pts: d.structure.manf, w: 1.5 }, { en: "Farming", ru: "Сельское хозяйство", c: C.green, pts: d.structure.agr }],
+              { unit: ["%", "%"], ymin: 0 }) + '</div>';
+    }
+    if (d.energy) {
+      var E = d.energy, mix = {}; E.mix.forEach(function (q) { mix[q[0]] = q[1] || 0; });
+      var grp = { coal: mix.coal, oil: mix.oil, gas: mix.gas, nuclear: mix.nuclear, hydro: mix.hydro, ws: (mix.wind || 0) + (mix.solar || 0), bio: (mix.biofuel || 0) + (mix.other_renewable || 0) };
+      b3 += (d.structure ? "<div>" : '<div class="grid2"><div>') + h3("Energy used, by source, " + E.year, "Энергия по источникам, " + E.year) +
+        '<div class="stack">' + Object.keys(MIX).map(function (k) {
+          var v = grp[k]; if (!v) return "";
+          return '<span style="width:' + v + '%;background:' + MIX[k][2] + '" title="' + (ru() ? MIX[k][1] : MIX[k][0]) + ': ' + n(v, 1) + '%">' + (v >= 8 ? n(v) : "") + '</span>';
+        }).join("") + '</div><div class="legend">' + Object.keys(MIX).filter(function (k) { return grp[k] > 0; }).map(function (k) {
+          return '<span><i class="sw" style="background:' + MIX[k][2] + '"></i>' + T(MIX[k][0], MIX[k][1]) + " " + n(grp[k], 1) + '%</span>'; }).join("") + '</div>' +
+        '<p class="sub">' + T("Energy per person: " + n(E.per_capita) + " kWh a year" + (E.lowcarbon_elec != null ? " · low-carbon electricity: " + n(E.lowcarbon_elec) + "%" : ""),
+          "Энергия на человека: " + n(E.per_capita) + " кВт·ч в год" + (E.lowcarbon_elec != null ? " · низкоуглеродное электричество: " + n(E.lowcarbon_elec) + "%" : "")) + '</p>' +
+        h3("Fossil fuels, % of energy", "Ископаемое топливо, % энергии") +
+        chart([{ en: "Fossil share", ru: "Доля ископаемых", c: C.orange, pts: E.fossil }], { unit: ["%", "%"], ymin: 0, ymax: 100, h: 170 }) + '</div>';
+    }
+    if (b3) {
+      b3 += '</div>';
+      if (d.wb) b3 += '<div class="tiles" style="margin-top:12px">' +
+        tile(d.wb.urban == null ? "—" : n(d.wb.urban) + "%", "Live in cities", "Живут в городах", "") +
+        tile(d.wb.old == null ? "—" : n(d.wb.old, 1) + "%", "Aged 65+", "Старше 65", "") +
+        tile(d.wb.rnd == null ? "—" : n(d.wb.rnd, 1) + "%", "Research spending, % GDP", "Расходы на науку, % ВВП", "") +
+        tile(d.wb.exports_gdp == null ? "—" : n(d.wb.exports_gdp) + "%", "Exports, % of GDP", "Экспорт, % ВВП", "") +
+        tile(d.wb.co2_pc == null ? "—" : n(d.wb.co2_pc, 1) + " t", "CO₂ per person", "CO₂ на человека", "") + '</div>';
+      out.push(sec("makes", "What it makes and burns", "Что производит и сжигает", "", "", b3));
+    }
+    // 5. trade
+    var b4 = "";
+    if (d.trade) {
+      var Tr = d.trade;
+      b4 += '<p class="intro">' + T("Exports " + Tr.year + ": $" + (Tr.total >= 1000 ? n(Tr.total / 1000, 2) + " tn" : n(Tr.total, Tr.total < 10 ? 1 : 0) + " bn") + ", " + (Tr.rank ? "#" + Tr.rank[0] + " of " + Tr.rank[1] + " reporting countries" : ""),
+          "Экспорт " + Tr.year + ": $" + (Tr.total >= 1000 ? n(Tr.total / 1000, 2) + " трлн" : n(Tr.total, Tr.total < 10 ? 1 : 0) + " млрд") + (Tr.rank ? ", №" + Tr.rank[0] + " из " + Tr.rank[1] + " стран с отчётами" : "")) + '</p>' +
+        '<div class="grid2"><div>' + h3("Sells to, % of exports", "Кому продаёт, % экспорта") +
+        bars(Tr.partners.map(function (q) { return [T(esc(q[1]), esc(q[2])), q[3]]; }), C.blue) + '</div>' +
+        (Tr.products ? '<div>' + h3("Sells what, % of goods exports", "Что продаёт, % экспорта товаров") +
+          bars(Tr.products.map(function (q) { return [T(esc(q[1]), esc(q[2])), q[3]]; }), C.gold) + '</div>' : "") + '</div>';
+    }
+    if (d.tiva) {
+      var Tv = d.tiva;
+      b4 += '<div class="grid2"><div>' + h3("Who really creates the value inside exports, by industry (" + Tv.year + ")", "Кто на самом деле создаёт стоимость экспорта, по отраслям (" + Tv.year + ")") +
+        bars(Tv.acts.map(function (q) { return [T(q[1], q[2]), q[3]]; }), C.green) + '</div>' +
+        (Tv.home != null ? '<div>' + h3("Where that value is made", "Где сделана эта стоимость") +
+          bars([[T("at home", "дома"), Tv.home]].concat(Tv.sources.map(function (q) { return [T(esc(q[1]), esc(q[2])), q[3]]; })), C.violet) + '</div>' : "") + '</div>' +
+        '<p class="sub">' + T("OECD Trade in Value Added: the industries anywhere in the chain (incl. services sold to factories) and the countries whose work is inside the exported goods.",
+          "OECD TiVA: отрасли по всей цепочке (включая услуги, проданные заводам) и страны, чья работа сидит внутри экспортируемых товаров.") + '</p>';
+    }
+    if (b4) out.push(sec("trade", "Trade", "Торговля", "", "", b4));
+    // 6. people
+    if (d.people) {
+      var P = d.people, rows = [
+        ["happiness", "Life satisfaction (0–10)", "Удовлетворённость жизнью (0–10)", 1],
+        ["trust", "Most people can be trusted, %", "Большинству людей можно доверять, %", 0],
+        ["life_expectancy", "Life expectancy, years", "Продолжительность жизни, лет", 1],
+        ["schooling", "Years of schooling (adults)", "Годы учёбы (взрослые)", 1],
+        ["hdi", "Human development index (0–1)", "Индекс человеческого развития (0–1)", 3],
+        ["democracy", "Democracy, V-Dem (0–1)", "Демократия, V-Dem (0–1)", 2],
+        ["corruption", "Clean government, TI (0–100)", "Честная власть, TI (0–100)", 0],
+        ["gini", "Inequality, Gini (0–1)", "Неравенство, Джини (0–1)", 2],
+        ["fertility", "Children per woman", "Детей на женщину", 2]].filter(function (r) { return P[r[0]]; });
+      var tb = '<div class="table-wrap"><table><tr><th>' + T("Measure", "Показатель") + '</th><th>' + T("Value", "Значение") + '</th><th>' + T("Year", "Год") + '</th><th>' + T("Place among countries", "Место среди стран") + '</th></tr>' +
+        rows.map(function (r) {
+          var q = P[r[0]], pos = q.rank ? 100 * (1 - (q.rank[0] - 1) / Math.max(1, q.rank[1] - 1)) : null;
+          return '<tr><td>' + T(r[1], r[2]) + '</td><td><b>' + n(q.v, r[3]) + '</b></td><td>' + q.year + '</td><td>' +
+            (pos == null ? "" : '<span class="rk" title="left = lowest, right = highest"><i style="left:' + pos.toFixed(0) + '%"></i></span>') + rk(q.rank) + '</td></tr>';
+        }).join("") + '</table></div><p class="sub">' + T("The marker shows where the country sits from the lowest (left) to the highest value (right).", "Отметка показывает место страны от самого низкого (слева) до самого высокого значения (справа).") + '</p>';
+      var b5 = tb;
+      if (d.religion) {
+        var rl = Object.keys(REL).filter(function (k) { return d.religion[k] >= 0.5; }).sort(function (a, b) { return d.religion[b] - d.religion[a]; });
+        b5 += h3("Religion, % of people (Pew, 2020)", "Религия, % людей (Pew, 2020)") + bars(rl.map(function (k) { return [T(REL[k][0], REL[k][1]), d.religion[k]]; }), C.pink);
+      }
+      b5 += '<p class="honest">' + T("Averages of a whole country hide big differences between people, regions and groups; a ranking says nothing about any single person. Different measures come from different years and surveys.",
+        "Средние по стране скрывают большие различия между людьми, регионами и группами; место в рейтинге ничего не говорит о конкретном человеке. Показатели взяты из разных лет и опросов.") + '</p>';
+      out.push(sec("people", "How people live", "Как живут люди", "", "", b5));
+    }
+    document.getElementById("main").innerHTML = out.join("");
+    wire();
+  }
+
+  function load(iso) {
+    iso = (iso || "").toUpperCase();
+    if (!idx.byIso[iso]) iso = "CHE";
+    cur = iso;
+    document.getElementById("sel").value = iso;
+    document.querySelectorAll("#quick .chip").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.iso === iso ? "true" : "false"); });
+    if (location.hash.slice(1).toUpperCase() !== iso) history.replaceState(null, "", "#" + iso);
+    fetch("country/data/" + iso + ".json").then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (d) { document.getElementById("err").textContent = ""; render(d); window.scrollTo(0, 0); })
+      .catch(function (e) { document.getElementById("err").textContent = "Could not load " + iso + " (" + e.message + ")"; });
+  }
+  function fillSelect() {
+    var sel = document.getElementById("sel"), r = ru(), list = idx.countries.slice().sort(function (a, b) { return (r ? a.ru : a.en).localeCompare(r ? b.ru : b.en, r ? "ru" : "en"); });
+    sel.innerHTML = list.map(function (c) { return '<option value="' + c.iso3 + '">' + esc(r ? c.ru : c.en) + (document.documentElement.dataset.lang === "bridge" ? " · " + esc(c.ru) : "") + '</option>'; }).join("");
+    if (cur) sel.value = cur;
+    document.getElementById("quick").innerHTML = QUICK.filter(function (q) { return idx.byIso[q]; }).map(function (q) {
+      var c = idx.byIso[q]; return '<button class="chip" data-iso="' + q + '" aria-pressed="' + (q === cur) + '">' + esc(r ? c.ru : c.en) + '</button> '; }).join("");
+  }
+  document.getElementById("sel").addEventListener("change", function (e) { location.hash = e.target.value; });
+  document.getElementById("quick").addEventListener("click", function (e) { var b = e.target.closest(".chip"); if (b) location.hash = b.dataset.iso; });
+  window.addEventListener("hashchange", function () { load(location.hash.slice(1)); });
+  function setLang(l) {
+    document.documentElement.setAttribute("data-lang", l);
+    try { localStorage.setItem("hf-lang", l); } catch (e) {}
+    document.querySelectorAll(".lang button").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.set === l ? "true" : "false"); });
+    if (idx) { fillSelect(); if (data) render(data); }
+  }
+  document.querySelectorAll(".lang button").forEach(function (b) { b.addEventListener("click", function () { setLang(b.dataset.set); }); });
+  setLang(document.documentElement.dataset.lang);
+  fetch("country/index.json").then(function (r) { return r.json(); }).then(function (j) {
+    idx = j; idx.byIso = {}; j.countries.forEach(function (c) { idx.byIso[c.iso3] = c; });
+    fillSelect(); load(location.hash.slice(1) || "CHE");
+  }).catch(function (e) { document.getElementById("err").textContent = "Could not load the country list (" + e.message + ")"; });
+})();
+</script>
+</body>
+</html>

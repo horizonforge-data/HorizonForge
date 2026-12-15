@@ -1887,7 +1887,7 @@ footer {{ padding-block: 36px; color: var(--muted); font-size: 14px; }}
   <div class="wrap">
     <a class="brand" href="#">HORIZONFORGE</a>
     <span class="links">
-      <a href="#markets">[[Markets||Рынки]]</a><a href="#test">[[Test||Проверка]]</a><a href="#countries">[[Countries||Страны]]</a><a href="#industry">[[Industries||Отрасли]]</a><a href="#people">[[People||Люди]]</a><a href="#dynamics">[[Dynamics||Динамика]]</a><a href="#chronicle">[[Chronicle||Летопись]]</a><a href="#thennow">[[Then &amp; Now||Тогда и сейчас]]</a><a href="#energy">[[Energy||Энергия]]</a><a href="#trade">[[Trade||Торговля]]</a><a href="#results">[[Results||Результаты]]</a><a href="#next">[[Roadmap||План]]</a>
+      <a href="#markets">[[Markets||Рынки]]</a><a href="#test">[[Test||Проверка]]</a><a href="#countries">[[Countries||Страны]]</a><a href="country.html">[[Country page||Страница страны]]</a><a href="#industry">[[Industries||Отрасли]]</a><a href="#people">[[People||Люди]]</a><a href="#dynamics">[[Dynamics||Динамика]]</a><a href="#chronicle">[[Chronicle||Летопись]]</a><a href="#thennow">[[Then &amp; Now||Тогда и сейчас]]</a><a href="#energy">[[Energy||Энергия]]</a><a href="#trade">[[Trade||Торговля]]</a><a href="#results">[[Results||Результаты]]</a><a href="#next">[[Roadmap||План]]</a>
     </span>
     <span class="lang" role="group" aria-label="Language">
       <button data-set="ru">RU</button><button data-set="bridge" title="English with Russian hints">RU→EN</button><button data-set="en">EN</button>
@@ -2020,6 +2020,7 @@ footer {{ padding-block: 36px; color: var(--muted); font-size: 14px; }}
     <p class="intro">[[In {cyear} the world produces about ${world_gdp} trillion a year and grows by about {world_growth}% (IMF estimate).
       Data: IMF World Economic Outlook and the World Bank, 217 countries, back to 1960.||В {cyear} году мир производит примерно на ${world_gdp} трлн в год и растёт примерно на {world_growth}% (оценка МВФ).
       Данные: МВФ World Economic Outlook и Всемирный банк, 217 стран, с 1960 года.]]</p>
+    <p class="cta" style="margin:0 0 20px"><a class="btn primary" href="country.html">[[Open a country page →||Открыть страницу страны →]]</a></p>
 {world_map}
 
     <h3>[[The 20 largest economies — plus Switzerland and Ukraine||20 крупнейших экономик — и Швейцария с Украиной]]</h3>
