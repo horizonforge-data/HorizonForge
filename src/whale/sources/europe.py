@@ -46,6 +46,22 @@ def _filings(f, country: str, like: str) -> list[dict]:
     return out
 
 
+def _is_annual(j: dict, report_end: str) -> bool:
+    """True if the report has a ~12-month profit or revenue fact ending at the report date (an annual report)."""
+    end0 = pd.Timestamp(report_end)
+    for fact in j.get("facts", {}).values():
+        dm = fact.get("dimensions", {})
+        if dm.get("concept") not in ("ifrs-full:ProfitLoss", "ifrs-full:Revenue", "ifrs-full:RevenueFromContractsWithCustomers"):
+            continue
+        start, _, end = (dm.get("period") or "").partition("/")
+        if not end:
+            continue
+        a, b = pd.Timestamp(start[:10]), pd.Timestamp(end[:10])
+        if 350 <= (b - a).days <= 380 and abs((b - end0).days) <= 7:
+            return True
+    return False
+
+
 @source("europe.esef", "European companies: key IFRS numbers from the latest ESEF annual report", "esef_facts",
         ["lei", "metric", "period_end"], note="filings.xbrl.org (XBRL International); list in curated/europe_esef.tsv")
 def run_esef(ctx: Context) -> pd.DataFrame:
@@ -64,11 +80,22 @@ def run_esef(ctx: Context) -> pd.DataFrame:
         names = {x["entity"] for x in fl}
         if len(names) > 1:  # pattern matched several filers: keep the one with the latest report, say so
             print(f"  ? {c.short}: several filers {sorted(names)[:3]} - using {fl[0]['entity']}")
-        x = fl[0]
-        try:
-            j = json.loads(f.get(BASE + x["json_url"], ttl_hours=24 * 60))
-        except Exception as e:
-            print(f"  ! {c.short}: {e}")
+        # some countries (DK) also file quarterly/half-year reports in ESEF: take the newest report that covers a full year
+        j = x = None
+        for cand in fl[:4]:
+            try:
+                jj = json.loads(f.get(BASE + cand["json_url"], ttl_hours=24 * 60))
+            except Exception as e:
+                print(f"  ! {c.short}: {e}")
+                continue
+            if _is_annual(jj, cand["period_end"]):
+                j, x = jj, cand
+                break
+            if j is None:
+                j, x = jj, cand  # fallback: newest readable report, even if not annual
+            else:
+                del jj
+        if j is None:
             continue
         got = {}
         for fact in j.get("facts", {}).values():

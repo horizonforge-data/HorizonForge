@@ -172,8 +172,13 @@ def main() -> None:
     for a in acts:
         nodes.append({"id": "i:" + a, "type": "industry", "en": ACT_NAMES[a][0], "ru": ACT_NAMES[a][1],
                       "size": round(float(world_act[a]) / 1e9, 1)})
+    def nice(r):  # SEC names come in capitals; ESEF short names (LVMH, AXA) are already right
+        if r.source == "ESEF" or not r.name.isupper():
+            return r.name
+        fix = {"Plc": "plc", "Ag": "AG", "Asa": "ASA", "Sa": "SA", "Nv": "NV", "Se": "SE", "Bp": "BP", "Ab": "AB", "Llc": "LLC"}
+        return " ".join(fix.get(w, w) for w in r.name.split(" /")[0].title().split())
     for r in comp.itertuples():
-        nodes.append({"id": "c:" + r.ticker, "type": "company", "en": r.name.split(" /")[0].title() if r.name.isupper() else r.name,
+        nodes.append({"id": "c:" + r.ticker, "type": "company", "en": nice(r),
                       "ticker": r.ticker if r.source == "SEC" else "", "sic": r.sic_desc, "src": r.source, "size": None if pd.isna(r.usd) else round(float(r.usd) / 1e9, 1),
                       "fy": None if pd.isna(r.end) else f"{pd.Timestamp(r.end):%Y}"})
     ids = {n["id"] for n in nodes}
@@ -217,7 +222,7 @@ def main() -> None:
     findings["by_region"] = {k: {"n": int((reg == k).sum()), "rev": round(float(comp.usd[reg == k].sum()) / 1e12, 2)} for k in ["US", "Europe", "other"]}
     findings["esef"] = int((comp.source == "ESEF").sum())
     eu = comp[reg == "Europe"].dropna(subset=["usd"])
-    findings["europe_top"] = [[r.name.split(" /")[0].title() if r.name.isupper() else r.name, r.home, name_en(r.home), name_ru(r.home), round(float(r.usd) / 1e9)]
+    findings["europe_top"] = [[nice(r), r.home, name_en(r.home), name_ru(r.home), round(float(r.usd) / 1e9)]
                               for r in eu.nlargest(10, "usd").itertuples()]
     eu_ind = eu.groupby("industry").usd.sum() / eu.usd.sum()
     us_ = comp[reg == "US"].dropna(subset=["usd"])
