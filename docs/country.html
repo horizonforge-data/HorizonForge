@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>HorizonForge — country page</title>
 <meta name="description" content="Everything the HorizonForge data whale knows about one country: economy now and forecasts, the long run since 1820, what it makes, whom it sells to, and how people live.">
+<script src="i18n.js"></script>
 <script>
 (function () {
-  var l = null;
+  var l = null, nl = (navigator.language || "").toLowerCase();
   try { l = localStorage.getItem("hf-lang"); } catch (e) {}
-  if (!l) l = (navigator.language || "").toLowerCase().indexOf("ru") === 0 ? "bridge" : "en";
-  l = {de: "en", debridge: "bridge"}[l] || l;  // German is on the main page only so far: show English here
-  document.documentElement.setAttribute("data-lang", l);
+  if (!l) l = nl.indexOf("ru") === 0 ? "bridge" : nl.indexOf("de") === 0 ? "de" : "en";
+  HFDE.mode(l);
 })();
 </script>
 <style>
@@ -25,6 +25,10 @@ body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 syst
 a { color: var(--accent); }
 .wrap { max-width: 1080px; margin: 0 auto; padding-inline: 16px; }
 html[data-lang="en"] .t > .ru, html[data-lang="ru"] .t > .en { display: none; }
+.t > .de { display: none; }
+html[data-de] .t > .de { display: inline; }
+html[data-de] .t:has(> .de) > .en { display: none; }
+html[data-lang="ru"] .nru { display: none; }
 html[data-lang="bridge"] .t > .ru { display: block; font-size: .8em; font-weight: 400; color: var(--muted); line-height: 1.45; margin-top: 2px; }
 html[data-lang="bridge"] .inl .t > .ru, html[data-lang="bridge"] .bar-name .t > .ru, html[data-lang="bridge"] .legend .t > .ru,
 html[data-lang="bridge"] option .ru { display: inline; margin-left: 4px; }
@@ -99,15 +103,15 @@ footer { padding-block: 28px; color: var(--muted); font-size: 14px; }
 <nav class="top">
   <div class="wrap">
     <a class="brand" href="index.html">HORIZONFORGE</a>
-    <a class="back" href="index.html#countries"><span class="t"><span class="en">← All countries</span><span class="ru">← Все страны</span></span></a>
+    <a class="back" href="index.html#countries"><span class="t"><span class="en">← All countries</span><span class="de">← Alle Länder</span><span class="ru">← Все страны</span></span></a>
     <span class="lang" role="group" aria-label="Language">
-      <button data-set="ru">RU</button><button data-set="bridge" title="English with Russian hints">RU→EN</button><button data-set="en">EN</button>
+      <button data-set="ru">RU</button><button data-set="bridge" title="English with Russian hints">RU→EN</button><button data-set="en">EN</button><button data-set="debridge" title="Deutsch mit russischen Hinweisen">RU→DE</button><button data-set="de">DE</button>
     </span>
   </div>
 </nav>
 <header class="hero">
   <div class="wrap">
-    <p class="eyebrow"><span class="t"><span class="en">Country page</span><span class="ru">Страница страны</span></span></p>
+    <p class="eyebrow"><span class="t"><span class="en">Country page</span><span class="de">Länderseite</span><span class="ru">Страница страны</span></span></p>
     <h1 id="name">…</h1>
     <p class="meta" id="meta"></p>
     <div class="pick">
@@ -120,7 +124,7 @@ footer { padding-block: 28px; color: var(--muted); font-size: 14px; }
 <main id="main"></main>
 <footer>
   <div class="wrap">
-    <span class="t"><span class="en">Sources: IMF World Economic Outlook, World Bank, Maddison Project &amp; Our World in Data, Energy Institute, UN Comtrade, OECD TiVA, V-Dem, Transparency International, World Happiness Report, Pew. Country-level data only. Built by the HorizonForge whale —</span><span class="ru">Источники: МВФ (World Economic Outlook), Всемирный банк, Maddison Project и Our World in Data, Energy Institute, UN Comtrade, OECD TiVA, V-Dem, Transparency International, World Happiness Report, Pew. Только данные по странам целиком. Собрано китом HorizonForge —</span></span>
+    <span class="t"><span class="en">Sources: IMF World Economic Outlook, World Bank, Maddison Project &amp; Our World in Data, Energy Institute, UN Comtrade, OECD TiVA, V-Dem, Transparency International, World Happiness Report, Pew. Country-level data only. Built by the HorizonForge whale —</span><span class="de">Quellen: IWF World Economic Outlook, Weltbank, Maddison Project &amp; Our World in Data, Energy Institute, UN Comtrade, OECD TiVA, V-Dem, Transparency International, World Happiness Report, Pew. Nur Daten für ganze Länder. Gebaut vom HorizonForge-Wal –</span><span class="ru">Источники: МВФ (World Economic Outlook), Всемирный банк, Maddison Project и Our World in Data, Energy Institute, UN Comtrade, OECD TiVA, V-Dem, Transparency International, World Happiness Report, Pew. Только данные по странам целиком. Собрано китом HorizonForge —</span></span>
     <a href="https://github.com/horizonforge-data/HorizonForge">GitHub</a>
   </div>
 </footer>
@@ -138,7 +142,7 @@ footer { padding-block: 28px; color: var(--muted); font-size: 14px; }
   var idx = null, cur = null, data = null;
 
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
-  function T(en, ru) { return '<span class="t"><span class="en">' + en + '</span><span class="ru">' + ru + '</span></span>'; }
+  var T = HFDE.T, pick = HFDE.pick;
   function ru() { return document.documentElement.dataset.lang === "ru"; }
   function n(v, d) { return v == null ? "—" : Number(v).toLocaleString("en-US", { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); }
   function usd(bn) { return bn >= 1000 ? "$" + n(bn / 1000, 2) + T(" tn", " трлн") : "$" + n(bn, bn < 10 ? 1 : 0) + T(" bn", " млрд"); }
@@ -174,7 +178,7 @@ footer { padding-block: 28px; color: var(--muted); font-size: 14px; }
     var p = [];
     if (o.fc && o.fc <= x1) {
       p.push('<rect class="fc" x="' + tx(o.fc - 0.5).toFixed(1) + '" y="' + Tp + '" width="' + (tx(x1) - tx(o.fc - 0.5)).toFixed(1) + '" height="' + (H - Tp - B) + '"/>');
-      p.push('<text class="fc-lbl" x="' + (tx(o.fc - 0.5) + 4).toFixed(1) + '" y="' + (Tp + 11) + '">' + (ru() ? "прогноз МВФ" : "IMF forecast") + '</text>');
+      p.push('<text class="fc-lbl" x="' + (tx(o.fc - 0.5) + 4).toFixed(1) + '" y="' + (Tp + 11) + '">' + pick("IMF forecast", "прогноз МВФ") + '</text>');
     }
     ticks.forEach(function (t) {
       if (o.neg) { p.push('<line class="grid" x1="' + L + '" x2="' + (W - R) + '" y1="' + ty(t).toFixed(1) + '" y2="' + ty(t).toFixed(1) + '"/><text class="axis" x="' + (L - 6) + '" y="' + (ty(t) + 4).toFixed(1) + '" text-anchor="end">' + Math.abs(t) + '</text>'); return; }
@@ -214,7 +218,7 @@ footer { padding-block: 28px; color: var(--muted); font-size: 14px; }
         var q = pt.matrixTransform(svg.getScreenCTM().inverse());
         if (q.x < D.L || q.x > D.W - D.R) { tip.hidden = true; xh.setAttribute("visibility", "hidden"); return; }
         var x = D.x0 + (q.x - D.L) / (D.W - D.L - D.R) * (D.x1 - D.x0), h = "", yr = null;
-        D.s.forEach(function (s) { var b = near(s.pts, x); if (b) { yr = b[0]; h += '<br><i class="sw" style="background:' + s.c + '"></i>' + (ru() ? s.ru : s.en) + ": <b>" + n(D.neg ? Math.abs(b[1]) : b[1], D.d) + "</b>" + (ru() ? D.u[1] : D.u[0]); } });
+        D.s.forEach(function (s) { var b = near(s.pts, x); if (b) { yr = b[0]; h += '<br><i class="sw" style="background:' + s.c + '"></i>' + pick(s.en, s.ru) + ": <b>" + n(D.neg ? Math.abs(b[1]) : b[1], D.d) + "</b>" + pick(D.u[0], D.u[1]); } });
         if (!h) { tip.hidden = true; return; }
         xh.setAttribute("x1", q.x); xh.setAttribute("x2", q.x); xh.setAttribute("visibility", "visible");
         tip.innerHTML = "<b>" + yr + "</b>" + h;
@@ -243,8 +247,8 @@ footer { padding-block: 28px; color: var(--muted); font-size: 14px; }
     data = d;
     document.title = "HorizonForge — " + d.en;
     document.getElementById("name").innerHTML = T(esc(d.en), esc(d.ru));
-    document.getElementById("meta").innerHTML = d.region ? T(esc(d.region) + " · " + esc(d.income) + (d.capital ? " · capital " + esc(d.capital) : ""),
-      esc(d.region_ru) + " · " + esc(d.income_ru)) : "";
+    document.getElementById("meta").innerHTML = d.region ? T(esc(d.region), esc(d.region_ru)) + " · " + T(esc(d.income), esc(d.income_ru)) +
+      (d.capital ? '<span class="nru"> · ' + T("capital", "столица") + " " + esc(d.capital) + '</span>' : "") : "";
     var out = [];
     // 1. snapshot
     var s = d.snap || {};
@@ -318,7 +322,7 @@ footer { padding-block: 28px; color: var(--muted); font-size: 14px; }
       b3 += (d.structure ? "<div>" : '<div class="grid2"><div>') + h3("Energy used, by source, " + E.year, "Энергия по источникам, " + E.year) +
         '<div class="stack">' + Object.keys(MIX).map(function (k) {
           var v = grp[k]; if (!v) return "";
-          return '<span style="width:' + v + '%;background:' + MIX[k][2] + '" title="' + (ru() ? MIX[k][1] : MIX[k][0]) + ': ' + n(v, 1) + '%">' + (v >= 8 ? n(v) : "") + '</span>';
+          return '<span style="width:' + v + '%;background:' + MIX[k][2] + '" title="' + pick(MIX[k][0], MIX[k][1]) + ': ' + n(v, 1) + '%">' + (v >= 8 ? n(v) : "") + '</span>';
         }).join("") + '</div><div class="legend">' + Object.keys(MIX).filter(function (k) { return grp[k] > 0; }).map(function (k) {
           return '<span><i class="sw" style="background:' + MIX[k][2] + '"></i>' + T(MIX[k][0], MIX[k][1]) + " " + n(grp[k], 1) + '%</span>'; }).join("") + '</div>' +
         '<p class="sub">' + T("Energy per person: " + n(E.per_capita) + " kWh a year" + (E.lowcarbon_elec != null ? " · low-carbon electricity: " + n(E.lowcarbon_elec) + "%" : ""),
@@ -407,26 +411,37 @@ footer { padding-block: 28px; color: var(--muted); font-size: 14px; }
       .catch(function (e) { document.getElementById("err").textContent = "Could not load " + iso + " (" + e.message + ")"; });
   }
   function fillSelect() {
-    var sel = document.getElementById("sel"), r = ru(), list = idx.countries.slice().sort(function (a, b) { return (r ? a.ru : a.en).localeCompare(r ? b.ru : b.en, r ? "ru" : "en"); });
-    sel.innerHTML = list.map(function (c) { return '<option value="' + c.iso3 + '">' + esc(r ? c.ru : c.en) + (document.documentElement.dataset.lang === "bridge" ? " · " + esc(c.ru) : "") + '</option>'; }).join("");
+    var sel = document.getElementById("sel"), nmc = function (c) { return pick(c.en, c.ru); }, loc = ru() ? "ru" : HFDE.isDE() ? "de" : "en",
+        list = idx.countries.slice().sort(function (a, b) { return nmc(a).localeCompare(nmc(b), loc); });
+    sel.innerHTML = list.map(function (c) { return '<option value="' + c.iso3 + '">' + esc(nmc(c)) + (document.documentElement.dataset.lang === "bridge" ? " · " + esc(c.ru) : "") + '</option>'; }).join("");
     if (cur) sel.value = cur;
     document.getElementById("quick").innerHTML = QUICK.filter(function (q) { return idx.byIso[q]; }).map(function (q) {
-      var c = idx.byIso[q]; return '<button class="chip" data-iso="' + q + '" aria-pressed="' + (q === cur) + '">' + esc(r ? c.ru : c.en) + '</button> '; }).join("");
+      var c = idx.byIso[q]; return '<button class="chip" data-iso="' + q + '" aria-pressed="' + (q === cur) + '">' + esc(nmc(c)) + '</button> '; }).join("");
   }
   document.getElementById("sel").addEventListener("change", function (e) { location.hash = e.target.value; });
   document.getElementById("quick").addEventListener("click", function (e) { var b = e.target.closest(".chip"); if (b) location.hash = b.dataset.iso; });
   window.addEventListener("hashchange", function () { load(location.hash.slice(1)); });
+  function demiss(list) {  // debug: render every country, then list the texts that still have no German
+    var i = 0;
+    (function next() {
+      if (i >= list.length) { var pre = document.createElement("pre"); pre.id = "hfde-miss"; pre.textContent = JSON.stringify(HFDE.missing()).replace(/[\u007f-￿]/g, function (c) { return "\\u" + ("000" + c.charCodeAt(0).toString(16)).slice(-4); }); document.body.appendChild(pre); return; }
+      fetch("country/data/" + list[i++] + ".json").then(function (r) { return r.json(); }).then(function (d) { render(d); next(); }).catch(next);
+    })();
+  }
   function setLang(l, keep) {
-    document.documentElement.setAttribute("data-lang", l);
+    HFDE.mode(l);
     if (!keep) try { localStorage.setItem("hf-lang", l); } catch (e) {}
     document.querySelectorAll(".lang button").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.set === l ? "true" : "false"); });
     if (idx) { fillSelect(); if (data) render(data); }
   }
   document.querySelectorAll(".lang button").forEach(function (b) { b.addEventListener("click", function () { setLang(b.dataset.set); }); });
-  setLang(document.documentElement.dataset.lang, true);  // do not overwrite a saved choice (e.g. DE from the main page)
-  fetch("country/index.json").then(function (r) { return r.json(); }).then(function (j) {
+  setLang(document.documentElement.dataset.mode, true);  // do not overwrite a saved choice
+  Promise.all([fetch("country/index.json").then(function (r) { return r.json(); }), HFDE.load()]).then(function (res) {
+    var j = res[0];
     idx = j; idx.byIso = {}; j.countries.forEach(function (c) { idx.byIso[c.iso3] = c; });
-    fillSelect(); load(location.hash.slice(1) || "CHE");
+    fillSelect();
+    if (/demiss/.test(location.search)) return demiss(j.countries.map(function (c) { return c.iso3; }));
+    load(location.hash.slice(1) || "CHE");
   }).catch(function (e) { document.getElementById("err").textContent = "Could not load the country list (" + e.message + ")"; });
 })();
 </script>

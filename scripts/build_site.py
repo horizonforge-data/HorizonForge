@@ -2730,3 +2730,5 @@ footer {{ padding-block: 36px; color: var(--muted); font-size: 14px; }}
 if __name__ == "__main__":
     OUT.write_text(build(), encoding="utf-8")
     print("written", OUT.relative_to(ROOT))
+    from i18n_de import write_pages_dict  # German for country.html and graph.html (docs/i18n.js)
+    print("written", write_pages_dict().relative_to(ROOT))

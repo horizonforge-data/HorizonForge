@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>HorizonForge — graph of links</title>
 <meta name="description" content="Countries, industries and companies as one network: who sells to whom, whose work is inside whose exports, which industries carry each economy, and where the companies sit.">
+<script src="i18n.js"></script>
 <script>
 (function () {
-  var l = null;
+  var l = null, nl = (navigator.language || "").toLowerCase();
   try { l = localStorage.getItem("hf-lang"); } catch (e) {}
-  if (!l) l = (navigator.language || "").toLowerCase().indexOf("ru") === 0 ? "bridge" : "en";
-  l = {de: "en", debridge: "bridge"}[l] || l;  // German is on the main page only so far: show English here
-  document.documentElement.setAttribute("data-lang", l);
+  if (!l) l = nl.indexOf("ru") === 0 ? "bridge" : nl.indexOf("de") === 0 ? "de" : "en";
+  HFDE.mode(l);
 })();
 </script>
 <style>
@@ -25,6 +25,9 @@ body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 syst
 a { color: var(--accent); }
 .wrap { max-width: 1180px; margin: 0 auto; padding-inline: 16px; }
 html[data-lang="en"] .t > .ru, html[data-lang="ru"] .t > .en { display: none; }
+.t > .de { display: none; }
+html[data-de] .t > .de { display: inline; }
+html[data-de] .t:has(> .de) > .en { display: none; }
 html[data-lang="bridge"] .t > .ru { display: block; font-size: .8em; font-weight: 400; color: var(--muted); line-height: 1.45; margin-top: 2px; }
 html[data-lang="bridge"] .inl .t > .ru, html[data-lang="bridge"] li .t > .ru, html[data-lang="bridge"] .toggles .t > .ru { display: inline; margin-left: 4px; }
 nav.top { position: sticky; top: 0; z-index: 10; background: rgba(4,16,28,.88); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
@@ -68,6 +71,9 @@ svg.dim .e.lit { stroke-opacity: .9 !important; }
 svg.dim .n { opacity: .25; }
 svg.dim .n.lit, svg.dim .n.on { opacity: 1; }
 html[data-lang="ru"] svg .lbl-en, html:not([data-lang="ru"]) svg .lbl-ru { display: none; }
+svg .lbl-de { display: none; }
+html[data-de] svg .lbl-de { display: inline; }
+html[data-de] svg .n:has(.lbl-de) .lbl-en, html[data-de] svg .col.lbl-en { display: none; }
 .panel { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; font-size: 14px; position: sticky; top: 64px; max-height: calc(100vh - 80px); overflow: auto; }
 .panel h3 { font-size: 18px; margin: 0; }
 .panel .k { color: var(--muted); margin: 2px 0 10px; }
@@ -84,34 +90,34 @@ footer { padding-block: 28px; color: var(--muted); font-size: 14px; }
 <nav class="top">
   <div class="wrap">
     <a class="brand" href="index.html">HORIZONFORGE</a>
-    <a class="back" href="country.html"><span class="t"><span class="en">Country page</span><span class="ru">Страница страны</span></span></a>
-    <a class="back" href="index.html"><span class="t"><span class="en">← Main page</span><span class="ru">← Главная</span></span></a>
+    <a class="back" href="country.html"><span class="t"><span class="en">Country page</span><span class="de">Länderseite</span><span class="ru">Страница страны</span></span></a>
+    <a class="back" href="index.html"><span class="t"><span class="en">← Main page</span><span class="de">← Hauptseite</span><span class="ru">← Главная</span></span></a>
     <span class="lang" role="group" aria-label="Language">
-      <button data-set="ru">RU</button><button data-set="bridge" title="English with Russian hints">RU→EN</button><button data-set="en">EN</button>
+      <button data-set="ru">RU</button><button data-set="bridge" title="English with Russian hints">RU→EN</button><button data-set="en">EN</button><button data-set="debridge" title="Deutsch mit russischen Hinweisen">RU→DE</button><button data-set="de">DE</button>
     </span>
   </div>
 </nav>
 <header class="hero">
   <div class="wrap">
-    <p class="eyebrow"><span class="t"><span class="en">Graph of links</span><span class="ru">Граф связей</span></span></p>
-    <h1><span class="t"><span class="en">Countries · industries · companies</span><span class="ru">Страны · отрасли · компании</span></span></h1>
-    <p class="lead"><span class="t"><span class="en">One network instead of separate tables: who sells to whom, whose work sits inside whose exports, which industries carry each economy, and where the companies the whale follows are at home. Point at a node to see its links; click to pin it.</span><span class="ru">Одна сеть вместо отдельных таблиц: кто кому продаёт, чья работа сидит внутри чужого экспорта, какие отрасли несут каждую экономику и где дома компании, за которыми следит кит. Наведите на узел, чтобы увидеть его связи; нажмите, чтобы закрепить.</span></span></p>
+    <p class="eyebrow"><span class="t"><span class="en">Graph of links</span><span class="de">Netz der Verbindungen</span><span class="ru">Граф связей</span></span></p>
+    <h1><span class="t"><span class="en">Countries · industries · companies</span><span class="de">Länder · Branchen · Firmen</span><span class="ru">Страны · отрасли · компании</span></span></h1>
+    <p class="lead"><span class="t"><span class="en">One network instead of separate tables: who sells to whom, whose work sits inside whose exports, which industries carry each economy, and where the companies the whale follows are at home. Point at a node to see its links; click to pin it.</span><span class="de">Ein Netz statt einzelner Tabellen: wer an wen verkauft, wessen Arbeit in wessen Exporten steckt, welche Branchen jede Wirtschaft tragen und wo die Firmen, die der Wal verfolgt, zu Hause sind. Zeigen Sie auf einen Knoten, um seine Verbindungen zu sehen; klicken Sie, um ihn festzuhalten.</span><span class="ru">Одна сеть вместо отдельных таблиц: кто кому продаёт, чья работа сидит внутри чужого экспорта, какие отрасли несут каждую экономику и где дома компании, за которыми следит кит. Наведите на узел, чтобы увидеть его связи; нажмите, чтобы закрепить.</span></span></p>
   </div>
 </header>
 <main>
-  <section id="findings"><div class="wrap"><h2><span class="t"><span class="en">What the whole network shows</span><span class="ru">Что показывает вся сеть</span></span></h2><div id="find"></div></div></section>
+  <section id="findings"><div class="wrap"><h2><span class="t"><span class="en">What the whole network shows</span><span class="de">Was das ganze Netz zeigt</span><span class="ru">Что показывает вся сеть</span></span></h2><div id="find"></div></div></section>
   <section id="net"><div class="wrap">
-    <h2><span class="t"><span class="en">The network</span><span class="ru">Сеть</span></span></h2>
+    <h2><span class="t"><span class="en">The network</span><span class="de">Das Netz</span><span class="ru">Сеть</span></span></h2>
     <p class="intro" id="netintro"></p>
     <div class="toggles" id="toggles"></div>
     <div class="layout">
       <div class="graph-wrap" id="gw"></div>
       <aside class="panel" id="panel"></aside>
     </div>
-    <p class="honest"><span class="t"><span class="en"><b>Honest limits:</b> only the strongest links are drawn (3 biggest buyers, 2 biggest foreign sources, 3 biggest industries per country), so small but real ties are missing. The companies are a hand-picked sample of big names: US-listed ones from SEC (incl. European and Swiss firms that report there) and large EU, UK and Nordic firms from their ESEF annual reports. German and Swiss firms without SEC reports (Siemens, Nestlé, Roche…) are missing: their reports are not in an open feed. A company's industry comes from its single SEC code, mapped by hand to OECD industries; its "home" is the business address, not where it makes or sells. Trade and value chains are country totals for 2023 (Comtrade) and the latest OECD TiVA year.</span><span class="ru"><b>Честные ограничения:</b> нарисованы только самые сильные связи (3 главных покупателя, 2 главных иностранных источника, 3 главные отрасли у каждой страны), поэтому небольшие, но настоящие связи не видны. Компании — отобранные вручную крупные имена: с бирж США из SEC (включая европейские и швейцарские, которые отчитываются там) и крупные компании ЕС, Великобритании и Северной Европы из их годовых отчётов ESEF. Немецких и швейцарских компаний без отчётов в SEC (Siemens, Nestlé, Roche…) нет: их отчётов нет в открытом доступе. Отрасль компании взята из её одного кода SEC и вручную сопоставлена отраслям OECD; «дом» — адрес штаб-квартиры, а не место, где она производит или продаёт. Торговля и цепочки — итоги по странам за 2023 год (Comtrade) и последний год OECD TiVA.</span></span></p>
+    <p class="honest"><span class="t"><span class="en"><b>Honest limits:</b> only the strongest links are drawn (3 biggest buyers, 2 biggest foreign sources, 3 biggest industries per country), so small but real ties are missing. The companies are a hand-picked sample of big names: US-listed ones from SEC (incl. European and Swiss firms that report there) and large EU, UK and Nordic firms from their ESEF annual reports. German and Swiss firms without SEC reports (Siemens, Nestlé, Roche…) are missing: their reports are not in an open feed. A company's industry comes from its single SEC code, mapped by hand to OECD industries; its "home" is the business address, not where it makes or sells. Trade and value chains are country totals for 2023 (Comtrade) and the latest OECD TiVA year.</span><span class="de"><b>Ehrliche Grenzen:</b> Gezeichnet sind nur die stärksten Verbindungen (3 grösste Abnehmer, 2 grösste ausländische Quellen, 3 grösste Branchen pro Land), daher fehlen kleine, aber echte Verbindungen. Die Firmen sind eine handverlesene Auswahl grosser Namen: an US-Börsen kotierte aus der SEC (inkl. europäischer und Schweizer Firmen, die dort berichten) und grosse Firmen aus der EU, Grossbritannien und Nordeuropa aus ihren ESEF-Jahresberichten. Deutsche und Schweizer Firmen ohne SEC-Berichte (Siemens, Nestlé, Roche …) fehlen: Ihre Berichte sind in keiner offenen Quelle. Die Branche einer Firma stammt aus ihrem einzigen SEC-Code, von Hand den OECD-Branchen zugeordnet; ihr «Zuhause» ist die Geschäftsadresse, nicht der Ort, wo sie herstellt oder verkauft. Handel und Wertschöpfungsketten sind Ländersummen für 2023 (Comtrade) und das letzte OECD-TiVA-Jahr.</span><span class="ru"><b>Честные ограничения:</b> нарисованы только самые сильные связи (3 главных покупателя, 2 главных иностранных источника, 3 главные отрасли у каждой страны), поэтому небольшие, но настоящие связи не видны. Компании — отобранные вручную крупные имена: с бирж США из SEC (включая европейские и швейцарские, которые отчитываются там) и крупные компании ЕС, Великобритании и Северной Европы из их годовых отчётов ESEF. Немецких и швейцарских компаний без отчётов в SEC (Siemens, Nestlé, Roche…) нет: их отчётов нет в открытом доступе. Отрасль компании взята из её одного кода SEC и вручную сопоставлена отраслям OECD; «дом» — адрес штаб-квартиры, а не место, где она производит или продаёт. Торговля и цепочки — итоги по странам за 2023 год (Comtrade) и последний год OECD TiVA.</span></span></p>
   </div></section>
 </main>
-<footer><div class="wrap"><span class="t"><span class="en">Sources: UN Comtrade, OECD Trade in Value Added, SEC EDGAR (company profiles and reports), ESEF annual reports via filings.xbrl.org (XBRL International), FRED (exchange rates). Built by the HorizonForge whale —</span><span class="ru">Источники: UN Comtrade, OECD TiVA, SEC EDGAR (профили и отчёты компаний), годовые отчёты ESEF через filings.xbrl.org (XBRL International), FRED (курсы валют). Собрано китом HorizonForge —</span></span> <a href="https://github.com/horizonforge-data/HorizonForge">GitHub</a></div></footer>
+<footer><div class="wrap"><span class="t"><span class="en">Sources: UN Comtrade, OECD Trade in Value Added, SEC EDGAR (company profiles and reports), ESEF annual reports via filings.xbrl.org (XBRL International), FRED (exchange rates). Built by the HorizonForge whale —</span><span class="de">Quellen: UN Comtrade, OECD Trade in Value Added, SEC EDGAR (Firmenprofile und Berichte), ESEF-Jahresberichte über filings.xbrl.org (XBRL International), FRED (Wechselkurse). Gebaut vom HorizonForge-Wal –</span><span class="ru">Источники: UN Comtrade, OECD TiVA, SEC EDGAR (профили и отчёты компаний), годовые отчёты ESEF через filings.xbrl.org (XBRL International), FRED (курсы валют). Собрано китом HorizonForge —</span></span> <a href="https://github.com/horizonforge-data/HorizonForge">GitHub</a></div></footer>
 <script>
 (function () {
   var COL = { trade: "#d95926", chain: "#9085e9", makes: "#3987e5", in: "#199e70", home: "#c98500" };
@@ -120,7 +126,7 @@ footer { padding-block: 28px; color: var(--muted); font-size: 14px; }
   var SHOW = { trade: false, chain: false, makes: true, in: true, home: false };
   var MAXCO = 70;
   var G = null, pinned = null;
-  function T(en, ru) { return '<span class="t"><span class="en">' + en + '</span><span class="ru">' + ru + '</span></span>'; }
+  var T = HFDE.T;
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function n(v, d) { return v == null ? "—" : Number(v).toLocaleString("en-US", { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); }
   function bn(v) { return v == null ? "—" : v >= 1000 ? "$" + n(v / 1000, 2) + T(" tn", " трлн") : "$" + n(v, v < 10 ? 1 : 0) + T(" bn", " млрд"); }
@@ -175,9 +181,9 @@ footer { padding-block: 28px; color: var(--muted); font-size: 14px; }
     indsUsed.forEach(function (c) { c.r = rad(c.size, mxI, 4, 12); });
     drawnCo.forEach(function (c) { c.r = rad(c.size, mxP, 2.5, 7); });
     var p = ['<text class="col" x="' + X.country + '" y="18" text-anchor="middle">' + T("countries", "страны").replace(/<[^>]+>/g, function (t) { return t; }) + '</text>'];
-    p = ['<text class="col lbl-en" x="' + X.country + '" y="20" text-anchor="middle">countries</text><text class="col lbl-ru" x="' + X.country + '" y="20" text-anchor="middle">страны</text>',
-         '<text class="col lbl-en" x="' + X.industry + '" y="20" text-anchor="middle">industries</text><text class="col lbl-ru" x="' + X.industry + '" y="20" text-anchor="middle">отрасли</text>',
-         '<text class="col lbl-en" x="' + X.company + '" y="20" text-anchor="middle">companies</text><text class="col lbl-ru" x="' + X.company + '" y="20" text-anchor="middle">компании</text>'];
+    p = ['<text class="col lbl-en" x="' + X.country + '" y="20" text-anchor="middle">countries</text><text class="col lbl-ru" x="' + X.country + '" y="20" text-anchor="middle">страны</text><text class="col lbl-de" x="' + X.country + '" y="20" text-anchor="middle">Länder</text>',
+         '<text class="col lbl-en" x="' + X.industry + '" y="20" text-anchor="middle">industries</text><text class="col lbl-ru" x="' + X.industry + '" y="20" text-anchor="middle">отрасли</text><text class="col lbl-de" x="' + X.industry + '" y="20" text-anchor="middle">Branchen</text>',
+         '<text class="col lbl-en" x="' + X.company + '" y="20" text-anchor="middle">companies</text><text class="col lbl-ru" x="' + X.company + '" y="20" text-anchor="middle">компании</text><text class="col lbl-de" x="' + X.company + '" y="20" text-anchor="middle">Firmen</text>'];
     var eid = 0;
     G.edges.forEach(function (e) {
       var a = byId[e.s], b = byId[e.t]; if (!a || !b || a.x == null || b.x == null) { e.el = null; return; }
@@ -196,7 +202,7 @@ footer { padding-block: 28px; color: var(--muted); font-size: 14px; }
     function nodeSvg(v, anchor, dx) {
       var col = v.type === "country" ? "#e6f0f8" : v.type === "industry" ? "#3987e5" : "#199e70";
       var lab = function (t, cls) { return '<text class="' + cls + '" x="' + (v.x + dx) + '" y="' + (v.y + 4) + '" text-anchor="' + anchor + '">' + esc(t) + '</text>'; };
-      var txt = v.type === "company" ? lab((v.ticker ? v.ticker + " · " : "") + v.en.slice(0, 24), "") : lab(v.en, "lbl-en") + lab(v.ru, "lbl-ru");
+      var txt = v.type === "company" ? lab((v.ticker ? v.ticker + " · " : "") + v.en.slice(0, 24), "") : lab(v.en, "lbl-en") + lab(v.ru, "lbl-ru") + (HFDE.de(v.en) != null ? lab(HFDE.de(v.en), "lbl-de") : "");
       return '<g class="n" data-id="' + v.id + '"><circle cx="' + v.x + '" cy="' + v.y + '" r="' + v.r.toFixed(1) + '" style="fill:' + col + '"/>' + txt + '</g>';
     }
     ctry.forEach(function (v) { p.push(nodeSvg(v, "end", -v.r - 5)); });
@@ -270,13 +276,14 @@ footer { padding-block: 28px; color: var(--muted); font-size: 14px; }
     });
   }
   function setLang(l, keep) {
-    document.documentElement.setAttribute("data-lang", l);
+    HFDE.mode(l);
     if (!keep) try { localStorage.setItem("hf-lang", l); } catch (e) {}
     document.querySelectorAll(".lang button").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.set === l ? "true" : "false"); });
   }
   document.querySelectorAll(".lang button").forEach(function (b) { b.addEventListener("click", function () { setLang(b.dataset.set); }); });
-  setLang(document.documentElement.dataset.lang, true);  // do not overwrite a saved choice (e.g. DE from the main page)
-  fetch("graph/data.json").then(function (r) { return r.json(); }).then(function (g) {
+  setLang(document.documentElement.dataset.mode, true);  // do not overwrite a saved choice
+  Promise.all([fetch("graph/data.json").then(function (r) { return r.json(); }), HFDE.load()]).then(function (res) {
+    var g = res[0];
     G = g;
     document.getElementById("find").innerHTML = findings(g.findings);
     var c = g.counts;
@@ -285,6 +292,12 @@ footer { padding-block: 28px; color: var(--muted); font-size: 14px; }
     toggles(); build();
     var start = (location.hash || "#CHE").slice(1);
     if (G.byId[start]) window.__select(start);
+    if (/demiss/.test(location.search)) {  // debug: open every node's panel, then list the texts that still have no German
+      G.nodes.forEach(function (v) { panel(G.byId[v.id]); });
+      var pre = document.createElement("pre"); pre.id = "hfde-miss";
+      pre.textContent = JSON.stringify(HFDE.missing()).replace(/[\u007f-\uffff]/g, function (c) { return "\\u" + ("000" + c.charCodeAt(0).toString(16)).slice(-4); });
+      document.body.appendChild(pre);
+    }
   }).catch(function (e) { document.getElementById("find").textContent = "Could not load the graph (" + e.message + ")"; });
 })();
 </script>
