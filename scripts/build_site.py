@@ -3,8 +3,10 @@
 Numbers come from the Whale lake (data/whale/lake) and the honest backtest (results/honest_backtest).
 Run after `python -m src.whale run all` to refresh:  python scripts/build_site.py
 
-Languages: every text is written as [[English||Русский]]. The page has three modes —
-EN, RU and "bridge" (English with the Russian line under it, for learning English step by step).
+Languages: every text is written as [[English||Русский]]. The page has five modes —
+EN, RU, "bridge" (English with the Russian line under it, for learning English step by step),
+DE and RU→DE (German, with the Russian line under it). German comes from scripts/assets/de.json, keyed by the English
+text with numbers masked (scripts/i18n_de.py); a text without German shows in English.
 """
 from __future__ import annotations
 
@@ -15,8 +17,13 @@ import re
 from datetime import datetime, timezone
 from pathlib import Path
 
+import sys
+
 import numpy as np
 import pandas as pd
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from i18n_de import de as de_text  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 LAKE = ROOT / "data" / "whale" / "lake"
@@ -76,7 +83,9 @@ HALVING = pd.Timestamp("2024-04-20")  # last Bitcoin halving; the cycle is ~4 ye
 
 
 def T(en: str, ru: str) -> str:
-    return f'<span class="t"><span class="en">{en}</span><span class="ru">{ru}</span></span>'
+    d = de_text(en)  # German from scripts/assets/de.json (by template); missing -> the page shows English
+    dspan = f'<span class="de">{d}</span>' if d else ""
+    return f'<span class="t"><span class="en">{en}</span>{dspan}<span class="ru">{ru}</span></span>'
 
 
 def fmt(n: int) -> str:
@@ -1715,8 +1724,11 @@ TEMPLATE = """<!doctype html>
 (function () {{
   var l = null;
   try {{ l = localStorage.getItem("hf-lang"); }} catch (e) {{}}
-  if (!l) l = (navigator.language || "").toLowerCase().indexOf("ru") === 0 ? "bridge" : "en";
-  document.documentElement.setAttribute("data-lang", l);
+  if (!l) l = (navigator.language || "").toLowerCase().indexOf("ru") === 0 ? "bridge" : (navigator.language || "").toLowerCase().indexOf("de") === 0 ? "de" : "en";
+  var r = document.documentElement, g = {{de: "en", debridge: "bridge"}}[l];
+  r.setAttribute("data-mode", l);
+  r.setAttribute("data-lang", g || l);
+  if (g) r.setAttribute("data-de", "");
 }})();
 </script>
 <style>
@@ -1732,7 +1744,10 @@ body {{ margin: 0; background: var(--bg); color: var(--text);
 a {{ color: var(--accent); }}
 .wrap {{ max-width: 1080px; margin: 0 auto; padding-inline: 20px; }}
 
-/* languages: en | ru | bridge (English + Russian line underneath) */
+/* languages: en | ru | bridge (English + Russian line underneath); data-de on top of en/bridge swaps English for German where a translation exists */
+.t > .de {{ display: none; }}
+html[data-de] .t > .de {{ display: inline; }}
+html[data-de] .t:has(> .de) > .en {{ display: none; }}
 html[data-lang="en"] .t > .ru, html[data-lang="ru"] .t > .en {{ display: none; }}
 html[data-lang="bridge"] .t > .ru {{ display: block; font-size: .8em; font-weight: 400; color: var(--muted);
   letter-spacing: 0; line-height: 1.45; margin-top: 2px; text-transform: none; }}
@@ -1937,7 +1952,7 @@ footer {{ padding-block: 36px; color: var(--muted); font-size: 14px; }}
       <a href="#markets">[[Markets||Рынки]]</a><a href="#test">[[Test||Проверка]]</a><a href="#countries">[[Countries||Страны]]</a><a href="country.html">[[Country page||Страница страны]]</a><a href="graph.html">[[Graph of links||Граф связей]]</a><a href="#industry">[[Industries||Отрасли]]</a><a href="#people">[[People||Люди]]</a><a href="#dynamics">[[Dynamics||Динамика]]</a><a href="#chronicle">[[Chronicle||Летопись]]</a><a href="#thennow">[[Then &amp; Now||Тогда и сейчас]]</a><a href="#energy">[[Energy||Энергия]]</a><a href="#trade">[[Trade||Торговля]]</a><a href="#results">[[Results||Результаты]]</a><a href="#next">[[Roadmap||План]]</a>
     </span>
     <span class="lang" role="group" aria-label="Language">
-      <button data-set="ru">RU</button><button data-set="bridge" title="English with Russian hints">RU→EN</button><button data-set="en">EN</button>
+      <button data-set="ru">RU</button><button data-set="bridge" title="English with Russian hints">RU→EN</button><button data-set="en">EN</button><button data-set="debridge" title="Deutsch mit russischen Hinweisen">RU→DE</button><button data-set="de">DE</button>
     </span>
   </div>
 </nav>
@@ -2672,13 +2687,16 @@ footer {{ padding-block: 36px; color: var(--muted); font-size: 14px; }}
 (function () {{
   var root = document.documentElement, btns = document.querySelectorAll(".lang button");
   function set(l) {{
-    root.setAttribute("data-lang", l);
-    root.lang = l === "ru" ? "ru" : "en";
+    var g = {{de: "en", debridge: "bridge"}}[l];
+    root.setAttribute("data-mode", l);
+    root.setAttribute("data-lang", g || l);
+    if (g) root.setAttribute("data-de", ""); else root.removeAttribute("data-de");
+    root.lang = g ? "de" : l === "ru" ? "ru" : "en";
     btns.forEach(function (b) {{ b.setAttribute("aria-pressed", b.dataset.set === l ? "true" : "false"); }});
     try {{ localStorage.setItem("hf-lang", l); }} catch (e) {{}}
   }}
   btns.forEach(function (b) {{ b.addEventListener("click", function () {{ set(b.dataset.set); }}); }});
-  set(root.getAttribute("data-lang"));
+  set(root.getAttribute("data-mode") || root.getAttribute("data-lang"));
 
   // live crypto prices (CoinGecko, no key); on failure the daily close stays
   var cells = document.querySelectorAll("td.px[data-cg]");

@@ -10,6 +10,7 @@
   var l = null;
   try { l = localStorage.getItem("hf-lang"); } catch (e) {}
   if (!l) l = (navigator.language || "").toLowerCase().indexOf("ru") === 0 ? "bridge" : "en";
+  l = {de: "en", debridge: "bridge"}[l] || l;  // German is on the main page only so far: show English here
   document.documentElement.setAttribute("data-lang", l);
 })();
 </script>
@@ -268,13 +269,13 @@ footer { padding-block: 28px; color: var(--muted); font-size: 14px; }
       G.edges.forEach(function (e) { if (e.el && e.type === k) document.getElementById(e.el).style.display = SHOW[k] ? "" : "none"; });
     });
   }
-  function setLang(l) {
+  function setLang(l, keep) {
     document.documentElement.setAttribute("data-lang", l);
-    try { localStorage.setItem("hf-lang", l); } catch (e) {}
+    if (!keep) try { localStorage.setItem("hf-lang", l); } catch (e) {}
     document.querySelectorAll(".lang button").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.set === l ? "true" : "false"); });
   }
   document.querySelectorAll(".lang button").forEach(function (b) { b.addEventListener("click", function () { setLang(b.dataset.set); }); });
-  setLang(document.documentElement.dataset.lang);
+  setLang(document.documentElement.dataset.lang, true);  // do not overwrite a saved choice (e.g. DE from the main page)
   fetch("graph/data.json").then(function (r) { return r.json(); }).then(function (g) {
     G = g;
     document.getElementById("find").innerHTML = findings(g.findings);
